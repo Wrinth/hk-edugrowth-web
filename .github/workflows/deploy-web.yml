@@ -1,0 +1,28 @@
+name: Deploy Web
+on:
+  push:
+    branches: [develop, main]
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Frontend syntax and structure check
+        run: |
+          python3 build.py
+          node -e "const fs=require('fs');const h=fs.readFileSync('index.html','utf8');const m=h.match(/<script>([\s\S]*)<\/script>/);new Function(m[1]);if(!h.includes('升學全週期'))process.exit(1);console.log('frontend check OK')"
+          test -f config.js && grep -q API_BASE_URL config.js
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    needs: check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Deploy to Cloudflare Pages
+        uses: cloudflare/pages-action@v1
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          projectName: hk-edugrowth-web
+          directory: .
+          gitHubToken: ${{ secrets.GITHUB_TOKEN }}

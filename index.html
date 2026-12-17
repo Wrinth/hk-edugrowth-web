@@ -1,0 +1,1692 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-HK">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>升學全週期｜香港家長升學資訊與成長規劃</title>
+<meta name="description" content="專為香港家長與學生而設的全週期升學資訊庫：幼稚園、小學呈分試、DSE/JUPAS 計分與學校補習對比。免註冊，私人數據不離開你的裝置。">
+<style>
+:root{
+  --mint:#dff5ec; --mint-2:#bfe9d8; --deep:#0b3556; --deep-2:#12507e;
+  --orange:#ff7a1a; --orange-dark:#e35f00; --ink:#16324a; --muted:#5b7387;
+  --card:#ffffff; --line:#d7e6ee; --bg:#f4faf7; --radius:18px;
+  --shadow:0 8px 28px rgba(11,53,86,.10);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang HK","PingFang TC","Microsoft JhengHei",sans-serif;background:var(--bg);color:var(--ink);line-height:1.55}
+button,input,select{font:inherit}
+button{cursor:pointer}
+a{color:var(--deep-2)}
+.topbar{position:sticky;top:0;z-index:40;background:rgba(244,250,247,.94);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.topbar-inner{max-width:1280px;margin:auto;display:flex;align-items:center;gap:18px;padding:12px 20px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;color:var(--deep);font-size:19px;white-space:nowrap}
+.logo-mark{width:36px;height:36px;border-radius:11px;background:linear-gradient(135deg,var(--mint-2),var(--deep-2));display:grid;place-items:center;color:#fff;font-size:18px}
+.topnav{display:flex;gap:6px;margin-left:auto}
+.topnav button,.bottomnav button{border:0;background:transparent;color:var(--muted);padding:9px 14px;border-radius:999px;font-weight:650}
+.topnav button.active{background:var(--deep);color:#fff}
+.sample-badge{background:#fff1e6;color:var(--orange-dark);border:1px solid #ffd3ae;padding:4px 10px;border-radius:999px;font-size:12.5px;font-weight:700;white-space:nowrap}
+main{max-width:1280px;margin:auto;padding:26px 20px 110px}
+.view{display:none}
+.view.active{display:block;animation:fade .25s ease}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.hero{background:linear-gradient(120deg,var(--mint) 0%,#eef9f4 55%,#e3f0fa 100%);border:1px solid var(--mint-2);border-radius:26px;padding:34px;display:grid;grid-template-columns:1.35fr .85fr;gap:28px;box-shadow:var(--shadow)}
+.hero h1{margin:0 0 10px;color:var(--deep);font-size:clamp(28px,4.4vw,44px);line-height:1.18}
+.hero p{margin:0;color:var(--muted);max-width:36em}
+.hero-points{display:grid;gap:10px;align-content:center}
+.hero-points div{background:rgba(255,255,255,.78);border:1px solid var(--line);border-radius:14px;padding:12px 16px;font-weight:650;color:var(--deep)}
+.hero-points span{color:var(--orange-dark);font-weight:800;margin-right:8px}
+.section-title{color:var(--deep);font-size:23px;margin:34px 0 6px}
+.section-sub{color:var(--muted);margin:0 0 16px}
+.journey{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.journey-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:8px}
+.journey-card .age{color:var(--orange-dark);font-weight:800;font-size:13px;letter-spacing:.04em}
+.journey-card h3{margin:0;color:var(--deep);font-size:20px}
+.journey-card p{margin:0;color:var(--muted);flex:1}
+.btn{border:0;border-radius:999px;padding:11px 20px;font-weight:750;background:var(--orange);color:#fff;transition:.15s}
+.btn:hover{background:var(--orange-dark)}
+.btn.secondary{background:var(--mint);color:var(--deep)}
+.btn.secondary:hover{background:var(--mint-2)}
+.btn.ghost{background:transparent;color:var(--deep-2);border:1.5px solid var(--line)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.layout-3{display:grid;grid-template-columns:280px 1fr 280px;gap:18px;align-items:start}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow)}
+.panel h3{margin:0 0 14px;color:var(--deep)}
+.field{margin-bottom:14px}
+.field label{display:block;font-weight:700;color:var(--deep);font-size:14px;margin-bottom:6px}
+.field input[type="text"],.field input[type="number"],.field select{width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
+.field input:focus,.field select:focus{outline:2px solid var(--mint-2);border-color:var(--deep-2)}
+.checkline{display:flex;gap:9px;align-items:flex-start;font-weight:600;color:var(--deep);font-size:14.5px}
+.checkline input{width:18px;height:18px;margin-top:2px;accent-color:var(--orange)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.5px solid var(--line);background:#fff;color:var(--muted);border-radius:999px;padding:7px 14px;font-weight:700;font-size:14px}
+.chip.active{background:var(--deep);border-color:var(--deep);color:#fff}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:9px}
+.card h3{margin:0;color:var(--deep);font-size:18.5px;line-height:1.3}
+.card .en{color:var(--muted);font-size:13px;margin-top:-6px}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag{background:var(--mint);color:var(--deep);border-radius:999px;padding:3px 10px;font-size:12.5px;font-weight:700}
+.tag.orange{background:#fff1e6;color:var(--orange-dark)}
+.tag.grey{background:#eef3f6;color:var(--muted)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:14.5px}
+.kv dt{color:var(--muted);font-weight:600}
+.kv dd{margin:0;font-weight:650;text-align:right}
+.card .foot{margin-top:auto;display:flex;gap:9px;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding-top:13px}
+.source-note{font-size:12.5px;color:var(--muted)}
+.empty{background:#fff;border:1.5px dashed var(--line);border-radius:var(--radius);padding:36px;text-align:center;color:var(--muted)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.tabs button{border:1.5px solid var(--line);background:#fff;color:var(--muted);border-radius:999px;padding:10px 20px;font-weight:750}
+.tabs button.active{background:var(--deep);color:#fff;border-color:var(--deep)}
+.calc-grid{display:grid;grid-template-columns:1.25fr .85fr;gap:18px;align-items:start}
+.score-table{width:100%;border-collapse:collapse;font-size:14.5px}
+.score-table th,.score-table td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+.score-table th{color:var(--muted);font-size:13px}
+.score-table input{width:74px;padding:8px;border:1.5px solid var(--line);border-radius:10px;text-align:center}
+.weight-pill{background:var(--mint);color:var(--deep);font-weight:800;border-radius:999px;padding:2px 9px;font-size:12.5px;white-space:nowrap}
+.result-big{font-size:44px;font-weight:850;color:var(--deep);line-height:1.05}
+.result-big small{font-size:17px;color:var(--muted);font-weight:650}
+.band-box{background:linear-gradient(120deg,var(--mint),#e8f4fb);border:1px solid var(--mint-2);border-radius:16px;padding:16px;margin:14px 0}
+.band-box strong{color:var(--deep);font-size:19px}
+.bar-row{display:grid;grid-template-columns:86px 1fr 52px;gap:10px;align-items:center;font-size:13.5px;margin:6px 0}
+.bar-track{height:10px;background:#e8f1f5;border-radius:999px;overflow:hidden}
+.bar-fill{height:100%;background:linear-gradient(90deg,var(--deep-2),#2ea88a);border-radius:999px}
+.disclaimer{background:#fff8f1;border:1px solid #ffd9ba;color:#7a4a1e;border-radius:14px;padding:13px 16px;font-size:13.5px;margin-top:16px}
+input[type="range"]{width:100%;accent-color:var(--orange)}
+.grade-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.detail-table{width:100%;border-collapse:collapse;font-size:14.5px;margin-top:10px}
+.detail-table th,.detail-table td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left}
+.detail-table td:last-child,.detail-table th:last-child{text-align:right}
+.counted{color:#0d7a55;font-weight:800}
+.not-counted{color:var(--muted)}
+.compare-tray{position:fixed;left:50%;transform:translateX(-50%);bottom:86px;z-index:45;background:var(--deep);color:#fff;border-radius:999px;padding:10px 12px 10px 20px;display:none;align-items:center;gap:14px;box-shadow:0 14px 34px rgba(11,53,86,.35);max-width:calc(100vw - 24px)}
+.compare-tray.show{display:flex}
+.compare-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.compare-table{margin-top:18px;background:#fff;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow)}
+.compare-table table{width:100%;border-collapse:collapse;font-size:14.5px}
+.compare-table th,.compare-table td{padding:12px 16px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.compare-table th{background:var(--mint);color:var(--deep)}
+.compare-table td:first-child{color:var(--muted);font-weight:700;white-space:nowrap}
+.bottomnav{display:none}
+.toast{position:fixed;left:50%;bottom:150px;transform:translateX(-50%) translateY(16px);background:var(--deep);color:#fff;padding:12px 20px;border-radius:999px;font-weight:700;opacity:0;pointer-events:none;transition:.25s;z-index:60;max-width:calc(100vw - 32px);text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%)}
+.privacy-strip{margin-top:34px;background:var(--deep);color:#dcecf7;border-radius:22px;padding:26px 30px;display:grid;grid-template-columns:1fr auto;gap:18px;align-items:center}
+.privacy-strip h3{color:#fff;margin:0 0 6px}
+.privacy-strip p{margin:0}
+@media (max-width:1020px){
+  .layout-3{grid-template-columns:250px 1fr}
+  .layout-3 .side-summary{display:none}
+  .calc-grid{grid-template-columns:1fr}
+}
+@media (max-width:760px){
+  .topnav{display:none}
+  main{padding:18px 14px 130px}
+  .hero{grid-template-columns:1fr;padding:24px 20px}
+  .journey{grid-template-columns:1fr}
+  .layout-3{grid-template-columns:1fr}
+  .compare-cards{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px}
+  .compare-cards .card{min-width:82vw;scroll-snap-align:start}
+  .compare-table{overflow-x:auto}
+  .compare-table table{min-width:560px}
+  .privacy-strip{grid-template-columns:1fr}
+  .bottomnav{display:grid;grid-template-columns:repeat(6,1fr);position:fixed;left:0;right:0;bottom:0;z-index:50;background:rgba(255,255,255,.97);border-top:1px solid var(--line);padding:8px 6px calc(8px + env(safe-area-inset-bottom))}
+  .bottomnav button{padding:8px 2px;font-size:13.5px;border-radius:12px}
+  .bottomnav button.active{background:var(--mint);color:var(--deep)}
+  .compare-tray{bottom:78px}
+  .score-table input{width:58px}
+}
+
+.dashboard-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+.dashboard-grid .wide{grid-column:1/-1}
+.countdown-num{font-size:52px;font-weight:850;color:var(--deep);line-height:1}
+.progress-track{height:12px;background:#e8f1f5;border-radius:999px;overflow:hidden;margin:10px 0 6px}
+.progress-fill{height:100%;background:linear-gradient(90deg,#2ea88a,var(--orange));border-radius:999px;transition:width .3s}
+.radar-wrap{display:grid;grid-template-columns:280px 1fr;gap:18px;align-items:center}
+.ability-row{display:grid;grid-template-columns:76px 1fr 44px;gap:10px;align-items:center;margin:10px 0;font-weight:700;color:var(--deep)}
+.task-list,.tracked-list,.record-list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.task-item{display:flex;gap:11px;align-items:flex-start;background:#f7fbf9;border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.task-item input{width:20px;height:20px;margin-top:1px;accent-color:#0d7a55;flex:none}
+.task-item.done .task-title{text-decoration:line-through;color:var(--muted)}
+.task-title{font-weight:700;color:var(--deep)}
+.task-meta{font-size:12.5px;color:var(--muted)}
+.icon-btn{margin-left:auto;border:0;background:transparent;color:var(--muted);font-size:17px;line-height:1;padding:4px 6px;border-radius:8px;flex:none}
+.icon-btn:hover{background:#ffe9e9;color:#b3261e}
+.tracked-item{display:flex;gap:10px;align-items:center;background:#f7fbf9;border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.tracked-item strong{color:var(--deep)}
+.btn.small{padding:8px 14px;font-size:14px}
+.card .foot{flex-wrap:wrap}
+.foot-actions{display:flex;gap:8px;flex-wrap:wrap}
+.storage-status{font-size:12.5px;color:#0d7a55;font-weight:700}
+@media (max-width:900px){.dashboard-grid{grid-template-columns:1fr}.radar-wrap{grid-template-columns:1fr;justify-items:center}.ability-sliders{width:100%}}
+
+.child-tabs{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin:4px 0 18px}
+.child-tab{border:1.5px solid var(--line);background:#fff;color:var(--muted);border-radius:999px;padding:10px 20px;font-weight:800}
+.child-tab.active{background:var(--deep);border-color:var(--deep);color:#fff}
+.child-tab.add{border-style:dashed;color:var(--deep-2)}
+.child-tab.add:disabled{opacity:.45;cursor:not-allowed}
+.active-child-note{font-size:13.5px;color:var(--muted);font-weight:650}
+
+.payload-box{background:#0b3556;color:#dcecf7;border-radius:14px;padding:14px 16px;font-size:12.5px;overflow:auto;max-height:260px;white-space:pre-wrap;word-break:break-word}
+textarea.copy-edit{width:100%;min-height:150px;padding:12px;border:1.5px solid var(--line);border-radius:12px;font:inherit;line-height:1.6;resize:vertical}
+.reco-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+.reco-card{background:#f7fbf9;border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:7px}
+.reco-card h4{margin:0;color:var(--deep)}
+.portfolio-sheet{background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:0 14px 40px rgba(11,53,86,.14);padding:38px 42px;max-width:820px;margin:auto;color:#1c2f42}
+.sheet-head{display:flex;gap:22px;align-items:center;border-bottom:3px solid var(--deep);padding-bottom:18px;margin-bottom:20px}
+.sheet-photo{width:104px;height:130px;border-radius:10px;background:var(--mint);border:1.5px dashed var(--mint-2);display:grid;place-items:center;color:var(--muted);font-size:13px;text-align:center;overflow:hidden;flex:none}
+.sheet-photo img{width:100%;height:100%;object-fit:cover}
+.sheet-head h2{margin:0;color:var(--deep);font-size:30px;line-height:1.2}
+.sheet-head .en-name{color:var(--muted);font-size:17px}
+.sheet-meta{color:var(--muted);font-size:14px;margin-top:6px}
+.sheet-section{margin:18px 0}
+.sheet-section h3{color:var(--deep);border-left:5px solid var(--orange);padding-left:10px;margin:0 0 9px;font-size:17px}
+.sheet-section p{margin:0 0 8px;white-space:pre-wrap}
+.sheet-abilities{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;text-align:center}
+.sheet-abilities div{background:var(--mint);border-radius:12px;padding:10px 4px}
+.sheet-abilities strong{display:block;color:var(--deep);font-size:20px}
+.sheet-foot{border-top:1px solid var(--line);margin-top:22px;padding-top:12px;color:var(--muted);font-size:12px}
+@media (max-width:640px){.portfolio-sheet{padding:24px 20px}.sheet-head{flex-direction:column;text-align:center}.sheet-abilities{grid-template-columns:repeat(3,1fr)}}
+@media print{
+  @page{size:A4;margin:12mm}
+  body{background:#fff}
+  .topbar,.bottomnav,.compare-tray,.toast{display:none !important}
+  main{padding:0;max-width:none}
+  .view{display:none !important}
+  #view-portfolio{display:block !important}
+  #view-portfolio > *:not(#print-panel){display:none !important}
+  #print-panel{border:0;box-shadow:none;padding:0}
+  #print-panel .no-print{display:none !important}
+  .portfolio-sheet{box-shadow:none;border:0;max-width:none;padding:0}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="logo"><span class="logo-mark">升</span>升學全週期</div>
+    <span class="sample-badge">模組 A+B+C · 樣本數據版</span>
+    <nav class="topnav" aria-label="主導航">
+      <button data-nav="home" class="active">首頁</button>
+      <button data-nav="calculators">算分器</button>
+      <button data-nav="schools">學校</button>
+      <button data-nav="tutoring">補習</button>
+      <button data-nav="compare">對比</button>
+      <button data-nav="portfolio">履歷</button>
+      <button data-nav="mine">我的</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <!-- 首頁 -->
+  <section class="view active" id="view-home">
+    <div class="hero">
+      <div>
+        <h1>由 N 班到大學，<br>一條升學路陪你行晒。</h1>
+        <p>專為香港家長與學生而設的全週期升學資訊庫：查學校、計分數、做對比，免註冊即用。你輸入的成績只留在這部裝置，不會上傳。</p>
+      </div>
+      <div class="hero-points">
+        <div><span>免註冊</span>打開即查，毋須建檔</div>
+        <div><span>本地優先</span>私人數據不離開裝置</div>
+        <div><span>透明口徑</span>每筆資料標示來源與年份</div>
+      </div>
+    </div>
+
+    <h2 class="section-title">按孩子年齡開始</h2>
+    <p class="section-sub">全週期 2–18 歲，由低年齡往高年齡排。</p>
+    <div class="journey">
+      <article class="journey-card">
+        <div class="age">2–6 歲 · 學前階段</div>
+        <h3>幼稚園 / 學前班</h3>
+        <p>按地區篩選 N 班與 K1–K3，比較是否參加幼稚園教育計劃、半日／全日學費、師生比例與升讀小學去向。</p>
+        <button class="btn" data-goto-schools="kindergarten">查幼稚園</button>
+      </article>
+      <article class="journey-card">
+        <div class="age">10–12 歲 · 升中階段</div>
+        <h3>小學呈分試計算機</h3>
+        <p>支援新制 88844222 與舊制 999632，輸入三次呈分成績，即時看加權總分與 Band 情景估算。</p>
+        <button class="btn" data-goto-calc="primary">計呈分試</button>
+      </article>
+      <article class="journey-card">
+        <div class="age">15–18 歲 · 升大學階段</div>
+        <h3>DSE / JUPAS 計分器</h3>
+        <p>按目標課程的換算表（8.5 分制／7 分制）與加權公式計分，對比歷年收生分數差距。</p>
+        <button class="btn" data-goto-calc="dse">計 JUPAS 分</button>
+      </article>
+    </div>
+
+    <div class="privacy-strip">
+      <div>
+        <h3>你的數據，只屬於你</h3>
+        <p>模組 A 的算分輸入只留在頁面記憶體，重新整理即清空。「小孩 A」成長檔案只存本地（IndexedDB），並可一鍵匯出 .json 備份。</p>
+      </div>
+      <button class="btn secondary" data-nav="mine">開啟成長儀表板</button>
+    </div>
+  </section>
+
+  <!-- 算分器 -->
+  <section class="view" id="view-calculators">
+    <h2 class="section-title" style="margin-top:4px">升學算分器</h2>
+    <p class="section-sub">免建檔直查。輸入不會上傳，亦不會儲存。</p>
+    <div class="tabs" role="tablist">
+      <button id="tab-primary" class="active">小學呈分試</button>
+      <button id="tab-dse">DSE / JUPAS</button>
+    </div>
+
+    <div id="calc-primary">
+      <div class="calc-grid">
+        <div class="panel">
+          <h3>輸入呈分成績</h3>
+          <div class="field">
+            <label for="cohort">孩子現時年級</label>
+            <select id="cohort">
+              <option value="sspa-2026-88844222" selected>小五（2026/27 學年首次呈分 · 新制 88844222）</option>
+              <option value="sspa-legacy-999632">小六（沿用舊制 999632）</option>
+            </select>
+          </div>
+          <table class="score-table" aria-label="呈分試各科成績">
+            <thead><tr><th>科目</th><th>比重</th><th>小五下</th><th>小六上</th><th>小六下</th></tr></thead>
+            <tbody id="primary-subjects"></tbody>
+          </table>
+          <p class="source-note">未考的評估留空即可，不會當作 0 分；系統以已填次數的平均計算。</p>
+          <div class="grade-grid">
+            <div class="field"><label for="school-rank">校內名次（選填）</label><input type="number" id="school-rank" min="1" placeholder="例如 18"></div>
+            <div class="field"><label for="class-size">全級人數（選填）</label><input type="number" id="class-size" min="1" placeholder="例如 120"></div>
+          </div>
+          <div class="field">
+            <label for="percentile">情景假設：孩子約在全港前 <span id="percentile-label">30</span>%</label>
+            <input type="range" id="percentile" min="1" max="99" value="30">
+            <div class="source-note">填了校內名次會自動以名次百分位取代此滑桿。</div>
+          </div>
+        </div>
+        <div class="panel" aria-live="polite">
+          <h3>模擬結果</h3>
+          <div class="result-big"><span id="primary-total">—</span> <small>/ 3,800 加權分</small></div>
+          <div id="primary-percent" class="source-note"></div>
+          <div class="band-box">
+            <strong id="band-tendency">—</strong>
+            <div id="band-confidence" class="source-note"></div>
+          </div>
+          <h3 style="font-size:16px">各科貢獻</h3>
+          <div id="primary-bars"></div>
+          <div class="disclaimer">派位組別取決於教育局以中一入學前學科測驗作校本調整後的相對排名，原始分不能直接換算 Band。以上只作規劃情景估算，不代表教育局派位結果。</div>
+        </div>
+      </div>
+    </div>
+
+    <div id="calc-dse" hidden>
+      <div class="calc-grid">
+        <div class="panel">
+          <h3>輸入 DSE 等級</h3>
+          <div class="field">
+            <label for="programme">目標課程（樣本）</label>
+            <select id="programme"></select>
+            <div class="source-note" id="programme-formula-note"></div>
+          </div>
+          <div class="grade-grid" id="dse-grades"></div>
+          <div class="field" style="margin-top:6px">
+            <label class="checkline"><input type="checkbox" id="citizenship" checked> 公民與社會發展科達標</label>
+          </div>
+        </div>
+        <div class="panel" aria-live="polite">
+          <h3>課程計分結果</h3>
+          <div class="result-big"><span id="dse-total">—</span> <small id="dse-scale-label"></small></div>
+          <div id="dse-gap" class="source-note"></div>
+          <div id="dse-minreq"></div>
+          <table class="detail-table" aria-label="逐科計分明細">
+            <thead><tr><th>科目</th><th>等級</th><th>換算</th><th>加權後</th></tr></thead>
+            <tbody id="dse-detail"></tbody>
+          </table>
+          <div class="disclaimer">各院校／課程的換算表、科目組合與加權各有不同，不同公式的分數不可直接橫向比較。正式申請請以院校最新公布為準。</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 學校 -->
+  <section class="view" id="view-schools">
+    <h2 class="section-title" style="margin-top:4px">學校資料庫</h2>
+    <p class="section-sub">幼稚園、小學與中學一站篩選。數據來自教育局及家校會官方公開資料，經後端每日同步。</p>
+    <div class="layout-3">
+      <aside class="panel">
+        <h3>篩選</h3>
+        <div class="field"><label for="school-search">搜尋校名</label><input type="text" id="school-search" placeholder="輸入關鍵字"></div>
+        <div class="field"><label>級別</label><div class="chips" id="level-chips"></div></div>
+        <div class="field"><label for="school-district">地區</label><select id="school-district"><option value="">全部地區</option></select></div>
+        <div class="field">
+          <label class="checkline"><input type="checkbox" id="scheme-only"> 只看參加幼稚園教育計劃</label>
+        </div>
+        <div class="field"><label for="session-filter">學前／幼稚園時段</label>
+          <select id="session-filter"><option value="">半日或全日</option><option value="half-day">設半日班</option><option value="full-day">設全日班</option></select>
+        </div>
+        <div class="field"><label for="tuition-max">每年學費上限</label>
+          <select id="tuition-max"><option value="">不限</option><option value="0">免費</option><option value="20000">HK$20,000 以下</option><option value="50000">HK$50,000 以下</option><option value="100000">HK$100,000 以下</option></select>
+        </div>
+        <div class="field"><label for="school-sort">排序</label>
+          <select id="school-sort"><option value="level">按年齡（全週期）</option><option value="tuition">學費低至高</option><option value="ratio">師生比低至高</option><option value="name">名稱</option></select>
+        </div>
+      </aside>
+      <div>
+        <p class="source-note" id="school-count" aria-live="polite"></p>
+        <div class="cards" id="school-cards"></div>
+      </div>
+      <aside class="panel side-summary">
+        <h3>對比籃</h3>
+        <div id="school-compare-summary" class="source-note">尚未加入學校。最多並排對比 3 間。</div>
+        <button class="btn" style="margin-top:14px;width:100%" data-nav="compare">查看對比</button>
+        <div class="disclaimer">參加幼稚園教育計劃不等於全日免費：計劃主要資助半日制學費，全日制仍可能收費，頁面會分開列示。</div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- 補習 -->
+  <section class="view" id="view-tutoring">
+    <h2 class="section-title" style="margin-top:4px">補習社資料庫</h2>
+    <p class="section-sub">按地區、科目與授課模式篩選，名師資歷與收費透明列示（樣本數據）。</p>
+    <div class="layout-3">
+      <aside class="panel">
+        <h3>篩選</h3>
+        <div class="field"><label for="tutoring-search">搜尋名稱</label><input type="text" id="tutoring-search" placeholder="輸入關鍵字"></div>
+        <div class="field"><label for="tutoring-district">地區</label><select id="tutoring-district"><option value="">全部地區</option></select></div>
+        <div class="field"><label for="tutoring-subject">科目</label><select id="tutoring-subject"><option value="">全部科目</option></select></div>
+        <div class="field"><label for="tutoring-mode">授課模式</label>
+          <select id="tutoring-mode"><option value="">全部模式</option><option value="in-person">面授</option><option value="online">網上</option><option value="small-group">小組</option><option value="one-on-one">一對一</option></select>
+        </div>
+        <div class="field"><label for="tutoring-sort">排序</label>
+          <select id="tutoring-sort"><option value="name">名稱</option><option value="price">收費低至高</option></select>
+        </div>
+      </aside>
+      <div>
+        <p class="source-note" id="tutoring-count" aria-live="polite"></p>
+        <div class="cards" id="tutoring-cards"></div>
+      </div>
+      <aside class="panel side-summary">
+        <h3>對比籃</h3>
+        <div id="tutoring-compare-summary" class="source-note">尚未加入補習社。最多並排對比 3 間。</div>
+        <button class="btn" style="margin-top:14px;width:100%" data-nav="compare">查看對比</button>
+      </aside>
+    </div>
+  </section>
+
+  <!-- 對比 -->
+  <section class="view" id="view-compare">
+    <h2 class="section-title" style="margin-top:4px">並排對比</h2>
+    <p class="section-sub">最多 3 項；手機左右滑動卡片，桌面並排查看。</p>
+    <div class="tabs">
+      <button id="compare-tab-school" class="active">學校對比</button>
+      <button id="compare-tab-tutoring">補習對比</button>
+    </div>
+    <div id="compare-content"></div>
+  </section>
+
+  <!-- 我的：模組 B 小孩 A 匿名成長儀表板 -->
+  <section class="view" id="view-mine">
+    <h2 class="section-title" style="margin-top:4px" id="dashboard-title">成長儀表板</h2>
+    <p class="section-sub">匿名檔案，只存這部裝置的瀏覽器（IndexedDB，LocalStorage 作後備），不會上傳。最多 5 個孩子檔案，各自獨立；換裝置前請先匯出 .json 備份。</p>
+    <div class="child-tabs" id="child-tabs" role="tablist" aria-label="孩子檔案切換"></div>
+    <div class="dashboard-grid">
+      <div class="panel">
+        <h3>匿名檔案</h3>
+        <div class="field"><label for="profile-alias">代號（請勿填真實姓名）</label>
+          <input type="text" id="profile-alias" maxlength="20" value="小孩 A"></div>
+        <div class="field"><label for="profile-stage">現時階段</label>
+          <select id="profile-stage">
+            <option value="pre_nursery">學前班 N 班</option>
+            <option value="kindergarten">幼稚園 K1–K3</option>
+            <option value="primary" selected>小學</option>
+            <option value="secondary">中學</option>
+          </select></div>
+        <div class="grade-grid">
+          <div class="field"><label for="profile-district">所屬地區</label>
+            <input type="text" id="profile-district" maxlength="20" placeholder="例如：沙田區"></div>
+          <div class="field"><label for="profile-school-net">校網（選填）</label>
+            <input type="text" id="profile-school-net" maxlength="10" placeholder="例如：91"></div>
+        </div>
+        <div class="grade-grid">
+          <div class="field"><label for="target-label">升學目標</label>
+            <input type="text" id="target-label" maxlength="30" value="升中派位"></div>
+          <div class="field"><label for="target-date">目標日期</label>
+            <input type="text" id="target-date" placeholder="YYYY-MM-DD" inputmode="numeric"></div>
+        </div>
+        <div class="storage-status" id="storage-status">正在載入本地檔案…</div>
+      </div>
+
+      <div class="panel" aria-live="polite">
+        <h3>升學倒數</h3>
+        <div class="countdown-num"><span id="countdown-days">—</span> <small style="font-size:18px;color:var(--muted)">日</small></div>
+        <div class="source-note" id="countdown-label"></div>
+        <div class="progress-track"><div class="progress-fill" id="task-progress-fill" style="width:0%"></div></div>
+        <div class="source-note" id="task-progress-label"></div>
+      </div>
+
+      <div class="panel wide">
+        <h3>五維能力雷達圖</h3>
+        <p class="source-note">拖動滑桿按孩子現況自評（0–100），即時更新並自動儲存。這是規劃參考，不是評核成績。</p>
+        <div class="radar-wrap">
+          <div id="radar-chart" role="img" aria-label="五維能力雷達圖"></div>
+          <div class="ability-sliders" id="ability-sliders"></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3>追蹤清單</h3>
+        <div id="tracked-list"></div>
+        <div style="display:flex;gap:9px;flex-wrap:wrap;margin-top:14px">
+          <button class="btn secondary small" data-nav="schools">去學校庫加入</button>
+          <button class="btn secondary small" data-nav="tutoring">去補習庫加入</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3>升學主線任務</h3>
+        <ul class="task-list" id="task-list"></ul>
+        <div class="grade-grid" style="margin-top:14px">
+          <div class="field"><label for="new-task-title">新增任務</label>
+            <input type="text" id="new-task-title" maxlength="60" placeholder="例如：參觀心儀中學開放日"></div>
+          <div class="field"><label for="new-task-date">到期日（選填）</label>
+            <input type="text" id="new-task-date" placeholder="YYYY-MM-DD" inputmode="numeric"></div>
+        </div>
+        <div style="display:flex;gap:9px;flex-wrap:wrap">
+          <button class="btn small" id="add-task">加入任務</button>
+          <button class="btn ghost small" id="apply-task-template">套用此階段任務模板</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3>成績與獎項記錄</h3>
+        <p class="source-note">為模組 C 升學履歷作準備；只存本地，之後生成履歷時才由你決定是否使用。</p>
+        <ul class="record-list" id="record-list"></ul>
+        <div class="field" style="margin-top:14px"><label for="record-title">記錄標題</label>
+          <input type="text" id="record-title" maxlength="80" placeholder="例如：校際朗誦節英文獨誦冠軍"></div>
+        <div class="grade-grid">
+          <div class="field"><label for="record-category">類別</label>
+            <select id="record-category">
+              <option value="academic">學術</option><option value="language">語言</option>
+              <option value="artsSports">體藝</option><option value="stem">STEM</option>
+              <option value="service">社會服務</option>
+            </select></div>
+          <div class="field"><label for="record-date">日期（選填）</label>
+            <input type="text" id="record-date" placeholder="YYYY-MM-DD" inputmode="numeric"></div>
+        </div>
+        <div style="display:flex;gap:9px;flex-wrap:wrap">
+          <button class="btn small" id="add-record">加入記錄</button>
+          <button class="btn secondary small" data-nav="portfolio">用這些記錄生成升學履歷</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3>備份與還原</h3>
+        <p class="source-note">匯出 .json 存檔會一併包含全部孩子的本地檔案，可自行保管或轉移到另一部裝置；匯入會覆蓋現有全部檔案，匯入前會先向你確認。檔案不含真實姓名與照片。</p>
+        <div style="display:flex;gap:9px;flex-wrap:wrap">
+          <button class="btn small" id="export-profile">匯出 .json 存檔</button>
+          <button class="btn secondary small" id="import-profile-btn">匯入 .json 存檔</button>
+          <input type="file" id="import-profile-file" accept="application/json,.json" hidden>
+          <button class="btn ghost small" id="delete-child">刪除目前孩子檔案</button>
+          <button class="btn ghost small" id="clear-profile">清除全部本地檔案</button>
+        </div>
+        <div class="disclaimer">清除瀏覽器網站數據會一併刪除本地檔案，請定期匯出備份。</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 模組 C：AI 升學履歷與智能推薦 -->
+  <section class="view" id="view-portfolio">
+    <h2 class="section-title" style="margin-top:4px">AI 升學履歷 Portfolio</h2>
+    <p class="section-sub">讀取當前孩子的五維分數、成績獎項與追蹤學校，組裝去識別化匿名 JSON。後端 AI 網關（Gemini 2.5 Flash）上線前，先用本地規則模板引擎生成，介面流程完全相同。</p>
+    <div class="dashboard-grid">
+      <div class="panel">
+        <h3>生成設定</h3>
+        <div class="field"><label for="portfolio-child-select">目前孩子</label>
+          <select id="portfolio-child-select"></select></div>
+        <div id="portfolio-input-summary" class="source-note"></div>
+        <div style="display:flex;gap:9px;flex-wrap:wrap;margin:14px 0">
+          <button class="btn" id="generate-portfolio">生成中英雙語履歷</button>
+          <span class="tag orange" id="engine-badge">本地模板引擎（Fallback）</span>
+        </div>
+        <details>
+          <summary style="font-weight:750;color:var(--deep);cursor:pointer">查看將發送給 AI 網關的匿名 JSON</summary>
+          <p class="source-note">不含代號、真實姓名、電話與照片；後端用完即銷毀、不落庫。</p>
+          <div class="payload-box" id="anonymous-payload"></div>
+        </details>
+      </div>
+
+      <div class="panel">
+        <h3>AI 缺口診斷與推薦</h3>
+        <div id="diagnosis-box"><div class="empty">按「生成中英雙語履歷」後，這裏會按最低分維度與地區／校網給出補強建議。</div></div>
+        <div class="reco-cards" id="reco-cards" style="margin-top:14px"></div>
+        <p class="source-note">推薦卡為聯盟連結預留位（補習試堂／親子活動）；正式上線如有佣金關係，必須清楚標示廣告。</p>
+      </div>
+
+      <div class="panel wide">
+        <h3>履歷文案（可編輯）</h3>
+        <div class="dashboard-grid">
+          <div class="field"><label for="copy-zh">中文版</label>
+            <textarea class="copy-edit" id="copy-zh" placeholder="生成後中文文案會出現在這裏，可自行修改。"></textarea></div>
+          <div class="field"><label for="copy-en">English Version</label>
+            <textarea class="copy-edit" id="copy-en" placeholder="Generated English copy will appear here. You may edit it."></textarea></div>
+        </div>
+        <p class="source-note">文案只根據你已記錄的成績獎項生成，不會捏造未記錄的成就；提交學校前請家長核對。</p>
+      </div>
+
+      <div class="panel wide">
+        <h3>本地個人化與匯出 PDF</h3>
+        <p class="source-note">真實姓名、電話與大頭照只存在這個頁面的記憶體，<strong>絕不寫入 IndexedDB、絕不上傳</strong>；重新整理或切換孩子即清除。</p>
+        <div class="grade-grid">
+          <div class="field"><label for="real-name-zh">孩子中文姓名</label>
+            <input type="text" id="real-name-zh" maxlength="20" placeholder="只在本地顯示" autocomplete="off"></div>
+          <div class="field"><label for="real-name-en">English Name</label>
+            <input type="text" id="real-name-en" maxlength="40" placeholder="Local only" autocomplete="off"></div>
+          <div class="field"><label for="contact-phone">聯絡電話</label>
+            <input type="text" id="contact-phone" maxlength="20" placeholder="只在本地顯示" autocomplete="off"></div>
+          <div class="field"><label for="photo-input">大頭照</label>
+            <input type="file" id="photo-input" accept="image/*"></div>
+        </div>
+        <div style="display:flex;gap:9px;flex-wrap:wrap">
+          <button class="btn" id="print-portfolio">列印 / 另存 PDF</button>
+          <button class="btn ghost" id="clear-personal">清除個人資料</button>
+        </div>
+        <p class="source-note">按列印後，在瀏覽器列印對話框選「另存為 PDF」即可輸出 A4 履歷。</p>
+      </div>
+
+      <div class="panel wide" id="print-panel">
+        <h3 class="no-print">Portfolio 預覽（A4）</h3>
+        <div class="portfolio-sheet" id="portfolio-sheet"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="compare-tray" id="compare-tray">
+  <span id="compare-tray-text"></span>
+  <button class="btn" data-nav="compare">查看對比</button>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<nav class="bottomnav" aria-label="手機導航">
+  <button data-nav="home" class="active">首頁</button>
+  <button data-nav="calculators">算分</button>
+  <button data-nav="schools">學校</button>
+  <button data-nav="tutoring">補習</button>
+  <button data-nav="portfolio">履歷</button>
+  <button data-nav="mine">我的</button>
+</nav>
+<script src="config.js"></script>
+<script>
+"use strict";
+const DATA = {"calculatorConfigs": {"dseJupas": {"formulaTypes": ["best5", "best6", "corePlusElectives"], "gradeConversionProfiles": [{"grades": {"1": 1, "2": 2, "3": 3, "4": 4, "5": 5.5, "5*": 7, "5**": 8.5}, "id": "scale-8.5", "label": "8.5 分制（部分院校）"}, {"grades": {"1": 1, "2": 2, "3": 3, "4": 4, "5": 5, "5*": 6, "5**": 7}, "id": "scale-7", "label": "7 分制（其他院校）"}], "note": "每門課程在 programmes 內指定 conversionProfileId、formula 與 subjectWeights；不同公式的分數不可直接橫比。"}, "primaryAllocation": {"bandEstimation": {"disclaimer": "派位組別取決於教育局校本調整後的相對排名，原始分不能直接換算 Band；此處只作情景估算。", "method": "percentile-scenario", "requiresSchoolRank": true}, "schemes": [{"appliesTo": "2026/27 學年小六或更早首次呈分的學生", "assessments": ["p5-second-term", "p6-first-term", "p6-second-term"], "id": "sspa-legacy-999632", "label": "舊制 999632", "subjects": [{"id": "chinese", "label": "中文", "weight": 9}, {"id": "english", "label": "英文", "weight": 9}, {"id": "maths", "label": "數學", "weight": 9}, {"id": "generalStudies", "label": "常識", "weight": 6}, {"id": "visualArts", "label": "視覺藝術", "weight": 3}, {"id": "music", "label": "音樂", "weight": 2}], "totalWeight": 38}, {"appliesTo": "2026/27 學年小五下學期起首次呈分的學生", "assessments": ["p5-second-term", "p6-first-term", "p6-second-term"], "id": "sspa-2026-88844222", "label": "新制 88844222", "subjects": [{"id": "chinese", "label": "中文", "weight": 8}, {"id": "english", "label": "英文", "weight": 8}, {"id": "maths", "label": "數學", "weight": 8}, {"id": "humanities", "label": "人文科", "weight": 4}, {"id": "science", "label": "科學科", "weight": 4}, {"id": "physicalEducation", "label": "體育", "weight": 2}, {"id": "visualArts", "label": "視覺藝術", "weight": 2}, {"id": "music", "label": "音樂", "weight": 2}], "totalWeight": 38}]}}, "meta": {"currency": "HKD", "dataStatus": "sample", "notice": "全部為虛構樣本數據，只用於跑通介面，不代表任何真實學校、補習社或課程。", "schemaVersion": "0.2", "updatedAt": "2026-12-16"}, "programmes": [{"admissionScores": [{"lowerQuartile": 29.0, "median": 31.5, "note": "樣本數字", "upperQuartile": 34.0, "year": 2025}], "conversionProfileId": "scale-8.5", "dataStatus": "sample", "formula": {"subjectWeights": {"english": 1.5}, "type": "best5", "sixthSubjectBonus": {"maxPercentOfBest5": 5, "sampleRule": "加分 = min(第6科換算分 × 0.1, Best 5 總分 × 上限百分比)；只屬樣本公式，正式數據須按院校公布。"}}, "id": "sample-programme-001", "institutionZh": "示範大學（樣本）", "jupasCode": "JS0000", "minimumRequirements": {"chinese": "3", "citizenship": "attained", "electivesAtLevel3": 2, "english": "3", "maths": "2"}, "nameZh": "示範課程甲（樣本）", "source": "sample", "sourceUrl": null, "updatedAt": "2026-12-16"}, {"admissionScores": [{"lowerQuartile": 22.0, "median": 24.0, "note": "樣本數字", "upperQuartile": 26.0, "year": 2025}], "conversionProfileId": "scale-7", "dataStatus": "sample", "formula": {"subjectWeights": {}, "type": "best5", "sixthSubjectBonus": null}, "id": "sample-programme-002", "institutionZh": "示範學院（樣本）", "jupasCode": "JS0001", "minimumRequirements": {"chinese": "3", "citizenship": "attained", "electivesAtLevel3": 2, "english": "3", "maths": "2"}, "nameZh": "示範課程乙（樣本）", "source": "sample", "sourceUrl": null, "updatedAt": "2026-12-16"}], "schools": [], "tutoringCentres": [{"dataStatus": "sample", "districts": ["沙田區", "九龍城區"], "id": "sample-tutoring-001", "levels": ["primary", "junior-secondary"], "modes": ["in-person", "online", "small-group"], "nameZh": "薄荷升學補習社（樣本）", "pricing": {"maxHkd": 420, "minHkd": 280, "note": "樣本收費，按年級而定", "unit": "per-lesson"}, "slug": "sample-mint-tutoring", "source": "sample", "sourceUrl": null, "subjects": ["中文", "英文", "數學"], "tutors": [{"displayName": "陳老師（樣本）", "qualifications": ["香港教育大學學士（樣本）"], "subjects": ["英文"], "yearsExperience": 10}], "updatedAt": "2026-12-16"}, {"dataStatus": "sample", "districts": ["油尖旺區"], "id": "sample-tutoring-002", "levels": ["senior-secondary"], "modes": ["in-person", "online", "one-on-one"], "nameZh": "暖橙 DSE 專科（樣本）", "pricing": {"maxHkd": 3200, "minHkd": 1600, "note": "樣本收費，按堂數而定", "unit": "per-month"}, "slug": "sample-orange-dse", "source": "sample", "sourceUrl": null, "subjects": ["數學", "物理", "化學"], "tutors": [{"displayName": "李老師（樣本）", "qualifications": ["大學理學碩士（樣本）"], "subjects": ["數學", "物理"], "yearsExperience": 8}], "updatedAt": "2026-12-16"}]};
+
+const LEVEL_ORDER = {pre_nursery:0, kindergarten:1, primary:2, secondary:3};
+const LEVEL_LABEL = {pre_nursery:"學前班 N 班", kindergarten:"幼稚園 K1–K3", primary:"小學", secondary:"中學"};
+const FUNDING_LABEL = {aided:"資助", government:"官立", dss:"直資", private:"私立", esf:"英基", caput:"按位津貼", "non-profit":"非牟利", "private-independent":"私立獨立", other:"其他"};
+const MODE_LABEL = {"in-person":"面授", online:"網上", "small-group":"小組", "one-on-one":"一對一"};
+const GRADE_RANK = {"5**":7,"5*":6,"5":5,"4":4,"3":3,"2":2,"1":1};
+
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money = n => n === null || n === undefined ? "未公開" : (n === 0 ? "免費" : "HK$" + n.toLocaleString("zh-HK"));
+
+let toastTimer;
+function toast(msg){
+  const t = $("#toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 2600);
+}
+
+/* ---------- 導航 ---------- */
+function showView(name){
+  if (name === "portfolio" && typeof renderPortfolio === "function") renderPortfolio();
+  $$(".view").forEach(v => v.classList.toggle("active", v.id === "view-" + name));
+  $$("[data-nav]").forEach(b => b.classList.toggle("active", b.dataset.nav === name));
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+document.addEventListener("click", e => {
+  const nav = e.target.closest("[data-nav]");
+  if (nav) showView(nav.dataset.nav);
+  const gs = e.target.closest("[data-goto-schools]");
+  if (gs){ setLevelFilter(gs.dataset.gotoSchools); showView("schools"); }
+  const gc = e.target.closest("[data-goto-calc]");
+  if (gc){ setCalcTab(gc.dataset.gotoCalc); showView("calculators"); }
+});
+function setCalcTab(which){
+  $("#tab-primary").classList.toggle("active", which === "primary");
+  $("#tab-dse").classList.toggle("active", which === "dse");
+  $("#calc-primary").hidden = which !== "primary";
+  $("#calc-dse").hidden = which !== "dse";
+}
+$("#tab-primary").addEventListener("click", () => setCalcTab("primary"));
+$("#tab-dse").addEventListener("click", () => setCalcTab("dse"));
+
+/* ---------- 對比籃 ---------- */
+const compare = {school:new Set(), tutoring:new Set()};
+let compareType = "school";
+function toggleCompare(type, id){
+  const set = compare[type];
+  if (set.has(id)) set.delete(id);
+  else if (set.size >= 3){ toast("對比上限為 3 項，請先移除一項。"); return; }
+  else set.add(id);
+  renderSchools(); renderTutoring(); renderCompare(); updateTray();
+}
+function updateTray(){
+  const n = compare.school.size + compare.tutoring.size;
+  $("#compare-tray").classList.toggle("show", n > 0);
+  $("#compare-tray-text").textContent =
+    `對比籃：學校 ${compare.school.size}/3 · 補習 ${compare.tutoring.size}/3`;
+  const names = (type, list) => [...compare[type]].map(id => list.find(x => x.id === id)?.nameZh).filter(Boolean);
+  const sn = names("school", DATA.schools), tn = names("tutoring", DATA.tutoringCentres);
+  $("#school-compare-summary").innerHTML = sn.length ? sn.map(esc).join("<br>") : "尚未加入學校。最多並排對比 3 間。";
+  $("#tutoring-compare-summary").innerHTML = tn.length ? tn.map(esc).join("<br>") : "尚未加入補習社。最多並排對比 3 間。";
+}
+
+/* ---------- 學校 ---------- */
+let levelFilter = "";
+function tuitionMin(s){
+  if (s.earlyChildhood) return Math.min(...s.earlyChildhood.tuitionBySession.map(x => x.annualTuitionHkd));
+  return s.annualTuitionHkd;
+}
+function schoolCard(s){
+  const ec = s.earlyChildhood;
+  const tags = [`<span class="tag">${LEVEL_LABEL[s.level]}</span>`, `<span class="tag grey">${esc(s.district)}</span>`];
+  if (s.schoolNet) tags.push(`<span class="tag grey">${esc(s.schoolNet)} 校網</span>`);
+  if (ec) tags.push(ec.joinsKindergartenEducationScheme
+    ? `<span class="tag">參加幼稚園教育計劃</span>`
+    : `<span class="tag orange">未參加幼稚園教育計劃</span>`);
+  let rows = "";
+  if (ec){
+    rows += `<dt>年齡／班級</dt><dd>${esc(ec.ageRange)} · ${ec.classesOffered.join("、")}</dd>`;
+    for (const t of ec.tuitionBySession)
+      rows += `<dt>${esc(t.label)}學費（年）</dt><dd>${money(t.annualTuitionHkd)}</dd>`;
+    rows += `<dt>師生比例</dt><dd>${s.studentTeacherRatio ? "1 : " + s.studentTeacherRatio : "未公開"}</dd>`;
+    if (ec.primarySchoolDestinations?.length)
+      rows += `<dt>主要升讀小學</dt><dd>${ec.primarySchoolDestinations.map(d => `${esc(d.schoolNameZh)} ${d.sharePercent}%（${d.year}）`).join("<br>")}</dd>`;
+  } else {
+    rows += `<dt>資助類別</dt><dd>${FUNDING_LABEL[s.fundingType] || esc(s.fundingType)}</dd>`;
+    rows += `<dt>每年學費</dt><dd>${money(s.annualTuitionHkd)}</dd>`;
+    rows += `<dt>師生比例</dt><dd>${s.studentTeacherRatio ? "1 : " + s.studentTeacherRatio : "未公開"}</dd>`;
+    if (s.mediumOfInstruction?.length) rows += `<dt>教學語言</dt><dd>${s.mediumOfInstruction.map(esc).join("、")}</dd>`;
+    if (s.session) rows += `<dt>授課時間</dt><dd>${esc(s.session)}</dd>`;
+    if (s.religion) rows += `<dt>宗教</dt><dd>${esc(s.religion)}</dd>`;
+    if (s.graduateDestinations?.length)
+      rows += `<dt>畢業生去向</dt><dd>${s.graduateDestinations.map(d => `${esc(d.label)} ${d.valuePercent}%（${d.year}）`).join("<br>")}</dd>`;
+  }
+  const inCompare = compare.school.has(s.id);
+  return `<article class="card">
+    <div class="tags">${tags.join("")}</div>
+    <h3>${esc(s.nameZh)}</h3><div class="en">${esc(s.nameEn || "")}</div>
+    <dl class="kv">${rows}</dl>
+    <div class="foot"><span class="source-note">官方公開數據 · 更新 ${esc(s.updatedAt || "")}</span>
+    <span class="foot-actions">
+      <button class="btn small ${isTracked("schools", s.id) ? "secondary" : "ghost"}" data-track-school="${s.id}">${isTracked("schools", s.id) ? "已追蹤 ✓" : "＋ 追蹤"}</button>
+      <button class="btn small ${inCompare ? "secondary" : ""}" data-compare-school="${s.id}">${inCompare ? "移除對比" : "加入對比"}</button>
+    </span></div>
+  </article>`;
+}
+function setLevelFilter(level){
+  levelFilter = level;
+  $$("#level-chips .chip").forEach(c => c.classList.toggle("active", c.dataset.level === level));
+  renderSchools();
+}
+function renderSchools(){
+  const q = $("#school-search").value.trim();
+  const district = $("#school-district").value;
+  const schemeOnly = $("#scheme-only").checked;
+  const session = $("#session-filter").value;
+  const tuitionMax = $("#tuition-max").value;
+  const sort = $("#school-sort").value;
+  let list = DATA.schools.filter(s =>
+    (!levelFilter || s.level === levelFilter) &&
+    (!district || s.district === district) &&
+    (!q || s.nameZh.includes(q) || (s.nameEn || "").toLowerCase().includes(q.toLowerCase())) &&
+    (!schemeOnly || (s.earlyChildhood && s.earlyChildhood.joinsKindergartenEducationScheme)) &&
+    (!session || (s.earlyChildhood && s.earlyChildhood.tuitionBySession.some(t => t.session === session))) &&
+    (tuitionMax === "" || (tuitionMin(s) !== null && tuitionMin(s) <= Number(tuitionMax)))
+  );
+  const by = {
+    level:(a,b) => LEVEL_ORDER[a.level] - LEVEL_ORDER[b.level] || a.nameZh.localeCompare(b.nameZh, "zh-HK"),
+    tuition:(a,b) => (tuitionMin(a) ?? 1e12) - (tuitionMin(b) ?? 1e12),
+    ratio:(a,b) => (a.studentTeacherRatio ?? 1e12) - (b.studentTeacherRatio ?? 1e12),
+    name:(a,b) => a.nameZh.localeCompare(b.nameZh, "zh-HK")
+  };
+  list.sort(by[sort]);
+  if (!schoolsLoaded){
+    $("#school-count").textContent = schoolsLoadError
+      ? "學校數據載入失敗，請確認後端已上線後重試。"
+      : "正在載入全港學校數據…";
+    $("#school-cards").innerHTML = schoolsLoadError
+      ? `<div class="empty">暫時未能連線後端學校數據庫。<br><button class="btn small" id="retry-schools">重新載入</button></div>`
+      : `<div class="empty">載入中…</div>`;
+    $("#retry-schools")?.addEventListener("click", loadSchools);
+    return;
+  }
+  const shown = list.slice(0, 120);
+  $("#school-count").textContent = `找到 ${list.length} 間學校（官方公開數據）`
+    + (list.length > shown.length ? `，顯示首 ${shown.length} 間，請用搜尋或篩選收窄範圍` : "");
+  $("#school-cards").innerHTML = shown.length ? shown.map(schoolCard).join("")
+    : `<div class="empty">沒有符合條件的學校，試下放寬篩選。</div>`;
+}
+
+/* ---------- 補習 ---------- */
+function tutoringCard(t){
+  const inCompare = compare.tutoring.has(t.id);
+  return `<article class="card">
+    <div class="tags">${t.districts.map(d => `<span class="tag grey">${esc(d)}</span>`).join("")}
+    ${t.modes.map(m => `<span class="tag">${MODE_LABEL[m] || esc(m)}</span>`).join("")}</div>
+    <h3>${esc(t.nameZh)}</h3>
+    <dl class="kv">
+      <dt>科目</dt><dd>${t.subjects.map(esc).join("、")}</dd>
+      <dt>收費</dt><dd>${money(t.pricing.minHkd)} – ${money(t.pricing.maxHkd)}<br><span class="source-note">${t.pricing.unit === "per-lesson" ? "每堂" : "每月"} · ${esc(t.pricing.note)}</span></dd>
+      <dt>名師</dt><dd>${t.tutors.map(x => `${esc(x.displayName)}<br><span class="source-note">${x.qualifications.map(esc).join("、")} · ${x.yearsExperience} 年經驗</span>`).join("<br>")}</dd>
+    </dl>
+    <div class="foot"><span class="source-note">樣本數據 · 更新 ${esc(t.updatedAt)}</span>
+    <span class="foot-actions">
+      <button class="btn small ${isTracked("tutoring", t.id) ? "secondary" : "ghost"}" data-track-tutoring="${t.id}">${isTracked("tutoring", t.id) ? "已追蹤 ✓" : "＋ 追蹤"}</button>
+      <button class="btn small ${inCompare ? "secondary" : ""}" data-compare-tutoring="${t.id}">${inCompare ? "移除對比" : "加入對比"}</button>
+    </span></div>
+  </article>`;
+}
+function renderTutoring(){
+  const q = $("#tutoring-search").value.trim();
+  const district = $("#tutoring-district").value;
+  const subject = $("#tutoring-subject").value;
+  const mode = $("#tutoring-mode").value;
+  const sort = $("#tutoring-sort").value;
+  let list = DATA.tutoringCentres.filter(t =>
+    (!q || t.nameZh.includes(q)) &&
+    (!district || t.districts.includes(district)) &&
+    (!subject || t.subjects.includes(subject)) &&
+    (!mode || t.modes.includes(mode))
+  );
+  list.sort(sort === "price"
+    ? (a,b) => a.pricing.minHkd - b.pricing.minHkd
+    : (a,b) => a.nameZh.localeCompare(b.nameZh, "zh-HK"));
+  $("#tutoring-count").textContent = `找到 ${list.length} 間補習社（樣本數據）`;
+  $("#tutoring-cards").innerHTML = list.length ? list.map(tutoringCard).join("")
+    : `<div class="empty">沒有符合條件的補習社，試下放寬篩選。</div>`;
+}
+document.addEventListener("click", e => {
+  const cs = e.target.closest("[data-compare-school]");
+  if (cs) toggleCompare("school", cs.dataset.compareSchool);
+  const ct = e.target.closest("[data-compare-tutoring]");
+  if (ct) toggleCompare("tutoring", ct.dataset.compareTutoring);
+});
+
+/* ---------- 對比頁 ---------- */
+function setCompareType(type){
+  compareType = type;
+  $("#compare-tab-school").classList.toggle("active", type === "school");
+  $("#compare-tab-tutoring").classList.toggle("active", type === "tutoring");
+  renderCompare();
+}
+$("#compare-tab-school").addEventListener("click", () => setCompareType("school"));
+$("#compare-tab-tutoring").addEventListener("click", () => setCompareType("tutoring"));
+function renderCompare(){
+  const box = $("#compare-content");
+  if (compareType === "school"){
+    const list = [...compare.school].map(id => DATA.schools.find(s => s.id === id)).filter(Boolean);
+    if (!list.length){ box.innerHTML = `<div class="empty">對比籃是空的。去學校頁加入最多 3 間學校再回來。</div>`; return; }
+    const row = (label, fn) => `<tr><td>${label}</td>${list.map(s => `<td>${fn(s)}</td>`).join("")}</tr>`;
+    box.innerHTML = `<div class="compare-cards">${list.map(schoolCard).join("")}</div>
+    <div class="compare-table"><table>
+      <tr><th>比較項目</th>${list.map(s => `<th>${esc(s.nameZh)}</th>`).join("")}</tr>
+      ${row("級別", s => LEVEL_LABEL[s.level])}
+      ${row("地區", s => esc(s.district) + (s.schoolNet ? ` · ${esc(s.schoolNet)} 校網` : ""))}
+      ${row("參加幼稚園教育計劃", s => s.earlyChildhood ? (s.earlyChildhood.joinsKindergartenEducationScheme ? "是" : "否") : "不適用")}
+      ${row("學費", s => s.earlyChildhood
+        ? s.earlyChildhood.tuitionBySession.map(t => `${esc(t.label)} ${money(t.annualTuitionHkd)}/年`).join("<br>")
+        : money(s.annualTuitionHkd) + "/年")}
+      ${row("師生比例", s => s.studentTeacherRatio ? "1 : " + s.studentTeacherRatio : "未公開")}
+      ${row("去向", s => {
+        if (s.earlyChildhood && s.earlyChildhood.primarySchoolDestinations.length)
+          return s.earlyChildhood.primarySchoolDestinations.map(d => `${esc(d.schoolNameZh)} ${d.sharePercent}%（${d.year}）`).join("<br>");
+        if (s.graduateDestinations.length)
+          return s.graduateDestinations.map(d => `${esc(d.label)} ${d.valuePercent}%（${d.year}）`).join("<br>");
+        return "未公開";
+      })}
+    </table></div>`;
+  } else {
+    const list = [...compare.tutoring].map(id => DATA.tutoringCentres.find(t => t.id === id)).filter(Boolean);
+    if (!list.length){ box.innerHTML = `<div class="empty">對比籃是空的。去補習頁加入最多 3 間補習社再回來。</div>`; return; }
+    const row = (label, fn) => `<tr><td>${label}</td>${list.map(t => `<td>${fn(t)}</td>`).join("")}</tr>`;
+    box.innerHTML = `<div class="compare-cards">${list.map(tutoringCard).join("")}</div>
+    <div class="compare-table"><table>
+      <tr><th>比較項目</th>${list.map(t => `<th>${esc(t.nameZh)}</th>`).join("")}</tr>
+      ${row("地區", t => t.districts.map(esc).join("、"))}
+      ${row("科目", t => t.subjects.map(esc).join("、"))}
+      ${row("模式", t => t.modes.map(m => MODE_LABEL[m] || esc(m)).join("、"))}
+      ${row("收費", t => `${money(t.pricing.minHkd)} – ${money(t.pricing.maxHkd)}（${t.pricing.unit === "per-lesson" ? "每堂" : "每月"}）`)}
+      ${row("名師資歷", t => t.tutors.map(x => `${esc(x.displayName)}：${x.qualifications.map(esc).join("、")}`).join("<br>"))}
+    </table></div>`;
+  }
+}
+
+/* ---------- 呈分試計算機 ---------- */
+const SAMPLE_SCORES = {chinese:[86,88,""], english:[82,85,""], maths:[90,87,""],
+  humanities:[84,"",""], science:[88,"",""], physicalEducation:[92,"",""],
+  generalStudies:[85,86,""], visualArts:[90,91,""], music:[88,89,""]};
+let primaryScores = JSON.parse(JSON.stringify(SAMPLE_SCORES));
+function currentScheme(){
+  return DATA.calculatorConfigs.primaryAllocation.schemes.find(s => s.id === $("#cohort").value);
+}
+function renderPrimaryInputs(){
+  const scheme = currentScheme();
+  $("#primary-subjects").innerHTML = scheme.subjects.map(sub => `<tr>
+    <td><strong>${esc(sub.label)}</strong></td>
+    <td><span class="weight-pill">× ${sub.weight}</span></td>
+    ${[0,1,2].map(i => `<td><input type="number" min="0" max="100" inputmode="decimal"
+      aria-label="${esc(sub.label)} 第 ${i+1} 次呈分"
+      data-subject="${sub.id}" data-assessment="${i}"
+      value="${primaryScores[sub.id]?.[i] ?? ""}" placeholder="—"></td>`).join("")}
+  </tr>`).join("");
+  $$("#primary-subjects input").forEach(inp => inp.addEventListener("input", () => {
+    primaryScores[inp.dataset.subject] = primaryScores[inp.dataset.subject] || ["","",""];
+    primaryScores[inp.dataset.subject][Number(inp.dataset.assessment)] = inp.value;
+    calcPrimary();
+  }));
+  calcPrimary();
+}
+function calcPrimary(){
+  const scheme = currentScheme();
+  let total = 0, filledAssessments = new Set(), bars = [];
+  for (const sub of scheme.subjects){
+    const vals = (primaryScores[sub.id] || []).map((v,i) => {
+      const n = parseFloat(v);
+      if (Number.isFinite(n)){ filledAssessments.add(i); return Math.min(100, Math.max(0, n)); }
+      return null;
+    }).filter(v => v !== null);
+    const avg = vals.length ? vals.reduce((a,b) => a+b, 0) / vals.length : 0;
+    const contribution = avg * sub.weight;
+    total += contribution;
+    bars.push({label:sub.label, avg, contribution, max:sub.weight * 100});
+  }
+  $("#primary-total").textContent = Math.round(total).toLocaleString("zh-HK");
+  $("#primary-percent").textContent =
+    `標準化得分 ${(total / 38).toFixed(1)}% · 已填 ${filledAssessments.size}/3 次呈分 · ${scheme.label}`;
+  $("#primary-bars").innerHTML = bars.map(b => `<div class="bar-row">
+    <span>${esc(b.label)}</span>
+    <span class="bar-track"><span class="bar-fill" style="display:block;width:${b.max ? (b.contribution / b.max * 100) : 0}%"></span></span>
+    <span>${b.avg ? b.avg.toFixed(0) + " 分" : "未填"}</span></div>`).join("");
+
+  const rank = parseFloat($("#school-rank").value), size = parseFloat($("#class-size").value);
+  let pct, source;
+  if (rank > 0 && size > 0 && rank <= size){ pct = rank / size * 100; source = `按校內名次 ${rank}/${size} 估算`; }
+  else { pct = Number($("#percentile").value); source = "按你設定的情景假設"; }
+  $("#percentile-label").textContent = Math.round(pct);
+  const band = pct <= 100/3 ? "Band 1 傾向" : pct <= 200/3 ? "Band 2 傾向" : "Band 3 傾向";
+  const boundaryDist = Math.min(Math.abs(pct - 100/3), Math.abs(pct - 200/3));
+  let confidence = boundaryDist > 10 ? "信心：較高（遠離組別分界）"
+    : boundaryDist > 5 ? "信心：中等" : "信心：較低（接近組別分界，結果容易跨組）";
+  if (filledAssessments.size < 3) confidence += `；只填了 ${filledAssessments.size}/3 次呈分，之後成績仍可改變結果`;
+  $("#band-tendency").textContent = `${band}（約全港前 ${pct.toFixed(0)}% 情景）`;
+  $("#band-confidence").textContent = `${source} · ${confidence}`;
+}
+$("#cohort").addEventListener("change", renderPrimaryInputs);
+["school-rank","class-size","percentile"].forEach(id => $("#" + id).addEventListener("input", calcPrimary));
+
+/* ---------- DSE / JUPAS 計算機 ---------- */
+const DSE_SUBJECTS = [
+  {id:"chinese", label:"中文", grade:"5"},
+  {id:"english", label:"英文", grade:"5*"},
+  {id:"maths", label:"數學", grade:"5"},
+  {id:"elective1", label:"選修一（物理）", grade:"5"},
+  {id:"elective2", label:"選修二（化學）", grade:"4"},
+  {id:"elective3", label:"選修三（生物）", grade:"4"}
+];
+function renderDseInputs(){
+  $("#programme").innerHTML = DATA.programmes.map(p =>
+    `<option value="${p.id}">${esc(p.institutionZh)} · ${esc(p.nameZh)}（${esc(p.jupasCode)}）</option>`).join("");
+  const gradeOptions = sel => ["", "5**","5*","5","4","3","2","1"].map(g =>
+    `<option value="${g}" ${g === sel ? "selected" : ""}>${g || "未修讀"}</option>`).join("");
+  $("#dse-grades").innerHTML = DSE_SUBJECTS.map(s => `<div class="field">
+    <label for="grade-${s.id}">${esc(s.label)}</label>
+    <select id="grade-${s.id}" data-dse-subject="${s.id}">${gradeOptions(s.grade)}</select></div>`).join("");
+  $("#programme").addEventListener("change", calcDse);
+  $("#citizenship").addEventListener("change", calcDse);
+  $$("[data-dse-subject]").forEach(sel => sel.addEventListener("change", calcDse));
+  calcDse();
+}
+function calcDse(){
+  const prog = DATA.programmes.find(p => p.id === $("#programme").value) || DATA.programmes[0];
+  const profile = DATA.calculatorConfigs.dseJupas.gradeConversionProfiles
+    .find(x => x.id === prog.conversionProfileId);
+  const weights = prog.formula.subjectWeights || {};
+  $("#programme-formula-note").textContent =
+    `公式：Best 5 · ${profile.label}` +
+    (Object.keys(weights).length ? ` · 加權：${Object.entries(weights).map(([k,v]) => `${k} ×${v}`).join("、")}` : " · 無科目加權") +
+    (prog.formula.sixthSubjectBonus ? ` · 第 6 科加分上限 ${prog.formula.sixthSubjectBonus.maxPercentOfBest5}%（樣本公式）` : "");
+  $("#dse-scale-label").textContent = `分（${profile.label} · Best 5）`;
+
+  const entries = DSE_SUBJECTS.map(s => {
+    const grade = $("#grade-" + s.id).value;
+    if (!grade) return null;
+    const converted = profile.grades[grade];
+    const weight = weights[s.id] || 1;
+    return {...s, grade, converted, weight, weighted: converted * weight};
+  }).filter(Boolean).sort((a,b) => b.weighted - a.weighted);
+
+  const best5 = entries.slice(0,5);
+  let total = best5.reduce((a,e) => a + e.weighted, 0);
+  let bonus = 0;
+  if (entries.length > 5 && prog.formula.sixthSubjectBonus){
+    bonus = Math.min(entries[5].converted * 0.1,
+      total * prog.formula.sixthSubjectBonus.maxPercentOfBest5 / 100);
+    total += bonus;
+  }
+  $("#dse-total").textContent = total.toFixed(1);
+
+  const adm = prog.admissionScores[0];
+  const gap = total - adm.median;
+  $("#dse-gap").textContent =
+    `${adm.year} 年收生分數（樣本）：中位數 ${adm.median} · 下四分位 ${adm.lowerQuartile} · 上四分位 ${adm.upperQuartile}。` +
+    `你的分數${gap >= 0 ? "高於" : "低於"}中位數 ${Math.abs(gap).toFixed(1)} 分。`;
+
+  const req = prog.minimumRequirements;
+  const gradeOf = id => $("#grade-" + id).value;
+  const meets = (id, min) => GRADE_RANK[gradeOf(id)] >= GRADE_RANK[min];
+  const electivesOk = DSE_SUBJECTS.filter(s => s.id.startsWith("elective"))
+    .filter(s => GRADE_RANK[gradeOf(s.id)] >= 3).length >= req.electivesAtLevel3;
+  const checks = [
+    ["中文達 " + req.chinese + " 級", meets("chinese", req.chinese)],
+    ["英文達 " + req.english + " 級", meets("english", req.english)],
+    ["數學達 " + req.maths + " 級", meets("maths", req.maths)],
+    ["公民科達標", $("#citizenship").checked],
+    [`${req.electivesAtLevel3} 科選修達 3 級`, electivesOk]
+  ];
+  $("#dse-minreq").innerHTML = `<div class="band-box"><strong>${
+    checks.every(c => c[1]) ? "已符合最低入學要求（樣本）" : "未符合最低入學要求（樣本）"}</strong>
+    <div class="source-note">${checks.map(c => `${c[1] ? "✓" : "✗"} ${esc(c[0])}`).join("　")}</div></div>`;
+
+  $("#dse-detail").innerHTML = entries.map((e,i) => `<tr>
+    <td>${esc(e.label)}${e.weight !== 1 ? ` <span class="weight-pill">×${e.weight}</span>` : ""}</td>
+    <td>${esc(e.grade)}</td><td>${e.converted}</td>
+    <td class="${i < 5 ? "counted" : "not-counted"}">${e.weighted.toFixed(1)}${i < 5 ? " ✓" : "（第 6 科）"}</td></tr>`).join("")
+    + (bonus ? `<tr><td colspan="3">第 6 科加分（樣本公式）</td><td class="counted">+${bonus.toFixed(1)}</td></tr>` : "");
+}
+
+/* ---------- 模組 B：小孩 A 本地檔案（IndexedDB + LocalStorage 後備） ---------- */
+const PROFILE_KEY = "child-profiles-v2";
+const LEGACY_PROFILE_KEY = "child-profile-v1";
+const MAX_CHILDREN = 5;
+const ABILITIES = [
+  {id:"academic", label:"學術"}, {id:"language", label:"語言"},
+  {id:"artsSports", label:"體藝"}, {id:"stem", label:"STEM"},
+  {id:"service", label:"社會服務"}
+];
+const TASK_TEMPLATES = {
+  pre_nursery:["整理心儀學前班／幼稚園清單","留意 K1 報名與註冊證申請時間","安排參觀校園與親子面試練習"],
+  kindergarten:["整理心儀小學清單（校網／直資／私立）","留意小一自行分配學位申請時間","培養閱讀習慣與自理能力"],
+  primary:["整理心儀中學清單並加入追蹤","跟進三次呈分試成績與弱項","留意自行分配學位與統一派位時間表","累積體藝／STEM／服務獎項記錄"],
+  secondary:["整理目標大學課程與 JUPAS 選科次序","跟進 DSE 模擬試成績與計分差距","準備學習歷程檔案與面試","留意 JUPAS 改選與放榜時間表"]
+};
+function defaultProfile(alias = "小孩 A"){
+  return {
+    id:"child-" + Date.now() + "-" + Math.random().toString(36).slice(2, 8),
+    schemaVersion:2,
+    profile:{alias, stage:"primary", district:"", schoolNet:"", targetLabel:"升中派位", targetDate:""},
+    abilities:{academic:60, language:55, artsSports:50, stem:55, service:40},
+    tracked:{schools:[], tutoring:[]},
+    tasks:TASK_TEMPLATES.primary.map((title,i) => ({id:"task-" + (i+1), title, dueDate:"", done:false})),
+    records:[],
+    updatedAt:new Date().toISOString()
+  };
+}
+function defaultWorkspace(){
+  const first = defaultProfile("小孩 A");
+  return {schemaVersion:2, activeChildId:first.id, children:[first],
+    updatedAt:new Date().toISOString()};
+}
+let workspaceState = defaultWorkspace();
+let profileState = workspaceState.children[0];
+function setActiveChild(id){
+  const child = workspaceState.children.find(c => c.id === id) || workspaceState.children[0];
+  workspaceState.activeChildId = child.id;
+  profileState = child;
+}
+let storageMode = "memory";
+
+function normalizeProfile(raw, fallbackAlias = "小孩 A"){
+  const base = defaultProfile(fallbackAlias);
+  if (!raw || typeof raw !== "object") return base;
+  const data = raw.kind === "child-profile-backup" && raw.data && !raw.data.children ? raw.data : raw;
+  if (!data || typeof data !== "object") return base;
+  const out = {...base, ...data};
+  out.profile = {...base.profile, ...(data.profile || {})};
+  out.abilities = {...base.abilities, ...(data.abilities || {})};
+  for (const a of ABILITIES)
+    out.abilities[a.id] = Math.min(100, Math.max(0, Number(out.abilities[a.id]) || 0));
+  out.tracked = {
+    schools:Array.isArray(data.tracked?.schools) ? data.tracked.schools.filter(id => typeof id === "string") : [],
+    tutoring:Array.isArray(data.tracked?.tutoring) ? data.tracked.tutoring.filter(id => DATA.tutoringCentres.some(s => s.id === id)) : []
+  };
+  out.tasks = Array.isArray(data.tasks) ? data.tasks.filter(x => x && x.title)
+    .map((x,i) => ({id:String(x.id || "task-" + Date.now() + "-" + i), title:String(x.title).slice(0,60),
+      dueDate:String(x.dueDate || ""), done:Boolean(x.done)})) : base.tasks;
+  out.records = Array.isArray(data.records) ? data.records.filter(x => x && x.title)
+    .map((x,i) => ({id:String(x.id || "record-" + Date.now() + "-" + i), title:String(x.title).slice(0,80),
+      category:ABILITIES.some(a => a.id === x.category) ? x.category : "academic",
+      date:String(x.date || "")})) : [];
+  out.id = String(data.id || base.id);
+  out.schemaVersion = 2;
+  return out;
+}
+function normalizeWorkspace(raw){
+  if (!raw || typeof raw !== "object") return defaultWorkspace();
+  const data = raw.kind === "child-profile-backup" ? raw.data : raw;
+  if (!data || typeof data !== "object") return defaultWorkspace();
+  if (Array.isArray(data.children) && data.children.length){
+    const children = data.children.slice(0, MAX_CHILDREN)
+      .map((c,i) => normalizeProfile(c, "小孩 " + "ABCDE"[i]));
+    const ws = {schemaVersion:2, activeChildId:data.activeChildId, children,
+      updatedAt:data.updatedAt || new Date().toISOString()};
+    if (!children.some(c => c.id === ws.activeChildId)) ws.activeChildId = children[0].id;
+    return ws;
+  }
+  // v1 單一檔案：自動遷移為多孩格式的第一個孩子
+  const only = normalizeProfile(data);
+  return {schemaVersion:2, activeChildId:only.id, children:[only],
+    updatedAt:new Date().toISOString()};
+}
+
+function idbOpen(){
+  return new Promise((resolve, reject) => {
+    if (!window.indexedDB) return reject(new Error("no indexedDB"));
+    const req = indexedDB.open("hk-education-platform", 1);
+    req.onupgradeneeded = () => req.result.createObjectStore("kv");
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+async function idbGet(key){
+  const db = await idbOpen();
+  return new Promise((resolve, reject) => {
+    const req = db.transaction("kv", "readonly").objectStore("kv").get(key);
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+async function idbSet(key, value){
+  const db = await idbOpen();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction("kv", "readwrite");
+    tx.objectStore("kv").put(value, key);
+    tx.oncomplete = resolve;
+    tx.onerror = () => reject(tx.error);
+  });
+}
+async function idbDelete(key){
+  const db = await idbOpen();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction("kv", "readwrite");
+    tx.objectStore("kv").delete(key);
+    tx.oncomplete = resolve;
+    tx.onerror = () => reject(tx.error);
+  });
+}
+
+async function loadProfile(){
+  try {
+    const saved = await idbGet(PROFILE_KEY) || await idbGet(LEGACY_PROFILE_KEY);
+    if (saved){
+      workspaceState = normalizeWorkspace(saved);
+      setActiveChild(workspaceState.activeChildId);
+      storageMode = "IndexedDB"; return;
+    }
+  } catch(e){ /* 退回 LocalStorage */ }
+  try {
+    const raw = localStorage.getItem(PROFILE_KEY) || localStorage.getItem(LEGACY_PROFILE_KEY);
+    if (raw){
+      workspaceState = normalizeWorkspace(JSON.parse(raw));
+      setActiveChild(workspaceState.activeChildId);
+      storageMode = "LocalStorage"; return;
+    }
+  } catch(e){ /* 私隱模式等情況 */ }
+  storageMode = window.indexedDB ? "IndexedDB" : "LocalStorage";
+}
+let saveTimer;
+function saveProfile(){
+  profileState.updatedAt = new Date().toISOString();
+  workspaceState.updatedAt = profileState.updatedAt;
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(async () => {
+    let ok = false;
+    try { await idbSet(PROFILE_KEY, workspaceState); storageMode = "IndexedDB"; ok = true; }
+    catch(e){ /* 退回 LocalStorage */ }
+    try { localStorage.setItem(PROFILE_KEY, JSON.stringify(workspaceState)); ok = true; }
+    catch(e){ /* 忽略 */ }
+    $("#storage-status").textContent = ok
+      ? `已自動儲存於此裝置（${storageMode}）· ${new Date().toLocaleTimeString("zh-HK")}`
+      : "未能儲存：瀏覽器可能封鎖了本地儲存，請匯出 .json 備份。";
+  }, 250);
+}
+
+function isTracked(type, id){ return profileState.tracked[type].includes(id); }
+function toggleTracked(type, id){
+  const list = profileState.tracked[type];
+  const idx = list.indexOf(id);
+  if (idx >= 0){ list.splice(idx, 1); toast("已移除追蹤。"); }
+  else { list.push(id); toast(`已加入「${profileState.profile.alias}」的追蹤清單，可在「我的」查看。`); }
+  saveProfile(); renderSchools(); renderTutoring(); renderDashboard();
+}
+document.addEventListener("click", e => {
+  const ts = e.target.closest("[data-track-school]");
+  if (ts) toggleTracked("schools", ts.dataset.trackSchool);
+  const tt = e.target.closest("[data-track-tutoring]");
+  if (tt) toggleTracked("tutoring", tt.dataset.trackTutoring);
+});
+
+/* ---------- 雷達圖 ---------- */
+function radarSvg(){
+  const cx = 140, cy = 132, R = 92;
+  const point = (i, frac) => {
+    const ang = -Math.PI/2 + i * 2*Math.PI/5;
+    return [cx + R*frac*Math.cos(ang), cy + R*frac*Math.sin(ang)];
+  };
+  const ring = frac => ABILITIES.map((_,i) => point(i,frac).join(",")).join(" ");
+  const valuePts = ABILITIES.map((a,i) => point(i, profileState.abilities[a.id]/100).join(",")).join(" ");
+  const labels = ABILITIES.map((a,i) => {
+    const [x,y] = point(i, 1.18);
+    return `<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="middle"
+      font-size="13" font-weight="700" fill="#0b3556">${a.label} ${profileState.abilities[a.id]}</text>`;
+  }).join("");
+  const axes = ABILITIES.map((_,i) => {
+    const [x,y] = point(i,1);
+    return `<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="#d7e6ee"/>`;
+  }).join("");
+  return `<svg width="280" height="264" viewBox="0 0 280 264" aria-hidden="true">
+    ${[0.25,0.5,0.75,1].map(f => `<polygon points="${ring(f)}" fill="none" stroke="#d7e6ee"/>`).join("")}
+    ${axes}
+    <polygon points="${valuePts}" fill="rgba(46,168,138,.30)" stroke="#0d7a55" stroke-width="2.5" stroke-linejoin="round"/>
+    ${labels}</svg>`;
+}
+
+/* ---------- 儀表板渲染 ---------- */
+function daysUntil(dateStr){
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(dateStr || "")) return null;
+  const [y,m,d] = dateStr.split("-").map(Number);
+  const target = new Date(y, m-1, d);
+  if (target.getFullYear() !== y || target.getMonth() !== m-1 || target.getDate() !== d) return null;
+  const now = new Date(); now.setHours(0,0,0,0);
+  return Math.round((target - now) / 86400000);
+}
+function renderChildTabs(){
+  $("#child-tabs").innerHTML = workspaceState.children.map(c =>
+    `<button class="child-tab ${c.id === workspaceState.activeChildId ? "active" : ""}"
+      role="tab" aria-selected="${c.id === workspaceState.activeChildId}"
+      data-child-tab="${c.id}">${esc(c.profile.alias)}</button>`).join("")
+    + `<button class="child-tab add" id="add-child" ${workspaceState.children.length >= MAX_CHILDREN ? "disabled" : ""}>＋ 新增孩子</button>
+       <span class="active-child-note">目前：${esc(profileState.profile.alias)}（${workspaceState.children.length}/${MAX_CHILDREN}）· 學校／補習頁的「＋ 追蹤」會加入此孩子</span>`;
+  $$("[data-child-tab]").forEach(btn => btn.addEventListener("click", () => {
+    setActiveChild(btn.dataset.childTab);
+    saveProfile(); renderSchools(); renderTutoring(); renderDashboard();
+    toast(`已切換到「${profileState.profile.alias}」。`);
+  }));
+  const addBtn = $("#add-child");
+  if (addBtn) addBtn.addEventListener("click", addChild);
+}
+function addChild(){
+  if (workspaceState.children.length >= MAX_CHILDREN){
+    toast(`最多支援 ${MAX_CHILDREN} 個孩子檔案。`); return;
+  }
+  const used = new Set(workspaceState.children.map(c => c.profile.alias));
+  const letter = "ABCDE".split("").find(l => !used.has("小孩 " + l)) || "ABCDE"[workspaceState.children.length];
+  const child = defaultProfile("小孩 " + letter);
+  workspaceState.children.push(child);
+  setActiveChild(child.id);
+  saveProfile(); renderSchools(); renderTutoring(); renderDashboard();
+  toast(`已建立「${child.profile.alias}」檔案，請設定階段與地區／校網。`);
+}
+function renderDashboard(){
+  const p = profileState.profile;
+  renderChildTabs();
+  $("#dashboard-title").textContent = `${p.alias} 成長儀表板`;
+  $("#profile-alias").value = p.alias;
+  $("#profile-stage").value = p.stage;
+  $("#profile-district").value = p.district || "";
+  $("#profile-school-net").value = p.schoolNet || "";
+  $("#target-label").value = p.targetLabel;
+  $("#target-date").value = p.targetDate;
+
+  const days = daysUntil(p.targetDate);
+  $("#countdown-days").textContent = days === null ? "—" : Math.max(days, 0);
+  $("#countdown-label").textContent = days === null
+    ? "在左邊填入目標日期（YYYY-MM-DD）開始倒數。"
+    : days >= 0 ? `距離「${p.targetLabel}」（${p.targetDate}）` : `「${p.targetLabel}」日期已過，請更新目標。`;
+
+  const done = profileState.tasks.filter(x => x.done).length;
+  const pct = profileState.tasks.length ? Math.round(done / profileState.tasks.length * 100) : 0;
+  $("#task-progress-fill").style.width = pct + "%";
+  $("#task-progress-label").textContent = `主線任務進度 ${done}/${profileState.tasks.length}（${pct}%）`;
+
+  $("#radar-chart").innerHTML = radarSvg();
+  $("#ability-sliders").innerHTML = ABILITIES.map(a => `<div class="ability-row">
+    <label for="ability-${a.id}">${a.label}</label>
+    <input type="range" id="ability-${a.id}" min="0" max="100" value="${profileState.abilities[a.id]}" data-ability="${a.id}">
+    <span id="ability-val-${a.id}">${profileState.abilities[a.id]}</span></div>`).join("");
+  $$("[data-ability]").forEach(inp => inp.addEventListener("input", () => {
+    profileState.abilities[inp.dataset.ability] = Number(inp.value);
+    $("#ability-val-" + inp.dataset.ability).textContent = inp.value;
+    $("#radar-chart").innerHTML = radarSvg();
+    saveProfile();
+  }));
+
+  const trackedSchools = profileState.tracked.schools.map(id => DATA.schools.find(s => s.id === id)).filter(Boolean);
+  const trackedTutoring = profileState.tracked.tutoring.map(id => DATA.tutoringCentres.find(s => s.id === id)).filter(Boolean);
+  const item = (name, meta, type, id) => `<li class="tracked-item">
+    <div><strong>${esc(name)}</strong><div class="task-meta">${esc(meta)}</div></div>
+    <button class="icon-btn" data-untrack="${type}:${id}" aria-label="移除追蹤 ${esc(name)}">✕</button></li>`;
+  $("#tracked-list").innerHTML = (trackedSchools.length || trackedTutoring.length)
+    ? `<ul class="tracked-list">${
+        trackedSchools.map(s => item(s.nameZh, `${LEVEL_LABEL[s.level]} · ${s.district}`, "schools", s.id)).join("") +
+        trackedTutoring.map(s => item(s.nameZh, `補習 · ${s.districts.join("、")}`, "tutoring", s.id)).join("")
+      }</ul>`
+    : `<div class="empty">尚未追蹤任何學校或補習社。</div>`;
+  $$("[data-untrack]").forEach(btn => btn.addEventListener("click", () => {
+    const [type, id] = btn.dataset.untrack.split(":");
+    toggleTracked(type, id);
+  }));
+
+  $("#task-list").innerHTML = profileState.tasks.length
+    ? profileState.tasks.map(x => `<li class="task-item ${x.done ? "done" : ""}">
+        <input type="checkbox" data-task-toggle="${x.id}" ${x.done ? "checked" : ""} aria-label="完成任務 ${esc(x.title)}">
+        <div><div class="task-title">${esc(x.title)}</div>
+        ${x.dueDate ? `<div class="task-meta">到期 ${esc(x.dueDate)}${daysUntil(x.dueDate) !== null ? ` · 尚餘 ${Math.max(daysUntil(x.dueDate),0)} 日` : ""}</div>` : ""}</div>
+        <button class="icon-btn" data-task-delete="${x.id}" aria-label="刪除任務 ${esc(x.title)}">✕</button></li>`).join("")
+    : `<li class="empty">沒有任務，新增一個或套用階段模板。</li>`;
+  $$("[data-task-toggle]").forEach(cb => cb.addEventListener("change", () => {
+    const task = profileState.tasks.find(x => x.id === cb.dataset.taskToggle);
+    if (task){ task.done = cb.checked; saveProfile(); renderDashboard(); }
+  }));
+  $$("[data-task-delete]").forEach(btn => btn.addEventListener("click", () => {
+    profileState.tasks = profileState.tasks.filter(x => x.id !== btn.dataset.taskDelete);
+    saveProfile(); renderDashboard();
+  }));
+
+  const catLabel = id => ABILITIES.find(a => a.id === id)?.label || id;
+  $("#record-list").innerHTML = profileState.records.length
+    ? profileState.records.map(r => `<li class="tracked-item">
+        <div><strong>${esc(r.title)}</strong>
+        <div class="task-meta">${catLabel(r.category)}${r.date ? " · " + esc(r.date) : ""}</div></div>
+        <button class="icon-btn" data-record-delete="${r.id}" aria-label="刪除記錄 ${esc(r.title)}">✕</button></li>`).join("")
+    : `<li class="empty">尚未有記錄。</li>`;
+  $$("[data-record-delete]").forEach(btn => btn.addEventListener("click", () => {
+    profileState.records = profileState.records.filter(x => x.id !== btn.dataset.recordDelete);
+    saveProfile(); renderDashboard();
+  }));
+}
+
+function bindDashboard(){
+  const bind = (id, key) => $("#" + id).addEventListener("input", e => {
+    profileState.profile[key] = e.target.value;
+    saveProfile();
+    if (key === "targetLabel" || key === "targetDate") renderDashboard();
+  });
+  bind("target-label", "targetLabel"); bind("target-date", "targetDate");
+  bind("profile-district", "district"); bind("profile-school-net", "schoolNet");
+  $("#profile-alias").addEventListener("input", e => {
+    profileState.profile.alias = e.target.value;
+    $("#dashboard-title").textContent = `${e.target.value} 成長儀表板`;
+    renderChildTabs(); saveProfile();
+  });
+  $("#profile-stage").addEventListener("change", e => {
+    profileState.profile.stage = e.target.value; saveProfile();
+    toast("階段已更新；如需更換任務清單，可按「套用此階段任務模板」。");
+  });
+  $("#add-task").addEventListener("click", () => {
+    const title = $("#new-task-title").value.trim();
+    if (!title){ toast("請先輸入任務名稱。"); return; }
+    profileState.tasks.push({id:"task-" + Date.now(), title:title.slice(0,60),
+      dueDate:$("#new-task-date").value.trim(), done:false});
+    $("#new-task-title").value = ""; $("#new-task-date").value = "";
+    saveProfile(); renderDashboard();
+  });
+  $("#apply-task-template").addEventListener("click", () => {
+    if (!confirm("套用模板會取代現有任務清單，確定嗎？")) return;
+    const stage = profileState.profile.stage;
+    profileState.tasks = (TASK_TEMPLATES[stage] || TASK_TEMPLATES.primary)
+      .map((title,i) => ({id:"task-" + Date.now() + "-" + i, title, dueDate:"", done:false}));
+    saveProfile(); renderDashboard();
+  });
+  $("#add-record").addEventListener("click", () => {
+    const title = $("#record-title").value.trim();
+    if (!title){ toast("請先輸入記錄標題。"); return; }
+    profileState.records.unshift({id:"record-" + Date.now(), title:title.slice(0,80),
+      category:$("#record-category").value, date:$("#record-date").value.trim()});
+    $("#record-title").value = ""; $("#record-date").value = "";
+    saveProfile(); renderDashboard();
+  });
+  $("#export-profile").addEventListener("click", () => {
+    const backup = {app:"hk-education-platform", kind:"child-profile-backup",
+      schemaVersion:2, exportedAt:new Date().toISOString(), data:workspaceState};
+    const blob = new Blob([JSON.stringify(backup, null, 2)], {type:"application/json"});
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `child-profile-backup-${new Date().toISOString().slice(0,10)}.json`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    toast(`已匯出全部 ${workspaceState.children.length} 個孩子的 .json 存檔，請自行妥善保管。`);
+  });
+  $("#import-profile-btn").addEventListener("click", () => $("#import-profile-file").click());
+  $("#import-profile-file").addEventListener("change", async e => {
+    const file = e.target.files[0];
+    e.target.value = "";
+    if (!file) return;
+    try {
+      const parsed = JSON.parse(await file.text());
+      const payload = parsed.kind === "child-profile-backup" ? parsed.data : parsed;
+      if (!payload || (!Array.isArray(payload.children) && !payload.profile))
+        throw new Error("格式不符");
+      if (!confirm("匯入會覆蓋現有全部孩子的本地檔案，確定嗎？")) return;
+      workspaceState = normalizeWorkspace(parsed);
+      setActiveChild(workspaceState.activeChildId);
+      saveProfile(); renderSchools(); renderTutoring(); renderDashboard();
+      toast(`匯入成功，已還原 ${workspaceState.children.length} 個孩子檔案。`);
+    } catch(err){ toast("匯入失敗：檔案不是有效的成長檔案存檔。"); }
+  });
+  $("#delete-child").addEventListener("click", () => {
+    if (workspaceState.children.length <= 1){ toast("至少保留一個孩子檔案。"); return; }
+    if (!confirm(`確定刪除「${profileState.profile.alias}」的檔案？此操作不能復原，建議先匯出備份。`)) return;
+    workspaceState.children = workspaceState.children.filter(c => c.id !== profileState.id);
+    setActiveChild(workspaceState.children[0].id);
+    saveProfile(); renderSchools(); renderTutoring(); renderDashboard();
+    toast("孩子檔案已刪除。");
+  });
+  $("#clear-profile").addEventListener("click", async () => {
+    if (!confirm("確定清除這部裝置上全部孩子的本地檔案？此操作不能復原，建議先匯出備份。")) return;
+    workspaceState = defaultWorkspace();
+    setActiveChild(workspaceState.activeChildId);
+    try { await idbDelete(PROFILE_KEY); await idbDelete(LEGACY_PROFILE_KEY); } catch(e){ /* 忽略 */ }
+    try { localStorage.removeItem(PROFILE_KEY); localStorage.removeItem(LEGACY_PROFILE_KEY); } catch(e){ /* 忽略 */ }
+    renderSchools(); renderTutoring(); renderDashboard();
+    $("#storage-status").textContent = "全部本地檔案已清除，現為全新「小孩 A」匿名檔案。";
+    toast("全部本地檔案已清除。");
+  });
+}
+
+/* ---------- 模組 C：AI 升學履歷與智能推薦（本地模板引擎 Fallback） ---------- */
+// 後端地址統一在 config.js 設定（API_BASE_URL）；
+// 網關未連線或降級時自動退回本地規則模板引擎。
+const API_BASE_URL = (window.APP_CONFIG?.API_BASE_URL || "").replace(/\/$/, "");
+const AI_GATEWAY_ENDPOINT = API_BASE_URL ? API_BASE_URL + "/api/v1/ai/portfolio" : "";
+const STAGE_LABEL = {pre_nursery:"學前班", kindergarten:"幼稚園", primary:"小學", secondary:"中學"};
+const STAGE_LABEL_EN = {pre_nursery:"Pre-Nursery", kindergarten:"Kindergarten", primary:"Primary School", secondary:"Secondary School"};
+const ABILITY_EN = {academic:"Academics", language:"Languages", artsSports:"Arts & Sports", stem:"STEM", service:"Community Service"};
+const GAP_ADVICE = {
+  academic:{zh:"建議以每週固定溫習節奏鞏固中英數基礎，並用模擬試檢視弱項，逐步提升學術穩定性。",
+    tag:"學術補強", reco:"學術補習試堂", recoNote:"按地區搜尋小班學術課程，先試堂再決定。"},
+  language:{zh:"建議增加中英文閱讀與朗讀練習，參與朗誦、辯論或寫作活動，累積語言表達的自信與記錄。",
+    tag:"語言提升", reco:"語言課程試堂", recoNote:"朗誦／寫作／會話小組，適合累積比賽經驗。"},
+  artsSports:{zh:"建議選一項體藝活動長期投入並參與校內外比賽或表演，讓履歷有持續性的體藝成果。",
+    tag:"體藝發展", reco:"體藝親子活動", recoNote:"週末體藝體驗與比賽資訊，培養長期興趣。"},
+  stem:{zh:"建議參與編程、機械人或科學探究活動，完成可展示的專題作品，強化 STEM 實作記錄。",
+    tag:"STEM 實作", reco:"STEM 工作坊", recoNote:"編程／機械人試堂與專題工作坊預留位。"},
+  service:{zh:"建議參與校內服務崗位或社區義工活動，累積服務時數與反思記錄，展現責任感與同理心。",
+    tag:"社會服務", reco:"親子義工活動", recoNote:"社區服務與親子義工機會預留位。"}
+};
+let generatedForChildId = null;
+let personalPhotoUrl = null;
+
+function trackedSchoolNames(child){
+  return child.tracked.schools.map(id => DATA.schools.find(s => s.id === id)?.nameZh).filter(Boolean);
+}
+function buildAnonymousPayload(child){
+  // 去識別化：不含代號、真實姓名、電話、照片
+  return {
+    schemaVersion:1,
+    stage:child.profile.stage,
+    district:child.profile.district || null,
+    schoolNet:child.profile.schoolNet || null,
+    target:child.profile.targetLabel || null,
+    abilities:{...child.abilities},
+    records:child.records.map(r => ({title:r.title, category:r.category, date:r.date || null})),
+    trackedSchools:trackedSchoolNames(child)
+  };
+}
+function sortedAbilities(child){
+  return ABILITIES.map(a => ({...a, score:child.abilities[a.id]}))
+    .sort((x,y) => y.score - x.score);
+}
+function localTemplateEngine(payload){
+  const stageZh = STAGE_LABEL[payload.stage] || "學生";
+  const stageEn = STAGE_LABEL_EN[payload.stage] || "Student";
+  const ranked = ABILITIES.map(a => ({...a, score:payload.abilities[a.id]}))
+    .sort((x,y) => y.score - x.score);
+  const top = ranked.slice(0,2), lowest = ranked[ranked.length-1];
+  const recordLines = payload.records.length
+    ? payload.records.map(r => `・${r.title}${r.date ? `（${r.date}）` : ""}`).join("\n")
+    : "・（尚未記錄成績與獎項，建議在成長儀表板補充後重新生成）";
+  const schoolsLine = payload.trackedSchools.length
+    ? `心儀學校包括${payload.trackedSchools.join("、")}，期望在適合自己的環境中持續成長。`
+    : "現正積極探索適合自己的學校，期望在新環境中持續成長。";
+  const areaLine = [payload.district, payload.schoolNet ? payload.schoolNet + " 校網" : ""]
+    .filter(Boolean).join(" · ");
+  const zh = [
+    `本人現就讀${stageZh}${areaLine ? `（${areaLine}）` : ""}，以「${payload.target || "升學"}」為現階段目標。`,
+    `在五維能力中，本人以${top.map(a => `${a.label}（${a.score} 分）`).join("與")}表現較為突出，學習態度積極，樂於接受挑戰。`,
+    `成績與獎項記錄：\n${recordLines}`,
+    schoolsLine,
+    `未來一年，本人計劃加強${lowest.label}方面的發展，${GAP_ADVICE[lowest.id].zh}`
+  ].join("\n\n");
+  const en = [
+    `I am currently a ${stageEn} student${payload.district ? ` in ${payload.district}` : ""}, working towards ${payload.target || "my next stage of education"}.`,
+    `Among five developmental areas, I am strongest in ${top.map(a => `${ABILITY_EN[a.id]} (${a.score})`).join(" and ")}, with a positive learning attitude and a willingness to take on challenges.`,
+    payload.records.length
+      ? `Achievements and awards:\n${payload.records.map(r => `- ${r.title}${r.date ? ` (${r.date})` : ""}`).join("\n")}`
+      : `Achievements and awards: to be updated in the growth dashboard.`,
+    payload.trackedSchools.length
+      ? `My target schools include ${payload.trackedSchools.join(", ")}, where I hope to continue growing in a suitable environment.`
+      : `I am actively exploring schools that suit my strengths and hope to keep growing in a new environment.`,
+    `In the coming year, I plan to strengthen my ${ABILITY_EN[lowest.id]} development through regular practice and related activities.`
+  ].join("\n\n");
+  return {zh, en, engine:"local-template"};
+}
+async function generateCopy(payload){
+  if (AI_GATEWAY_ENDPOINT){
+    try {
+      const res = await fetch(AI_GATEWAY_ENDPOINT, {
+        method:"POST", headers:{"Content-Type":"application/json"},
+        body:JSON.stringify(payload)
+      });
+      if (!res.ok) throw new Error("gateway " + res.status);
+      const body = await res.json();
+      const data = body.data || body;
+      if (data.zh && data.en && !data.degraded)
+        return {zh:data.zh, en:data.en, engine:"ai-gateway"};
+      throw new Error("gateway response invalid");
+    } catch(e){ /* 網關未就緒或失敗時退回本地模板 */ }
+  }
+  return localTemplateEngine(payload);
+}
+function diagnose(child){
+  const ranked = sortedAbilities(child);
+  const lowest = ranked[ranked.length-1], second = ranked[ranked.length-2];
+  const area = [child.profile.district, child.profile.schoolNet ? child.profile.schoolNet + " 校網" : ""]
+    .filter(Boolean).join(" · ") || "未填地區／校網";
+  return {lowest, second, area};
+}
+function renderDiagnosis(child){
+  const {lowest, second, area} = diagnose(child);
+  $("#diagnosis-box").innerHTML = `
+    <div class="band-box"><strong>優先補強：${lowest.label}（${lowest.score} 分）</strong>
+    <div class="source-note">所屬地區／校網：${esc(area)} · 次低維度：${second.label}（${second.score} 分）</div></div>
+    <p>${esc(GAP_ADVICE[lowest.id].zh)}</p>
+    <p>${esc(GAP_ADVICE[second.id].zh)}</p>
+    <div class="tags"><span class="tag orange">${GAP_ADVICE[lowest.id].tag}</span>
+    <span class="tag">${GAP_ADVICE[second.id].tag}</span>
+    ${child.profile.district ? `<span class="tag grey">${esc(child.profile.district)}</span>` : ""}</div>`;
+  const cards = [lowest, second].map(a => `<article class="reco-card">
+      <span class="tag orange">${GAP_ADVICE[a.id].tag}</span>
+      <h4>${GAP_ADVICE[a.id].reco}</h4>
+      <div class="source-note">${GAP_ADVICE[a.id].recoNote}${child.profile.district ? `（${esc(child.profile.district)}）` : ""}</div>
+      <button class="btn secondary small" disabled>聯盟連結預留位</button>
+    </article>`);
+  if (child.tracked.schools.length) cards.push(`<article class="reco-card">
+      <span class="tag">心儀學校</span><h4>開放日與面試準備</h4>
+      <div class="source-note">留意 ${trackedSchoolNames(child).map(esc).join("、")} 的開放日與申請時間，提前準備面試。</div>
+      <button class="btn secondary small" data-nav="schools">查看學校庫</button>
+    </article>`);
+  $("#reco-cards").innerHTML = cards.join("");
+}
+function clearPersonalInfo(){
+  ["real-name-zh","real-name-en","contact-phone","photo-input"]
+    .forEach(id => { $("#" + id).value = ""; });
+  if (personalPhotoUrl){ URL.revokeObjectURL(personalPhotoUrl); personalPhotoUrl = null; }
+}
+function updateSheet(){
+  const child = profileState, p = child.profile;
+  const nameZh = $("#real-name-zh").value.trim();
+  const nameEn = $("#real-name-en").value.trim();
+  const phone = $("#contact-phone").value.trim();
+  const copyZh = $("#copy-zh").value.trim();
+  const copyEn = $("#copy-en").value.trim();
+  const meta = [STAGE_LABEL[p.stage], p.district, p.schoolNet ? p.schoolNet + " 校網" : "",
+    p.targetLabel ? "目標：" + p.targetLabel : "", phone ? "聯絡電話：" + phone : ""]
+    .filter(Boolean).join(" · ");
+  $("#portfolio-sheet").innerHTML = `
+    <div class="sheet-head">
+      <div class="sheet-photo">${personalPhotoUrl ? `<img src="${personalPhotoUrl}" alt="大頭照">` : "大頭照<br>（本地加入）"}</div>
+      <div>
+        <h2>${esc(nameZh || "學生姓名")}</h2>
+        <div class="en-name">${esc(nameEn || "Student Name")}</div>
+        <div class="sheet-meta">${esc(meta)}</div>
+        <div class="sheet-meta">升學履歷 Portfolio · Student Portfolio</div>
+      </div>
+    </div>
+    <div class="sheet-section"><h3>五維能力概覽</h3>
+      <div class="sheet-abilities">${ABILITIES.map(a =>
+        `<div><strong>${child.abilities[a.id]}</strong>${a.label}</div>`).join("")}</div>
+    </div>
+    <div class="sheet-section"><h3>個人簡介</h3>
+      <p>${esc(copyZh || "（按「生成中英雙語履歷」後，中文文案會出現在這裏。）")}</p></div>
+    <div class="sheet-section"><h3>Personal Statement</h3>
+      <p>${esc(copyEn || "(Generated English copy will appear here.)")}</p></div>
+    <div class="sheet-section"><h3>成績與獎項 Achievements</h3>
+      ${child.records.length
+        ? `<p>${child.records.map(r => `・${esc(r.title)}${r.date ? `（${esc(r.date)}）` : ""}`).join("\n")}</p>`
+        : `<p>（尚未記錄）</p>`}
+    </div>
+    <div class="sheet-foot">本履歷由家長根據孩子成長記錄整理，內容經家長核對。Generated with parental review; personal details were added locally and never uploaded.</div>`;
+}
+function renderPortfolio(){
+  const sel = $("#portfolio-child-select");
+  sel.innerHTML = workspaceState.children.map(c =>
+    `<option value="${c.id}" ${c.id === workspaceState.activeChildId ? "selected" : ""}>${esc(c.profile.alias)}</option>`).join("");
+  if (generatedForChildId !== profileState.id){
+    // 切換孩子時清除上一位孩子的文案與個人資料，避免混淆
+    generatedForChildId = null;
+    $("#copy-zh").value = ""; $("#copy-en").value = "";
+    clearPersonalInfo();
+    $("#diagnosis-box").innerHTML = `<div class="empty">按「生成中英雙語履歷」後，這裏會按最低分維度與地區／校網給出補強建議。</div>`;
+    $("#reco-cards").innerHTML = "";
+  }
+  const child = profileState;
+  $("#portfolio-input-summary").innerHTML =
+    `階段：${STAGE_LABEL[child.profile.stage]} · 地區／校網：${esc([child.profile.district, child.profile.schoolNet].filter(Boolean).join(" · ") || "未填")}<br>` +
+    `五維：${ABILITIES.map(a => `${a.label} ${child.abilities[a.id]}`).join(" · ")}<br>` +
+    `成績獎項記錄：${child.records.length} 項 · 追蹤學校：${child.tracked.schools.length} 間`;
+  $("#anonymous-payload").textContent = JSON.stringify(buildAnonymousPayload(child), null, 2);
+  updateSheet();
+}
+function bindPortfolio(){
+  $("#portfolio-child-select").addEventListener("change", e => {
+    setActiveChild(e.target.value);
+    saveProfile(); renderSchools(); renderTutoring(); renderDashboard(); renderPortfolio();
+    toast(`已切換到「${profileState.profile.alias}」。`);
+  });
+  $("#generate-portfolio").addEventListener("click", async () => {
+    const payload = buildAnonymousPayload(profileState);
+    $("#anonymous-payload").textContent = JSON.stringify(payload, null, 2);
+    const result = await generateCopy(payload);
+    $("#copy-zh").value = result.zh;
+    $("#copy-en").value = result.en;
+    generatedForChildId = profileState.id;
+    $("#engine-badge").textContent = result.engine === "ai-gateway"
+      ? "AI 網關生成（Gemini 2.5 Flash）" : "本地模板引擎（Fallback）";
+    renderDiagnosis(profileState);
+    updateSheet();
+    toast("履歷文案已生成，可編輯後在下方本地加入姓名與照片。");
+  });
+  ["copy-zh","copy-en","real-name-zh","real-name-en","contact-phone"]
+    .forEach(id => $("#" + id).addEventListener("input", updateSheet));
+  $("#photo-input").addEventListener("change", e => {
+    const file = e.target.files[0];
+    if (personalPhotoUrl) URL.revokeObjectURL(personalPhotoUrl);
+    personalPhotoUrl = file ? URL.createObjectURL(file) : null;
+    updateSheet();
+  });
+  $("#clear-personal").addEventListener("click", () => {
+    clearPersonalInfo(); updateSheet();
+    toast("個人資料已從頁面記憶體清除。");
+  });
+  $("#print-portfolio").addEventListener("click", () => {
+    if (!$("#copy-zh").value.trim()){
+      toast("請先生成履歷文案，再列印或另存 PDF。"); return;
+    }
+    window.print();
+  });
+}
+
+/* ---------- 真實學校數據（後端官方公開數據） ---------- */
+let schoolsLoaded = false;
+let schoolsLoadError = false;
+function mapSchool(s){
+  const mapped = {...s, mediumOfInstruction:s.mediumOfInstruction || [],
+    graduateDestinations:s.graduateDestinations || []};
+  if (s.level === "kindergarten" || s.level === "pre_nursery"){
+    const tuitionBySession = [];
+    if (s.tuitionHalfDayHkd !== null && s.tuitionHalfDayHkd !== undefined)
+      tuitionBySession.push({session:"half-day", label:"半日班", annualTuitionHkd:s.tuitionHalfDayHkd});
+    if (s.tuitionFullDayHkd !== null && s.tuitionFullDayHkd !== undefined)
+      tuitionBySession.push({session:"full-day", label:"全日班", annualTuitionHkd:s.tuitionFullDayHkd});
+    mapped.earlyChildhood = {
+      ageRange:"2–6 歲", classesOffered:["K1","K2","K3"],
+      joinsKindergartenEducationScheme:!!s.joinsKindergartenEducationScheme,
+      tuitionBySession, primarySchoolDestinations:[]};
+  }
+  return mapped;
+}
+async function loadSchools(){
+  schoolsLoadError = false; renderSchools();
+  if (!API_BASE_URL){ schoolsLoadError = true; renderSchools(); return; }
+  try {
+    const res = await fetch(API_BASE_URL + "/api/v1/public/schools");
+    if (!res.ok) throw new Error("schools " + res.status);
+    const body = await res.json();
+    const list = body.data || body;
+    if (!Array.isArray(list) || !list.length) throw new Error("schools empty");
+    DATA.schools = list.map(mapSchool);
+    schoolsLoaded = true;
+    const districtSel = $("#school-district");
+    districtSel.innerHTML = `<option value="">全部地區</option>`;
+    fillSelect("#school-district",
+      [...new Set(DATA.schools.map(s => s.district).filter(Boolean))].sort());
+    renderSchools(); renderCompare(); updateTray(); renderDashboard();
+  } catch(e){
+    schoolsLoadError = true; renderSchools();
+  }
+}
+
+/* ---------- 初始化 ---------- */
+function fillSelect(id, values){
+  const sel = $(id);
+  for (const v of values) sel.insertAdjacentHTML("beforeend", `<option value="${esc(v)}">${esc(v)}</option>`);
+}
+async function init(){
+  await loadProfile();
+  $("#level-chips").innerHTML =
+    [`<button class="chip active" data-level="">全部</button>`]
+    .concat(Object.keys(LEVEL_ORDER).map(l => `<button class="chip" data-level="${l}">${LEVEL_LABEL[l]}</button>`)).join("");
+  $$("#level-chips .chip").forEach(c => c.addEventListener("click", () => setLevelFilter(c.dataset.level)));
+  loadSchools();
+  fillSelect("#tutoring-district", [...new Set(DATA.tutoringCentres.flatMap(t => t.districts))]);
+  fillSelect("#tutoring-subject", [...new Set(DATA.tutoringCentres.flatMap(t => t.subjects))]);
+  ["school-search","school-district","scheme-only","session-filter","tuition-max","school-sort"]
+    .forEach(id => $("#" + id).addEventListener("input", renderSchools));
+  ["tutoring-search","tutoring-district","tutoring-subject","tutoring-mode","tutoring-sort"]
+    .forEach(id => $("#" + id).addEventListener("input", renderTutoring));
+  bindDashboard(); bindPortfolio();
+  renderSchools(); renderTutoring(); renderCompare(); updateTray(); renderDashboard();
+  $("#storage-status").textContent = `本地檔案已載入（${storageMode}），修改會自動儲存於此裝置。`;
+  renderPrimaryInputs(); renderDseInputs();
+}
+init();
+</script>
+</body>
+</html>

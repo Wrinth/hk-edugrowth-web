@@ -1,0 +1,544 @@
+{
+  "calculatorConfigs": {
+    "dseJupas": {
+      "formulaTypes": [
+        "best5",
+        "best6",
+        "corePlusElectives"
+      ],
+      "gradeConversionProfiles": [
+        {
+          "grades": {
+            "1": 1,
+            "2": 2,
+            "3": 3,
+            "4": 4,
+            "5": 5.5,
+            "5*": 7,
+            "5**": 8.5
+          },
+          "id": "scale-8.5",
+          "label": "8.5 分制（部分院校）"
+        },
+        {
+          "grades": {
+            "1": 1,
+            "2": 2,
+            "3": 3,
+            "4": 4,
+            "5": 5,
+            "5*": 6,
+            "5**": 7
+          },
+          "id": "scale-7",
+          "label": "7 分制（其他院校）"
+        }
+      ],
+      "note": "每門課程在 programmes 內指定 conversionProfileId、formula 與 subjectWeights；不同公式的分數不可直接橫比。"
+    },
+    "primaryAllocation": {
+      "bandEstimation": {
+        "disclaimer": "派位組別取決於教育局校本調整後的相對排名，原始分不能直接換算 Band；此處只作情景估算。",
+        "method": "percentile-scenario",
+        "requiresSchoolRank": true
+      },
+      "schemes": [
+        {
+          "appliesTo": "2026/27 學年小六或更早首次呈分的學生",
+          "assessments": [
+            "p5-second-term",
+            "p6-first-term",
+            "p6-second-term"
+          ],
+          "id": "sspa-legacy-999632",
+          "label": "舊制 999632",
+          "subjects": [
+            {
+              "id": "chinese",
+              "label": "中文",
+              "weight": 9
+            },
+            {
+              "id": "english",
+              "label": "英文",
+              "weight": 9
+            },
+            {
+              "id": "maths",
+              "label": "數學",
+              "weight": 9
+            },
+            {
+              "id": "generalStudies",
+              "label": "常識",
+              "weight": 6
+            },
+            {
+              "id": "visualArts",
+              "label": "視覺藝術",
+              "weight": 3
+            },
+            {
+              "id": "music",
+              "label": "音樂",
+              "weight": 2
+            }
+          ],
+          "totalWeight": 38
+        },
+        {
+          "appliesTo": "2026/27 學年小五下學期起首次呈分的學生",
+          "assessments": [
+            "p5-second-term",
+            "p6-first-term",
+            "p6-second-term"
+          ],
+          "id": "sspa-2026-88844222",
+          "label": "新制 88844222",
+          "subjects": [
+            {
+              "id": "chinese",
+              "label": "中文",
+              "weight": 8
+            },
+            {
+              "id": "english",
+              "label": "英文",
+              "weight": 8
+            },
+            {
+              "id": "maths",
+              "label": "數學",
+              "weight": 8
+            },
+            {
+              "id": "humanities",
+              "label": "人文科",
+              "weight": 4
+            },
+            {
+              "id": "science",
+              "label": "科學科",
+              "weight": 4
+            },
+            {
+              "id": "physicalEducation",
+              "label": "體育",
+              "weight": 2
+            },
+            {
+              "id": "visualArts",
+              "label": "視覺藝術",
+              "weight": 2
+            },
+            {
+              "id": "music",
+              "label": "音樂",
+              "weight": 2
+            }
+          ],
+          "totalWeight": 38
+        }
+      ]
+    }
+  },
+  "meta": {
+    "currency": "HKD",
+    "dataStatus": "sample",
+    "notice": "全部為虛構樣本數據，只用於跑通介面，不代表任何真實學校、補習社或課程。",
+    "schemaVersion": "0.2",
+    "updatedAt": "2026-12-16"
+  },
+  "programmes": [
+    {
+      "admissionScores": [
+        {
+          "lowerQuartile": 29.0,
+          "median": 31.5,
+          "note": "樣本數字",
+          "upperQuartile": 34.0,
+          "year": 2025
+        }
+      ],
+      "conversionProfileId": "scale-8.5",
+      "dataStatus": "sample",
+      "formula": {
+        "subjectWeights": {
+          "english": 1.5
+        },
+        "type": "best5",
+        "sixthSubjectBonus": {
+          "maxPercentOfBest5": 5,
+          "sampleRule": "加分 = min(第6科換算分 × 0.1, Best 5 總分 × 上限百分比)；只屬樣本公式，正式數據須按院校公布。"
+        }
+      },
+      "id": "sample-programme-001",
+      "institutionZh": "示範大學（樣本）",
+      "jupasCode": "JS0000",
+      "minimumRequirements": {
+        "chinese": "3",
+        "citizenship": "attained",
+        "electivesAtLevel3": 2,
+        "english": "3",
+        "maths": "2"
+      },
+      "nameZh": "示範課程甲（樣本）",
+      "source": "sample",
+      "sourceUrl": null,
+      "updatedAt": "2026-12-16"
+    },
+    {
+      "admissionScores": [
+        {
+          "lowerQuartile": 22.0,
+          "median": 24.0,
+          "note": "樣本數字",
+          "upperQuartile": 26.0,
+          "year": 2025
+        }
+      ],
+      "conversionProfileId": "scale-7",
+      "dataStatus": "sample",
+      "formula": {
+        "subjectWeights": {},
+        "type": "best5",
+        "sixthSubjectBonus": null
+      },
+      "id": "sample-programme-002",
+      "institutionZh": "示範學院（樣本）",
+      "jupasCode": "JS0001",
+      "minimumRequirements": {
+        "chinese": "3",
+        "citizenship": "attained",
+        "electivesAtLevel3": 2,
+        "english": "3",
+        "maths": "2"
+      },
+      "nameZh": "示範課程乙（樣本）",
+      "source": "sample",
+      "sourceUrl": null,
+      "updatedAt": "2026-12-16"
+    }
+  ],
+  "schools": [
+    {
+      "id": "sample-school-004",
+      "slug": "sample-sprout-pre-nursery",
+      "nameZh": "小芽學前班（樣本）",
+      "nameEn": "Sample Sprout Pre-Nursery",
+      "level": "pre_nursery",
+      "district": "沙田區",
+      "schoolNet": null,
+      "fundingType": "private",
+      "mediumOfInstruction": [
+        "中文",
+        "英文"
+      ],
+      "annualTuitionHkd": null,
+      "studentTeacherRatio": 8.0,
+      "earlyChildhood": {
+        "ageRange": "2-3歲",
+        "classesOffered": [
+          "N"
+        ],
+        "joinsKindergartenEducationScheme": false,
+        "tuitionBySession": [
+          {
+            "session": "half-day",
+            "label": "半日",
+            "annualTuitionHkd": 36000
+          },
+          {
+            "session": "full-day",
+            "label": "全日",
+            "annualTuitionHkd": 66000
+          }
+        ],
+        "primarySchoolDestinations": []
+      },
+      "graduateDestinations": [],
+      "source": "sample",
+      "sourceUrl": null,
+      "updatedAt": "2026-12-16",
+      "dataStatus": "sample"
+    },
+    {
+      "id": "sample-school-005",
+      "slug": "sample-mint-kindergarten",
+      "nameZh": "薄荷幼稚園（樣本）",
+      "nameEn": "Sample Mint Kindergarten",
+      "level": "kindergarten",
+      "district": "沙田區",
+      "schoolNet": null,
+      "fundingType": "non-profit",
+      "mediumOfInstruction": [
+        "中文",
+        "英文"
+      ],
+      "annualTuitionHkd": null,
+      "studentTeacherRatio": 11.0,
+      "earlyChildhood": {
+        "ageRange": "3-6歲",
+        "classesOffered": [
+          "K1",
+          "K2",
+          "K3"
+        ],
+        "joinsKindergartenEducationScheme": true,
+        "tuitionBySession": [
+          {
+            "session": "half-day",
+            "label": "半日",
+            "annualTuitionHkd": 0
+          },
+          {
+            "session": "full-day",
+            "label": "全日",
+            "annualTuitionHkd": 9800
+          }
+        ],
+        "primarySchoolDestinations": [
+          {
+            "year": 2025,
+            "schoolNameZh": "薄荷示範小學（樣本）",
+            "sharePercent": 34
+          },
+          {
+            "year": 2025,
+            "schoolNameZh": "其他沙田區小學（樣本）",
+            "sharePercent": 66
+          }
+        ]
+      },
+      "graduateDestinations": [],
+      "source": "sample",
+      "sourceUrl": null,
+      "updatedAt": "2026-12-16",
+      "dataStatus": "sample"
+    },
+    {
+      "id": "sample-school-006",
+      "slug": "sample-rainbow-kindergarten",
+      "nameZh": "彩虹國際幼稚園（樣本）",
+      "nameEn": "Sample Rainbow International Kindergarten",
+      "level": "kindergarten",
+      "district": "九龍城區",
+      "schoolNet": null,
+      "fundingType": "private-independent",
+      "mediumOfInstruction": [
+        "英文",
+        "普通話"
+      ],
+      "annualTuitionHkd": null,
+      "studentTeacherRatio": 9.5,
+      "earlyChildhood": {
+        "ageRange": "3-6歲",
+        "classesOffered": [
+          "K1",
+          "K2",
+          "K3"
+        ],
+        "joinsKindergartenEducationScheme": false,
+        "tuitionBySession": [
+          {
+            "session": "half-day",
+            "label": "半日",
+            "annualTuitionHkd": 72000
+          },
+          {
+            "session": "full-day",
+            "label": "全日",
+            "annualTuitionHkd": 118000
+          }
+        ],
+        "primarySchoolDestinations": [
+          {
+            "year": 2025,
+            "schoolNameZh": "山丘示範小學（樣本）",
+            "sharePercent": 28
+          },
+          {
+            "year": 2025,
+            "schoolNameZh": "其他九龍城區小學（樣本）",
+            "sharePercent": 72
+          }
+        ]
+      },
+      "graduateDestinations": [],
+      "source": "sample",
+      "sourceUrl": null,
+      "updatedAt": "2026-12-16",
+      "dataStatus": "sample"
+    },
+    {
+      "annualTuitionHkd": 0,
+      "dataStatus": "sample",
+      "district": "沙田區",
+      "fundingType": "aided",
+      "graduateDestinations": [
+        {
+          "definitionNote": "樣本口徑：以英文為主要教學語言的中學",
+          "label": "升讀英文中學比例",
+          "valuePercent": 62,
+          "year": 2025
+        }
+      ],
+      "id": "sample-school-001",
+      "level": "primary",
+      "mediumOfInstruction": [
+        "中文",
+        "英文"
+      ],
+      "nameEn": "Sample Mint Primary School",
+      "nameZh": "薄荷示範小學（樣本）",
+      "schoolNet": "91",
+      "slug": "sample-mint-primary",
+      "source": "sample",
+      "sourceUrl": null,
+      "studentTeacherRatio": 12.4,
+      "updatedAt": "2026-12-16",
+      "earlyChildhood": null
+    },
+    {
+      "annualTuitionHkd": 42000,
+      "dataStatus": "sample",
+      "district": "中西區",
+      "fundingType": "dss",
+      "graduateDestinations": [
+        {
+          "definitionNote": "樣本口徑：包括自資學位",
+          "label": "升讀本地大學比例",
+          "valuePercent": 78,
+          "year": 2025
+        }
+      ],
+      "id": "sample-school-002",
+      "level": "secondary",
+      "mediumOfInstruction": [
+        "英文"
+      ],
+      "nameEn": "Sample Harbour Secondary School",
+      "nameZh": "海港示範中學（樣本）",
+      "schoolNet": null,
+      "slug": "sample-harbour-secondary",
+      "source": "sample",
+      "sourceUrl": null,
+      "studentTeacherRatio": 10.8,
+      "updatedAt": "2026-12-16",
+      "earlyChildhood": null
+    },
+    {
+      "annualTuitionHkd": 68000,
+      "dataStatus": "sample",
+      "district": "九龍城區",
+      "fundingType": "private",
+      "graduateDestinations": [],
+      "id": "sample-school-003",
+      "level": "primary",
+      "mediumOfInstruction": [
+        "英文",
+        "普通話"
+      ],
+      "nameEn": "Sample Hill Primary School",
+      "nameZh": "山丘示範小學（樣本）",
+      "schoolNet": "41",
+      "slug": "sample-hill-primary",
+      "source": "sample",
+      "sourceUrl": null,
+      "studentTeacherRatio": null,
+      "updatedAt": "2026-12-16",
+      "earlyChildhood": null
+    }
+  ],
+  "tutoringCentres": [
+    {
+      "dataStatus": "sample",
+      "districts": [
+        "沙田區",
+        "九龍城區"
+      ],
+      "id": "sample-tutoring-001",
+      "levels": [
+        "primary",
+        "junior-secondary"
+      ],
+      "modes": [
+        "in-person",
+        "online",
+        "small-group"
+      ],
+      "nameZh": "薄荷升學補習社（樣本）",
+      "pricing": {
+        "maxHkd": 420,
+        "minHkd": 280,
+        "note": "樣本收費，按年級而定",
+        "unit": "per-lesson"
+      },
+      "slug": "sample-mint-tutoring",
+      "source": "sample",
+      "sourceUrl": null,
+      "subjects": [
+        "中文",
+        "英文",
+        "數學"
+      ],
+      "tutors": [
+        {
+          "displayName": "陳老師（樣本）",
+          "qualifications": [
+            "香港教育大學學士（樣本）"
+          ],
+          "subjects": [
+            "英文"
+          ],
+          "yearsExperience": 10
+        }
+      ],
+      "updatedAt": "2026-12-16"
+    },
+    {
+      "dataStatus": "sample",
+      "districts": [
+        "油尖旺區"
+      ],
+      "id": "sample-tutoring-002",
+      "levels": [
+        "senior-secondary"
+      ],
+      "modes": [
+        "in-person",
+        "online",
+        "one-on-one"
+      ],
+      "nameZh": "暖橙 DSE 專科（樣本）",
+      "pricing": {
+        "maxHkd": 3200,
+        "minHkd": 1600,
+        "note": "樣本收費，按堂數而定",
+        "unit": "per-month"
+      },
+      "slug": "sample-orange-dse",
+      "source": "sample",
+      "sourceUrl": null,
+      "subjects": [
+        "數學",
+        "物理",
+        "化學"
+      ],
+      "tutors": [
+        {
+          "displayName": "李老師（樣本）",
+          "qualifications": [
+            "大學理學碩士（樣本）"
+          ],
+          "subjects": [
+            "數學",
+            "物理"
+          ],
+          "yearsExperience": 8
+        }
+      ],
+      "updatedAt": "2026-12-16"
+    }
+  ]
+}
