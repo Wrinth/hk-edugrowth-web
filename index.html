@@ -204,7 +204,7 @@ textarea.copy-edit{width:100%;min-height:150px;padding:12px;border:1.5px solid v
 <header class="topbar">
   <div class="topbar-inner">
     <div class="logo"><span class="logo-mark">升</span>升學全週期</div>
-    <span class="sample-badge">模組 A+B+C · 官方公開數據版</span>
+    <span class="sample-badge">模組 A+B+C · 官方公開數據版 v1.1</span>
     <nav class="topnav" aria-label="主導航">
       <button data-nav="home" class="active">首頁</button>
       <button data-nav="calculators">算分器</button>
@@ -382,19 +382,14 @@ textarea.copy-edit{width:100%;min-height:150px;padding:12px;border:1.5px solid v
   <!-- 補習 -->
   <section class="view" id="view-tutoring">
     <h2 class="section-title" style="margin-top:4px">補習社資料庫</h2>
-    <p class="section-sub">按地區、科目與授課模式篩選，名師資歷與收費透明列示（樣本數據）。</p>
+    <p class="section-sub">教育局持牌註冊非正規課程私立學校名單，學費與教學風格由家長匿名回報統計。</p>
     <div class="layout-3">
       <aside class="panel">
         <h3>篩選</h3>
         <div class="field"><label for="tutoring-search">搜尋名稱</label><input type="text" id="tutoring-search" placeholder="輸入關鍵字"></div>
         <div class="field"><label for="tutoring-district">地區</label><select id="tutoring-district"><option value="">全部地區</option></select></div>
-        <div class="field"><label for="tutoring-subject">科目</label><select id="tutoring-subject"><option value="">全部科目</option></select></div>
-        <div class="field"><label for="tutoring-mode">授課模式</label>
-          <select id="tutoring-mode"><option value="">全部模式</option><option value="in-person">面授</option><option value="online">網上</option><option value="small-group">小組</option><option value="one-on-one">一對一</option></select>
-        </div>
-        <div class="field"><label for="tutoring-sort">排序</label>
-          <select id="tutoring-sort"><option value="name">名稱</option><option value="price">收費低至高</option></select>
-        </div>
+        <div class="field"><label for="tutoring-subject">課程類別</label><select id="tutoring-subject"><option value="">全部類別</option><option>補習</option><option>語文</option><option>音樂</option><option>電腦</option><option>商科</option><option>藝術</option><option>其他課程</option></select></div>
+        <div class="disclaimer">學費區間與教學標籤來自家長匿名回報統計，僅供參考，請向補習社核實最新收費。</div>
       </aside>
       <div>
         <p class="source-note" id="tutoring-count" aria-live="polite"></p>
@@ -610,10 +605,21 @@ textarea.copy-edit{width:100%;min-height:150px;padding:12px;border:1.5px solid v
   <button data-nav="portfolio">履歷</button>
   <button data-nav="mine">我的</button>
 </nav>
+
+  <dialog id="feedback-dialog" style="border:none;border-radius:16px;padding:20px;max-width:420px;width:92%">
+    <h3 id="feedback-title" style="margin-top:0">匿名報料學費／風格</h3>
+    <p class="source-note">只選預設選項，不需填寫任何文字或個人資料。</p>
+    <div class="field"><label>每月學費區間</label><div class="chips" id="feedback-fee"></div></div>
+    <div class="field"><label>教學風格標籤（最多 3 個）</label><div class="chips" id="feedback-tags"></div></div>
+    <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:16px">
+      <button class="btn secondary" id="feedback-cancel">取消</button>
+      <button class="btn" id="feedback-submit">提交回報</button>
+    </div>
+  </dialog>
 <script src="config.js"></script>
 <script>
 "use strict";
-const DATA = {"calculatorConfigs": {"dseJupas": {"formulaTypes": ["best5", "best6", "corePlusElectives"], "gradeConversionProfiles": [{"grades": {"1": 1, "2": 2, "3": 3, "4": 4, "5": 5.5, "5*": 7, "5**": 8.5}, "id": "scale-8.5", "label": "8.5 分制（部分院校）"}, {"grades": {"1": 1, "2": 2, "3": 3, "4": 4, "5": 5, "5*": 6, "5**": 7}, "id": "scale-7", "label": "7 分制（其他院校）"}], "note": "每門課程在 programmes 內指定 conversionProfileId、formula 與 subjectWeights；不同公式的分數不可直接橫比。"}, "primaryAllocation": {"bandEstimation": {"disclaimer": "派位組別取決於教育局校本調整後的相對排名，原始分不能直接換算 Band；此處只作情景估算。", "method": "percentile-scenario", "requiresSchoolRank": true}, "schemes": [{"appliesTo": "2026/27 學年小六或更早首次呈分的學生", "assessments": ["p5-second-term", "p6-first-term", "p6-second-term"], "id": "sspa-legacy-999632", "label": "舊制 999632", "subjects": [{"id": "chinese", "label": "中文", "weight": 9}, {"id": "english", "label": "英文", "weight": 9}, {"id": "maths", "label": "數學", "weight": 9}, {"id": "generalStudies", "label": "常識", "weight": 6}, {"id": "visualArts", "label": "視覺藝術", "weight": 3}, {"id": "music", "label": "音樂", "weight": 2}], "totalWeight": 38}, {"appliesTo": "2026/27 學年小五下學期起首次呈分的學生", "assessments": ["p5-second-term", "p6-first-term", "p6-second-term"], "id": "sspa-2026-88844222", "label": "新制 88844222", "subjects": [{"id": "chinese", "label": "中文", "weight": 8}, {"id": "english", "label": "英文", "weight": 8}, {"id": "maths", "label": "數學", "weight": 8}, {"id": "humanities", "label": "人文科", "weight": 4}, {"id": "science", "label": "科學科", "weight": 4}, {"id": "physicalEducation", "label": "體育", "weight": 2}, {"id": "visualArts", "label": "視覺藝術", "weight": 2}, {"id": "music", "label": "音樂", "weight": 2}], "totalWeight": 38}]}}, "meta": {"currency": "HKD", "dataStatus": "sample", "notice": "全部為虛構樣本數據，只用於跑通介面，不代表任何真實學校、補習社或課程。", "schemaVersion": "0.2", "updatedAt": "2026-12-16"}, "programmes": [{"admissionScores": [{"lowerQuartile": 29.0, "median": 31.5, "note": "樣本數字", "upperQuartile": 34.0, "year": 2025}], "conversionProfileId": "scale-8.5", "dataStatus": "sample", "formula": {"subjectWeights": {"english": 1.5}, "type": "best5", "sixthSubjectBonus": {"maxPercentOfBest5": 5, "sampleRule": "加分 = min(第6科換算分 × 0.1, Best 5 總分 × 上限百分比)；只屬樣本公式，正式數據須按院校公布。"}}, "id": "sample-programme-001", "institutionZh": "示範大學（樣本）", "jupasCode": "JS0000", "minimumRequirements": {"chinese": "3", "citizenship": "attained", "electivesAtLevel3": 2, "english": "3", "maths": "2"}, "nameZh": "示範課程甲（樣本）", "source": "sample", "sourceUrl": null, "updatedAt": "2026-12-16"}, {"admissionScores": [{"lowerQuartile": 22.0, "median": 24.0, "note": "樣本數字", "upperQuartile": 26.0, "year": 2025}], "conversionProfileId": "scale-7", "dataStatus": "sample", "formula": {"subjectWeights": {}, "type": "best5", "sixthSubjectBonus": null}, "id": "sample-programme-002", "institutionZh": "示範學院（樣本）", "jupasCode": "JS0001", "minimumRequirements": {"chinese": "3", "citizenship": "attained", "electivesAtLevel3": 2, "english": "3", "maths": "2"}, "nameZh": "示範課程乙（樣本）", "source": "sample", "sourceUrl": null, "updatedAt": "2026-12-16"}], "schools": [], "tutoringCentres": [{"dataStatus": "sample", "districts": ["沙田區", "九龍城區"], "id": "sample-tutoring-001", "levels": ["primary", "junior-secondary"], "modes": ["in-person", "online", "small-group"], "nameZh": "薄荷升學補習社（樣本）", "pricing": {"maxHkd": 420, "minHkd": 280, "note": "樣本收費，按年級而定", "unit": "per-lesson"}, "slug": "sample-mint-tutoring", "source": "sample", "sourceUrl": null, "subjects": ["中文", "英文", "數學"], "tutors": [{"displayName": "陳老師（樣本）", "qualifications": ["香港教育大學學士（樣本）"], "subjects": ["英文"], "yearsExperience": 10}], "updatedAt": "2026-12-16"}, {"dataStatus": "sample", "districts": ["油尖旺區"], "id": "sample-tutoring-002", "levels": ["senior-secondary"], "modes": ["in-person", "online", "one-on-one"], "nameZh": "暖橙 DSE 專科（樣本）", "pricing": {"maxHkd": 3200, "minHkd": 1600, "note": "樣本收費，按堂數而定", "unit": "per-month"}, "slug": "sample-orange-dse", "source": "sample", "sourceUrl": null, "subjects": ["數學", "物理", "化學"], "tutors": [{"displayName": "李老師（樣本）", "qualifications": ["大學理學碩士（樣本）"], "subjects": ["數學", "物理"], "yearsExperience": 8}], "updatedAt": "2026-12-16"}]};
+const DATA = {"calculatorConfigs": {"dseJupas": {"formulaTypes": ["best5", "best6", "corePlusElectives"], "gradeConversionProfiles": [{"grades": {"1": 1, "2": 2, "3": 3, "4": 4, "5": 5.5, "5*": 7, "5**": 8.5}, "id": "scale-8.5", "label": "8.5 分制（部分院校）"}, {"grades": {"1": 1, "2": 2, "3": 3, "4": 4, "5": 5, "5*": 6, "5**": 7}, "id": "scale-7", "label": "7 分制（其他院校）"}], "note": "每門課程在 programmes 內指定 conversionProfileId、formula 與 subjectWeights；不同公式的分數不可直接橫比。"}, "primaryAllocation": {"bandEstimation": {"disclaimer": "派位組別取決於教育局校本調整後的相對排名，原始分不能直接換算 Band；此處只作情景估算。", "method": "percentile-scenario", "requiresSchoolRank": true}, "schemes": [{"appliesTo": "2026/27 學年小六或更早首次呈分的學生", "assessments": ["p5-second-term", "p6-first-term", "p6-second-term"], "id": "sspa-legacy-999632", "label": "舊制 999632", "subjects": [{"id": "chinese", "label": "中文", "weight": 9}, {"id": "english", "label": "英文", "weight": 9}, {"id": "maths", "label": "數學", "weight": 9}, {"id": "generalStudies", "label": "常識", "weight": 6}, {"id": "visualArts", "label": "視覺藝術", "weight": 3}, {"id": "music", "label": "音樂", "weight": 2}], "totalWeight": 38}, {"appliesTo": "2026/27 學年小五下學期起首次呈分的學生", "assessments": ["p5-second-term", "p6-first-term", "p6-second-term"], "id": "sspa-2026-88844222", "label": "新制 88844222", "subjects": [{"id": "chinese", "label": "中文", "weight": 8}, {"id": "english", "label": "英文", "weight": 8}, {"id": "maths", "label": "數學", "weight": 8}, {"id": "humanities", "label": "人文科", "weight": 4}, {"id": "science", "label": "科學科", "weight": 4}, {"id": "physicalEducation", "label": "體育", "weight": 2}, {"id": "visualArts", "label": "視覺藝術", "weight": 2}, {"id": "music", "label": "音樂", "weight": 2}], "totalWeight": 38}]}}, "meta": {"currency": "HKD", "dataStatus": "sample", "notice": "全部為虛構樣本數據，只用於跑通介面，不代表任何真實學校、補習社或課程。", "schemaVersion": "0.2", "updatedAt": "2026-12-16"}, "programmes": [{"admissionScores": [{"lowerQuartile": 29.0, "median": 31.5, "note": "樣本數字", "upperQuartile": 34.0, "year": 2025}], "conversionProfileId": "scale-8.5", "dataStatus": "sample", "formula": {"subjectWeights": {"english": 1.5}, "type": "best5", "sixthSubjectBonus": {"maxPercentOfBest5": 5, "sampleRule": "加分 = min(第6科換算分 × 0.1, Best 5 總分 × 上限百分比)；只屬樣本公式，正式數據須按院校公布。"}}, "id": "sample-programme-001", "institutionZh": "示範大學（樣本）", "jupasCode": "JS0000", "minimumRequirements": {"chinese": "3", "citizenship": "attained", "electivesAtLevel3": 2, "english": "3", "maths": "2"}, "nameZh": "示範課程甲（樣本）", "source": "sample", "sourceUrl": null, "updatedAt": "2026-12-16"}, {"admissionScores": [{"lowerQuartile": 22.0, "median": 24.0, "note": "樣本數字", "upperQuartile": 26.0, "year": 2025}], "conversionProfileId": "scale-7", "dataStatus": "sample", "formula": {"subjectWeights": {}, "type": "best5", "sixthSubjectBonus": null}, "id": "sample-programme-002", "institutionZh": "示範學院（樣本）", "jupasCode": "JS0001", "minimumRequirements": {"chinese": "3", "citizenship": "attained", "electivesAtLevel3": 2, "english": "3", "maths": "2"}, "nameZh": "示範課程乙（樣本）", "source": "sample", "sourceUrl": null, "updatedAt": "2026-12-16"}], "schools": [], "tutoringCentres": []};
 
 const LEVEL_ORDER = {pre_nursery:0, kindergarten:1, primary:2, secondary:3};
 const LEVEL_LABEL = {pre_nursery:"學前班 N 班", kindergarten:"幼稚園 K1–K3", primary:"小學", secondary:"中學"};
@@ -765,48 +771,138 @@ function renderSchools(){
 }
 
 /* ---------- 補習 ---------- */
+const FEE_LABEL = {"under-1000":"HK$1,000 以下","1000-2000":"HK$1,000–2,000",
+  "2000-3500":"HK$2,000–3,500","3500-5000":"HK$3,500–5,000","over-5000":"HK$5,000 以上"};
+const TAG_LABEL = {"small-class":"小班教學","exam-drill":"操練試題","concept-based":"概念理解",
+  "homework-support":"功課輔導","interactive":"互動活潑","disciplined":"嚴謹紀律",
+  "personal-followup":"個別跟進","online":"網上授課"};
+let tutoringItems = [];
+let tutoringTotal = 0;
+let tutoringLoaded = false;
+let tutoringLoadError = false;
+let tutoringTimer = null;
+function topVotes(votes, labels, limit){
+  return Object.entries(votes || {}).sort((a,b) => b[1]-a[1]).slice(0, limit)
+    .map(([code,count]) => `${labels[code] || code}（${count} 票）`);
+}
+function hasFeedback(id){
+  try { return (JSON.parse(localStorage.getItem("tutoring-feedback-done") || "[]")).includes(id); }
+  catch(e){ return false; }
+}
 function tutoringCard(t){
   const inCompare = compare.tutoring.has(t.id);
+  const fees = topVotes(t.feeRangeVotes, FEE_LABEL, 1);
+  const tags = topVotes(t.tagVotes, TAG_LABEL, 3);
   return `<article class="card">
-    <div class="tags">${t.districts.map(d => `<span class="tag grey">${esc(d)}</span>`).join("")}
-    ${t.modes.map(m => `<span class="tag">${MODE_LABEL[m] || esc(m)}</span>`).join("")}</div>
+    <div class="tags"><span class="tag orange">✅ 教育局持牌註冊</span>
+    ${t.district ? `<span class="tag grey">${esc(t.district)}</span>` : ""}
+    ${(t.courseCategories || []).map(c => `<span class="tag">${esc(c)}</span>`).join("")}</div>
     <h3>${esc(t.nameZh)}</h3>
     <dl class="kv">
-      <dt>科目</dt><dd>${t.subjects.map(esc).join("、")}</dd>
-      <dt>收費</dt><dd>${money(t.pricing.minHkd)} – ${money(t.pricing.maxHkd)}<br><span class="source-note">${t.pricing.unit === "per-lesson" ? "每堂" : "每月"} · ${esc(t.pricing.note)}</span></dd>
-      <dt>名師</dt><dd>${t.tutors.map(x => `${esc(x.displayName)}<br><span class="source-note">${x.qualifications.map(esc).join("、")} · ${x.yearsExperience} 年經驗</span>`).join("<br>")}</dd>
+      ${t.nameEn ? `<dt>英文名</dt><dd>${esc(t.nameEn)}</dd>` : ""}
+      <dt>地址</dt><dd>${esc(t.addressZh || "未公開")}</dd>
+      <dt>註冊編號</dt><dd>${esc(t.registrationNo || "未公開")}</dd>
+      ${t.session ? `<dt>授課時間</dt><dd>${esc(t.session)}</dd>` : ""}
+      <dt>參考學費</dt><dd>${fees.length ? esc(fees[0]) : "未有回報"}<span class="source-note">（家長回報 ${t.feedbackCount || 0} 份）</span></dd>
+      <dt>熱門標籤</dt><dd>${tags.length ? tags.map(esc).join("、") : "未有回報"}</dd>
     </dl>
-    <div class="foot"><span class="source-note">樣本數據 · 更新 ${esc(t.updatedAt)}</span>
+    <div class="foot"><span class="source-note">教育局持牌名單</span>
     <span class="foot-actions">
+      <button class="btn small ghost" data-feedback="${t.id}" ${hasFeedback(t.id) ? "disabled" : ""}>${hasFeedback(t.id) ? "已報料 ✓" : "+ 報料學費/風格"}</button>
       <button class="btn small ${isTracked("tutoring", t.id) ? "secondary" : "ghost"}" data-track-tutoring="${t.id}">${isTracked("tutoring", t.id) ? "已追蹤 ✓" : "＋ 追蹤"}</button>
       <button class="btn small ${inCompare ? "secondary" : ""}" data-compare-tutoring="${t.id}">${inCompare ? "移除對比" : "加入對比"}</button>
     </span></div>
   </article>`;
 }
-function renderTutoring(){
+async function loadTutoring(){
+  if (!API_BASE_URL){ tutoringLoadError = true; renderTutoring(); return; }
   const q = $("#tutoring-search").value.trim();
   const district = $("#tutoring-district").value;
+  const params = new URLSearchParams({page:"0", size:"60"});
+  if (q) params.set("keyword", q);
+  if (district) params.set("district", district);
+  try {
+    const res = await fetch(API_BASE_URL + "/api/v1/public/tutoring?" + params.toString());
+    if (!res.ok) throw new Error("tutoring " + res.status);
+    const body = await res.json();
+    const data = body.data || {};
+    tutoringItems = data.items || [];
+    tutoringTotal = data.total || 0;
+    tutoringLoaded = true; tutoringLoadError = false;
+    DATA.tutoringCentres = tutoringItems;
+  } catch(e){ tutoringLoadError = true; }
+  renderTutoring(); updateTray();
+}
+function renderTutoring(){
+  if (!tutoringLoaded){
+    $("#tutoring-count").textContent = tutoringLoadError
+      ? "補習社數據載入失敗，請確認後端已上線後重試。" : "正在載入持牌補習社名單…";
+    $("#tutoring-cards").innerHTML = tutoringLoadError
+      ? `<div class="empty">暫時未能連線後端。<br><button class="btn small" id="retry-tutoring">重新載入</button></div>`
+      : `<div class="empty">載入中…</div>`;
+    $("#retry-tutoring")?.addEventListener("click", loadTutoring);
+    return;
+  }
   const subject = $("#tutoring-subject").value;
-  const mode = $("#tutoring-mode").value;
-  const sort = $("#tutoring-sort").value;
-  let list = DATA.tutoringCentres.filter(t =>
-    (!q || t.nameZh.includes(q)) &&
-    (!district || t.districts.includes(district)) &&
-    (!subject || t.subjects.includes(subject)) &&
-    (!mode || t.modes.includes(mode))
-  );
-  list.sort(sort === "price"
-    ? (a,b) => a.pricing.minHkd - b.pricing.minHkd
-    : (a,b) => a.nameZh.localeCompare(b.nameZh, "zh-HK"));
-  $("#tutoring-count").textContent = `找到 ${list.length} 間補習社（樣本數據）`;
+  const list = tutoringItems.filter(t => !subject || (t.courseCategories || []).includes(subject));
+  $("#tutoring-count").textContent =
+    `找到 ${tutoringTotal} 間持牌補習社（教育局名單），顯示首 ${list.length} 間，請用搜尋或地區篩選收窄範圍`;
   $("#tutoring-cards").innerHTML = list.length ? list.map(tutoringCard).join("")
     : `<div class="empty">沒有符合條件的補習社，試下放寬篩選。</div>`;
+}
+function scheduleTutoringLoad(){
+  clearTimeout(tutoringTimer);
+  tutoringTimer = setTimeout(loadTutoring, 350);
+}
+/* ---------- 匿名報料彈窗 ---------- */
+let feedbackTargetId = null;
+let feedbackFee = null;
+const feedbackTags = new Set();
+function openFeedback(id){
+  const centre = tutoringItems.find(t => t.id === id);
+  feedbackTargetId = id; feedbackFee = null; feedbackTags.clear();
+  $("#feedback-title").textContent = "匿名報料：" + (centre ? centre.nameZh : "");
+  $("#feedback-fee").innerHTML = Object.entries(FEE_LABEL).map(([code,label]) =>
+    `<button class="chip" data-fee="${code}">${label}</button>`).join("");
+  $("#feedback-tags").innerHTML = Object.entries(TAG_LABEL).map(([code,label]) =>
+    `<button class="chip" data-tag="${code}">${label}</button>`).join("");
+  $$("#feedback-fee .chip").forEach(chip => chip.addEventListener("click", () => {
+    feedbackFee = chip.dataset.fee;
+    $$("#feedback-fee .chip").forEach(c => c.classList.toggle("active", c === chip));
+  }));
+  $$("#feedback-tags .chip").forEach(chip => chip.addEventListener("click", () => {
+    const code = chip.dataset.tag;
+    if (feedbackTags.has(code)){ feedbackTags.delete(code); chip.classList.remove("active"); }
+    else if (feedbackTags.size < 3){ feedbackTags.add(code); chip.classList.add("active"); }
+    else toast("最多選 3 個標籤。");
+  }));
+  $("#feedback-dialog").showModal();
+}
+async function submitFeedback(){
+  if (!feedbackFee){ toast("請先選擇學費區間。"); return; }
+  try {
+    const res = await fetch(API_BASE_URL + "/api/v1/public/tutoring/"
+      + encodeURIComponent(feedbackTargetId) + "/feedback", {
+      method:"POST", headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({feeRange:feedbackFee, tags:[...feedbackTags]})
+    });
+    if (res.status === 429){ toast("提交太頻密，請稍後再試。"); return; }
+    if (!res.ok) throw new Error("feedback " + res.status);
+    const done = JSON.parse(localStorage.getItem("tutoring-feedback-done") || "[]");
+    done.push(feedbackTargetId);
+    localStorage.setItem("tutoring-feedback-done", JSON.stringify(done));
+    $("#feedback-dialog").close();
+    toast("多謝回報！統計已更新。");
+    loadTutoring();
+  } catch(e){ toast("提交失敗，請稍後再試。"); }
 }
 document.addEventListener("click", e => {
   const cs = e.target.closest("[data-compare-school]");
   if (cs) toggleCompare("school", cs.dataset.compareSchool);
   const ct = e.target.closest("[data-compare-tutoring]");
   if (ct) toggleCompare("tutoring", ct.dataset.compareTutoring);
+  const fb = e.target.closest("[data-feedback]");
+  if (fb && !fb.disabled) openFeedback(fb.dataset.feedback);
 });
 
 /* ---------- 對比頁 ---------- */
@@ -1054,7 +1150,7 @@ function normalizeProfile(raw, fallbackAlias = "小孩 A"){
     out.abilities[a.id] = Math.min(100, Math.max(0, Number(out.abilities[a.id]) || 0));
   out.tracked = {
     schools:Array.isArray(data.tracked?.schools) ? data.tracked.schools.filter(id => typeof id === "string") : [],
-    tutoring:Array.isArray(data.tracked?.tutoring) ? data.tracked.tutoring.filter(id => DATA.tutoringCentres.some(s => s.id === id)) : []
+    tutoring:Array.isArray(data.tracked?.tutoring) ? data.tracked.tutoring.filter(id => typeof id === "string") : []
   };
   out.tasks = Array.isArray(data.tasks) ? data.tasks.filter(x => x && x.title)
     .map((x,i) => ({id:String(x.id || "task-" + Date.now() + "-" + i), title:String(x.title).slice(0,60),
@@ -1675,12 +1771,17 @@ async function init(){
     .concat(Object.keys(LEVEL_ORDER).map(l => `<button class="chip" data-level="${l}">${LEVEL_LABEL[l]}</button>`)).join("");
   $$("#level-chips .chip").forEach(c => c.addEventListener("click", () => setLevelFilter(c.dataset.level)));
   loadSchools();
-  fillSelect("#tutoring-district", [...new Set(DATA.tutoringCentres.flatMap(t => t.districts))]);
-  fillSelect("#tutoring-subject", [...new Set(DATA.tutoringCentres.flatMap(t => t.subjects))]);
+  fillSelect("#tutoring-district", ["中西區","灣仔區","東區","南區","油尖旺區","深水埗區",
+    "九龍城區","黃大仙區","觀塘區","荃灣區","屯門區","元朗區","北區","大埔區","西貢區",
+    "沙田區","葵青區","離島區"]);
+  $("#feedback-cancel").addEventListener("click", () => $("#feedback-dialog").close());
+  $("#feedback-submit").addEventListener("click", submitFeedback);
+  loadTutoring();
   ["school-search","school-district","scheme-only","session-filter","tuition-max","school-sort"]
     .forEach(id => $("#" + id).addEventListener("input", renderSchools));
-  ["tutoring-search","tutoring-district","tutoring-subject","tutoring-mode","tutoring-sort"]
-    .forEach(id => $("#" + id).addEventListener("input", renderTutoring));
+  ["tutoring-search","tutoring-district"]
+    .forEach(id => $("#" + id).addEventListener("input", scheduleTutoringLoad));
+  $("#tutoring-subject").addEventListener("input", renderTutoring);
   bindDashboard(); bindPortfolio();
   renderSchools(); renderTutoring(); renderCompare(); updateTray(); renderDashboard();
   $("#storage-status").textContent = `本地檔案已載入（${storageMode}），修改會自動儲存於此裝置。`;

@@ -13,6 +13,7 @@ data = json.loads((ROOT / "data" / "module-a-sample-data.json").read_text(encodi
 # 學校數據改由後端官方公開數據 API 即時載入，不再注入虛構樣本；
 # 補習與大學課程暫保留標示為樣本的結構數據，待合法公開來源對接。
 data["schools"] = []
+data["tutoringCentres"] = []
 
 placeholder = "/*__DATA__*/null"
 assert placeholder in template, "模板缺少數據注入點"
