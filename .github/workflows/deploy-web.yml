@@ -3,6 +3,9 @@ on:
   workflow_dispatch:
   push:
     branches: [develop, main]
+  pull_request:
+    branches:
+      - main
 jobs:
   check:
     runs-on: ubuntu-latest
