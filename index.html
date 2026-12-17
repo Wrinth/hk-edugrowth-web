@@ -210,13 +210,21 @@ textarea.copy-edit{width:100%;min-height:150px;padding:12px;border:1.5px solid v
 .pill-toggle{width:100%;border:2px solid #2e9e6b;background:#fff;color:#177245;border-radius:999px;padding:10px;cursor:pointer;font-weight:700}
 .pill-toggle.active{background:#2e9e6b;color:#fff}
 .tag.green{background:#2e9e6b;color:#fff}
+
+.pager{display:flex;gap:10px;align-items:center;justify-content:center;margin:16px 0}
+.pager button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 16px;cursor:pointer}
+.pager button:disabled{opacity:.4}
+.district-chips{display:flex;flex-wrap:wrap;gap:6px}
+.district-chips button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 10px;cursor:pointer;font-size:.82rem}
+.district-chips button.active{background:#177245;color:#fff;border-color:#177245}
+.map-link{display:inline-block;margin-top:4px;color:#177245;font-weight:700;text-decoration:none}
 </style>
 </head>
 <body>
 <header class="topbar">
   <div class="topbar-inner">
     <div class="logo"><span class="logo-mark">升</span>升學全週期</div>
-    <span class="sample-badge">模組 A+B+C · 官方公開數據版 v1.2</span>
+    <span class="sample-badge">全港官方公開數據</span>
     <nav class="topnav" aria-label="主導航">
       <button data-nav="home" class="active">首頁</button>
       <button data-nav="calculators">算分器</button>
@@ -365,7 +373,7 @@ textarea.copy-edit{width:100%;min-height:150px;padding:12px;border:1.5px solid v
         <div class="field"><label for="school-search">搜尋校名／港鐵站／屋苑</label><input type="text" id="school-search" placeholder="例：太古、日出康城、九龍塘" autocomplete="off"><div class="suggest" id="school-suggest" hidden></div><div class="hot-tags" id="school-hot"></div></div>
         <div class="field"><button type="button" class="pill-toggle" id="scheme-pill" aria-pressed="false">✅ 參加幼稚園教育計劃（券校）</button></div>
         <div class="field"><label>級別</label><div class="chips" id="level-chips"></div></div>
-        <div class="field"><label for="school-district">地區</label><select id="school-district"><option value="">全部地區</option></select></div>
+        <div class="field"><label>地區與校網（可多選）</label><div class="district-chips" id="school-districts"></div><button type="button" class="btn small ghost" id="school-districts-clear" style="margin-top:8px">清除所選地區</button></div>
         <div class="field">
           <label class="checkline"><input type="checkbox" id="scheme-only"> 只看參加幼稚園教育計劃</label>
         </div>
@@ -381,7 +389,7 @@ textarea.copy-edit{width:100%;min-height:150px;padding:12px;border:1.5px solid v
       </aside>
       <div>
         <div class="active-filter" id="school-active-filter"></div><p class="source-note" id="school-count" aria-live="polite"></p>
-        <div class="cards" id="school-cards"></div>
+        <div class="cards" id="school-cards"></div><div class="pager" id="school-pager"></div>
       </div>
       <aside class="panel side-summary">
         <h3>對比籃</h3>
@@ -400,7 +408,7 @@ textarea.copy-edit{width:100%;min-height:150px;padding:12px;border:1.5px solid v
       <aside class="panel">
         <h3>篩選</h3>
         <div class="field"><label for="tutoring-search">搜尋名稱／港鐵站／屋苑</label><input type="text" id="tutoring-search" placeholder="例：太古、美孚、沙田第一城" autocomplete="off"><div class="suggest" id="tutoring-suggest" hidden></div><div class="hot-tags" id="tutoring-hot"></div></div>
-        <div class="field"><label for="tutoring-district">地區</label><select id="tutoring-district"><option value="">全部地區</option></select></div>
+        <div class="field"><label>地區與校網（可多選）</label><div class="district-chips" id="tutoring-districts"></div><button type="button" class="btn small ghost" id="tutoring-districts-clear" style="margin-top:8px">清除所選地區</button></div>
         <div class="field"><label for="tutoring-subject">課程類別</label><select id="tutoring-subject"><option value="">全部類別</option><option>補習</option><option>語文</option><option>音樂</option><option>電腦</option><option>商科</option><option>藝術</option><option>其他課程</option></select></div>
         <div class="disclaimer">學費區間與教學標籤來自家長匿名回報統計，僅供參考，請向補習社核實最新收費。</div>
       </aside>
@@ -697,6 +705,24 @@ function updateTray(){
 }
 
 
+const DISTRICT_NETS = {"中西區":"11","灣仔區":"12","東區":"14/16","南區":"18","油尖旺區":"31/32","深水埗區":"40","九龍城區":"34/35/41","黃大仙區":"45","觀塘區":"46/48","荃灣區":"62","屯門區":"70/71","元朗區":"72/73/74","北區":"80/81","大埔區":"84","西貢區":"95","沙田區":"88/89/91","葵青區":"64/65/66","離島區":"97/98/99"};
+const selectedDistricts = {school:new Set(), tutoring:new Set()};
+function mapsLink(name, address){
+  if (!address) return "";
+  const url = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(name + " " + address);
+  return `<a class="map-link" href="${url}" target="_blank" rel="noopener noreferrer">📍 地圖</a>`;
+}
+function renderDistrictChips(kind){
+  const el = $("#" + kind + "-districts");
+  el.innerHTML = Object.entries(DISTRICT_NETS).map(([d,nets]) =>
+    `<button type="button" data-district="${d}" class="${selectedDistricts[kind].has(d) ? "active" : ""}">${d} (${nets}校網)</button>`).join("");
+  el.querySelectorAll("[data-district]").forEach(b => b.addEventListener("click", () => {
+    const d = b.dataset.district;
+    selectedDistricts[kind].has(d) ? selectedDistricts[kind].delete(d) : selectedDistricts[kind].add(d);
+    renderDistrictChips(kind);
+    if (kind === "school"){ schoolPage = 0; renderSchools(); } else loadTutoring();
+  }));
+}
 /* ---------- 港鐵站／屋苑地理映射（優化 A） ---------- */
 const LANDMARKS = [
  ["太古","station","東區",14],["鰂魚涌","station","東區",14],["北角","station","東區",14],["筲箕灣","station","東區",16],["柴灣","station","東區",16],
@@ -726,7 +752,7 @@ function showActiveFilter(kind){
 }
 function applyLandmark(kind, l){
   activeLandmark[kind] = l;
-  $("#" + kind + "-district").value = l.district;
+  selectedDistricts[kind] = new Set([l.district]); renderDistrictChips(kind); if (kind === "school") schoolPage = 0;
   $("#" + kind + "-search").value = "";
   $("#" + kind + "-suggest").hidden = true;
   showActiveFilter(kind);
@@ -764,13 +790,16 @@ document.addEventListener("click", e => {
   const kind = e.target.dataset?.clearLandmark;
   if (!kind) return;
   activeLandmark[kind] = null;
-  $("#" + kind + "-district").value = "";
+  selectedDistricts[kind].clear(); renderDistrictChips(kind); if (kind === "school") schoolPage = 0;
   showActiveFilter(kind);
   if (kind === "school") renderSchools(); else loadTutoring();
 });
 
 /* ---------- 學校 ---------- */
 let levelFilter = "";
+let schoolPage = 0;
+const SCHOOL_PAGE_SIZE = 20;
+function scrollToSchools(){ $("#view-schools").scrollIntoView({behavior:"smooth"}); }
 function tuitionMin(s){
   if (s.earlyChildhood) return Math.min(...s.earlyChildhood.tuitionBySession.map(x => x.annualTuitionHkd));
   return s.annualTuitionHkd;
@@ -803,7 +832,7 @@ function schoolCard(s){
   const inCompare = compare.school.has(s.id);
   return `<article class="card">
     <div class="tags">${tags.join("")}</div>
-    <h3>${esc(s.nameZh)}</h3><div class="en">${esc(s.nameEn || "")}</div>
+    <h3>${esc(s.nameZh)}</h3><div class="en">${esc(s.nameEn || "")}</div><p class="source-note">地址：${esc(s.addressZh || "未公開")} ${mapsLink(s.nameZh, s.addressZh)}</p>
     <dl class="kv">${rows}</dl>
     <div class="foot"><span class="source-note">官方公開數據 · 更新 ${esc(s.updatedAt || "")}</span>
     <span class="foot-actions">
@@ -819,14 +848,14 @@ function setLevelFilter(level){
 }
 function renderSchools(){
   const q = $("#school-search").value.trim();
-  const district = $("#school-district").value;
+  const districts = selectedDistricts.school;
   const schemeOnly = $("#scheme-only").checked;
   const session = $("#session-filter").value;
   const tuitionMax = $("#tuition-max").value;
   const sort = $("#school-sort").value;
   let list = DATA.schools.filter(s =>
     (!levelFilter || s.level === levelFilter) &&
-    (!district || s.district === district) &&
+    (!districts.size || districts.has(s.district)) &&
     (!activeLandmark.school || !activeLandmark.school.schoolNet || String(s.schoolNet) === String(activeLandmark.school.schoolNet) || s.district === activeLandmark.school.district && !s.schoolNet) &&
     (!q || s.nameZh.includes(q) || (s.nameEn || "").toLowerCase().includes(q.toLowerCase())) &&
     (!schemeOnly || (s.earlyChildhood && s.earlyChildhood.joinsKindergartenEducationScheme)) &&
@@ -850,9 +879,14 @@ function renderSchools(){
     $("#retry-schools")?.addEventListener("click", loadSchools);
     return;
   }
-  const shown = list.slice(0, 120);
-  $("#school-count").textContent = `找到 ${list.length} 間學校（官方公開數據）`
-    + (list.length > shown.length ? `，顯示首 ${shown.length} 間，請用搜尋或篩選收窄範圍` : "");
+  const pageCount = Math.max(1, Math.ceil(list.length / SCHOOL_PAGE_SIZE));
+  schoolPage = Math.min(schoolPage, pageCount - 1);
+  const shown = list.slice(schoolPage * SCHOOL_PAGE_SIZE, (schoolPage + 1) * SCHOOL_PAGE_SIZE);
+  $("#school-count").textContent = `共篩選出 ${list.length} 間學校（官方公開數據）`;
+  $("#school-pager").innerHTML = list.length > SCHOOL_PAGE_SIZE
+    ? `<button type="button" id="school-prev" ${schoolPage === 0 ? "disabled" : ""}>上一頁</button><span>第 ${schoolPage + 1} / ${pageCount} 頁</span><button type="button" id="school-next" ${schoolPage >= pageCount - 1 ? "disabled" : ""}>下一頁</button>` : "";
+  $("#school-prev")?.addEventListener("click", () => { schoolPage--; renderSchools(); scrollToSchools(); });
+  $("#school-next")?.addEventListener("click", () => { schoolPage++; renderSchools(); scrollToSchools(); });
   $("#school-cards").innerHTML = shown.length ? shown.map(schoolCard).join("")
     : `<div class="empty">沒有符合條件的學校，試下放寬篩選。</div>`;
 }
@@ -887,7 +921,7 @@ function tutoringCard(t){
     <h3>${esc(t.nameZh)}</h3>
     <dl class="kv">
       ${t.nameEn ? `<dt>英文名</dt><dd>${esc(t.nameEn)}</dd>` : ""}
-      <dt>地址</dt><dd>${esc(t.addressZh || "未公開")}</dd>
+      <dt>地址</dt><dd>${esc(t.addressZh || "未公開")} ${mapsLink(t.nameZh, t.addressZh)}</dd>
       <dt>註冊編號</dt><dd>${esc(t.registrationNo || "未公開")}</dd>
       ${t.session ? `<dt>授課時間</dt><dd>${esc(t.session)}</dd>` : ""}
       <dt>參考學費</dt><dd>${fees.length ? esc(fees[0]) : "未有回報"}<span class="source-note">（家長回報 ${t.feedbackCount || 0} 份）</span></dd>
@@ -904,17 +938,19 @@ function tutoringCard(t){
 async function loadTutoring(){
   if (!API_BASE_URL){ tutoringLoadError = true; renderTutoring(); return; }
   const q = $("#tutoring-search").value.trim();
-  const district = $("#tutoring-district").value;
-  const params = new URLSearchParams({page:"0", size:"60"});
-  if (q) params.set("keyword", q);
-  if (district) params.set("district", district);
+  const districts = [...selectedDistricts.tutoring];
   try {
-    const res = await fetch(API_BASE_URL + "/api/v1/public/tutoring?" + params.toString());
-    if (!res.ok) throw new Error("tutoring " + res.status);
-    const body = await res.json();
-    const data = body.data || {};
-    tutoringItems = data.items || [];
-    tutoringTotal = data.total || 0;
+    const queries = districts.length ? districts : [null];
+    const pages = await Promise.all(queries.map(async district => {
+      const params = new URLSearchParams({page:"0", size:"60"});
+      if (q) params.set("keyword", q);
+      if (district) params.set("district", district);
+      const res = await fetch(API_BASE_URL + "/api/v1/public/tutoring?" + params.toString());
+      if (!res.ok) throw new Error("tutoring " + res.status);
+      return (await res.json()).data || {};
+    }));
+    tutoringItems = pages.flatMap(d => d.items || []);
+    tutoringTotal = pages.reduce((sum, d) => sum + (d.total || 0), 0);
     tutoringLoaded = true; tutoringLoadError = false;
     DATA.tutoringCentres = tutoringItems;
   } catch(e){ tutoringLoadError = true; }
@@ -1836,10 +1872,6 @@ async function loadSchools(){
     if (!Array.isArray(list) || !list.length) throw new Error("schools empty");
     DATA.schools = list.map(mapSchool);
     schoolsLoaded = true;
-    const districtSel = $("#school-district");
-    districtSel.innerHTML = `<option value="">全部地區</option>`;
-    fillSelect("#school-district",
-      [...new Set(DATA.schools.map(s => s.district).filter(Boolean))].sort());
     renderSchools(); renderCompare(); updateTray(); renderDashboard();
   } catch(e){
     schoolsLoadError = true; renderSchools();
@@ -1858,18 +1890,18 @@ async function init(){
     .concat(Object.keys(LEVEL_ORDER).map(l => `<button class="chip" data-level="${l}">${LEVEL_LABEL[l]}</button>`)).join("");
   $$("#level-chips .chip").forEach(c => c.addEventListener("click", () => setLevelFilter(c.dataset.level)));
   loadSchools();
-  fillSelect("#tutoring-district", ["中西區","灣仔區","東區","南區","油尖旺區","深水埗區",
-    "九龍城區","黃大仙區","觀塘區","荃灣區","屯門區","元朗區","北區","大埔區","西貢區",
-    "沙田區","葵青區","離島區"]);
   $("#feedback-cancel").addEventListener("click", () => $("#feedback-dialog").close());
   $("#feedback-submit").addEventListener("click", submitFeedback);
   loadTutoring();
-  ["school-search","school-district","scheme-only","session-filter","tuition-max","school-sort"]
-    .forEach(id => $("#" + id).addEventListener("input", renderSchools));
-  ["tutoring-search","tutoring-district"]
+  ["school-search","scheme-only","session-filter","tuition-max","school-sort"]
+    .forEach(id => $("#" + id).addEventListener("input", () => { schoolPage = 0; renderSchools(); }));
+  ["tutoring-search"]
     .forEach(id => $("#" + id).addEventListener("input", scheduleTutoringLoad));
   $("#tutoring-subject").addEventListener("input", renderTutoring);
   setupLandmarkSearch("school"); setupLandmarkSearch("tutoring");
+  renderDistrictChips("school"); renderDistrictChips("tutoring");
+  $("#school-districts-clear").addEventListener("click", () => { selectedDistricts.school.clear(); renderDistrictChips("school"); schoolPage = 0; renderSchools(); });
+  $("#tutoring-districts-clear").addEventListener("click", () => { selectedDistricts.tutoring.clear(); renderDistrictChips("tutoring"); loadTutoring(); });
   renderHotTags("school"); renderHotTags("tutoring");
   $("#scheme-pill").addEventListener("click", () => setSchemeOnly(!$("#scheme-only").checked));
   $("#scheme-only").addEventListener("change", () => {
