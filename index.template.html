@@ -241,13 +241,22 @@ textarea.copy-edit{width:100%;min-height:150px;padding:12px;border:1.5px solid v
 .drawer-dialog::backdrop{background:rgba(11,53,86,.45)}
 .drawer-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
 @media (max-width:640px){.drawer-dialog{width:96vw;border-radius:20px 20px 0 0;margin:auto auto 0}}
+
+.matrix-wrap{overflow:auto;max-height:70vh;border:1px solid var(--line);border-radius:12px}
+.matrix{border-collapse:separate;border-spacing:0;width:100%;min-width:560px;font-size:14.5px}
+.matrix th,.matrix td{padding:12px 14px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;min-width:170px}
+.matrix thead th{position:sticky;top:0;background:var(--mint);color:var(--deep);z-index:2}
+.matrix td:first-child,.matrix th:first-child{position:sticky;left:0;background:#f4faf7;font-weight:700;color:var(--muted);min-width:110px;z-index:1}
+.matrix thead th:first-child{z-index:3}
+.matrix td.diff{background:#fff7ec}
+.matrix .head-actions{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
 </style>
 </head>
 <body>
 <header class="topbar">
   <div class="topbar-inner">
     <div class="logo"><span class="logo-mark">升</span>升學全週期</div>
-    <span class="sample-badge">全港官方公開數據 · v1.5</span>
+    <span class="sample-badge">全港官方公開數據 · v1.5.1</span>
     <nav class="topnav" aria-label="主導航">
       <button data-nav="home" class="active">首頁</button>
       <button data-nav="calculators">算分器</button>
@@ -1079,42 +1088,57 @@ document.addEventListener("click", e => {
 });
 function renderCompare(){
   const box = $("#compare-content");
-  if (compareType === "school"){
-    const list = [...compare.school].map(id => DATA.schools.find(s => s.id === id)).filter(Boolean);
-    if (!list.length){ box.innerHTML = `<div class="empty">對比籃是空的。去學校頁加入最多 3 間學校再回來。</div>`; return; }
-    const row = (label, fn) => `<tr><td>${label}</td>${list.map(s => `<td>${fn(s)}</td>`).join("")}</tr>`;
-    box.innerHTML = `<div class="compare-cards">${list.map(schoolCard).join("")}</div>
-    <div class="compare-table"><table>
-      <tr><th>比較項目</th>${list.map(s => `<th>${esc(s.nameZh)}</th>`).join("")}</tr>
-      ${row("級別", s => LEVEL_LABEL[s.level])}
-      ${row("地區", s => esc(s.district) + (s.schoolNet ? ` · ${esc(s.schoolNet)} 校網` : ""))}
-      ${row("參加幼稚園教育計劃", s => s.earlyChildhood ? (s.earlyChildhood.joinsKindergartenEducationScheme ? "是" : "否") : "不適用")}
-      ${row("學費", s => s.earlyChildhood
-        ? s.earlyChildhood.tuitionBySession.map(t => `${esc(t.label)} ${money(t.annualTuitionHkd)}/年`).join("<br>")
-        : money(s.annualTuitionHkd) + "/年")}
-      ${row("師生比例", s => s.studentTeacherRatio ? "1 : " + s.studentTeacherRatio : "未公開")}
-      ${row("去向", s => {
-        if (s.earlyChildhood && s.earlyChildhood.primarySchoolDestinations.length)
-          return s.earlyChildhood.primarySchoolDestinations.map(d => `${esc(d.schoolNameZh)} ${d.sharePercent}%（${d.year}）`).join("<br>");
-        if (s.graduateDestinations.length)
-          return s.graduateDestinations.map(d => `${esc(d.label)} ${d.valuePercent}%（${d.year}）`).join("<br>");
-        return "未公開";
-      })}
-    </table></div>`;
-  } else {
-    const list = [...compare.tutoring].map(id => DATA.tutoringCentres.find(t => t.id === id)).filter(Boolean);
-    if (!list.length){ box.innerHTML = `<div class="empty">對比籃是空的。去補習頁加入最多 3 間補習社再回來。</div>`; return; }
-    const row = (label, fn) => `<tr><td>${label}</td>${list.map(t => `<td>${fn(t)}</td>`).join("")}</tr>`;
-    box.innerHTML = `<div class="compare-cards">${list.map(tutoringCard).join("")}</div>
-    <div class="compare-table"><table>
-      <tr><th>比較項目</th>${list.map(t => `<th>${esc(t.nameZh)}</th>`).join("")}</tr>
-      ${row("地區", t => t.districts.map(esc).join("、"))}
-      ${row("科目", t => t.subjects.map(esc).join("、"))}
-      ${row("模式", t => t.modes.map(m => MODE_LABEL[m] || esc(m)).join("、"))}
-      ${row("收費", t => `${money(t.pricing.minHkd)} – ${money(t.pricing.maxHkd)}（${t.pricing.unit === "per-lesson" ? "每堂" : "每月"}）`)}
-      ${row("名師資歷", t => t.tutors.map(x => `${esc(x.displayName)}：${x.qualifications.map(esc).join("、")}`).join("<br>"))}
-    </table></div>`;
+  const isSchool = compareType === "school";
+  const list = [...compare[compareType]].map(id =>
+    (isSchool ? DATA.schools : DATA.tutoringCentres).find(x => x.id === id)).filter(Boolean);
+  if (!list.length){
+    box.innerHTML = `<div class="empty">對比籃是空的。去${isSchool ? "學校" : "補習"}頁加入最多 3 項再回來。</div>`;
+    return;
   }
+  const rows = isSchool ? [
+    ["級別", s => LEVEL_LABEL[s.level]],
+    ["地區／校網", s => esc(s.district || "未公開") + (s.schoolNet ? ` · ${esc(s.schoolNet)} 校網` : "")],
+    ["參加幼稚園教育計劃", s => s.earlyChildhood ? (s.earlyChildhood.joinsKindergartenEducationScheme ? "✅ 參加（券校）" : "否") : "不適用"],
+    ["學費", s => s.earlyChildhood
+      ? s.earlyChildhood.tuitionBySession.map(x => `${esc(x.label)} ${money(x.annualTuitionHkd)}/年`).join("<br>") || "未公開"
+      : money(s.annualTuitionHkd) + "/年"],
+    ["師生比例", s => s.studentTeacherRatio ? "1 : " + s.studentTeacherRatio : "未公開"],
+    ["年齡／班級", s => s.earlyChildhood ? `${esc(s.earlyChildhood.ageRange)} · ${s.earlyChildhood.classesOffered.join("、")}` : "不適用"],
+    ["授課時段", s => esc(s.session || "未公開")],
+    ["地址", s => esc(s.addressZh || "未公開") + " " + mapsLink(s.nameZh, s.addressZh)],
+    ["去向", s => {
+      if (s.earlyChildhood && s.earlyChildhood.primarySchoolDestinations.length)
+        return s.earlyChildhood.primarySchoolDestinations.map(d => `${esc(d.schoolNameZh)} ${d.sharePercent}%（${d.year}）`).join("<br>");
+      if (s.graduateDestinations && s.graduateDestinations.length)
+        return s.graduateDestinations.map(d => `${esc(d.label)} ${d.valuePercent}%（${d.year}）`).join("<br>");
+      return "未公開";
+    }]
+  ] : [
+    ["地區", x => esc(x.district || (x.districts || []).join("、") || "未公開")],
+    ["課程類別", x => (x.courseCategories || x.subjects || []).map(esc).join("、") || "未公開"],
+    ["授課時段", x => esc(x.session || "未公開")],
+    ["註冊編號", x => esc(x.registrationNumber || "未公開")],
+    ["地址", x => esc(x.addressZh || "未公開") + " " + mapsLink(x.nameZh, x.addressZh)],
+    ["家長回報學費", x => {
+      const votes = x.feeRangeVotes || {};
+      const top = Object.entries(votes).sort((a,b) => b[1]-a[1])[0];
+      return top ? esc(FEE_LABEL[top[0]] || top[0]) + `（${x.feedbackCount || 0} 人回報）` : "暫無回報";
+    }]
+  ];
+  const head = list.map(x => `<th>${esc(x.nameZh)}
+    <div class="head-actions">
+      <button type="button" class="btn small ${isTracked(isSchool ? "schools" : "tutoring", x.id) ? "secondary" : "ghost"}"
+        data-track-${isSchool ? "school" : "tutoring"}="${x.id}">${isTracked(isSchool ? "schools" : "tutoring", x.id) ? "已追蹤 ✓" : "＋ 追蹤"}</button>
+      <button type="button" class="btn small ghost" data-compare-${isSchool ? "school" : "tutoring"}="${x.id}">✕ 移除</button>
+    </div></th>`).join("");
+  const body = rows.map(([label, fn]) => {
+    const vals = list.map(fn);
+    const diff = new Set(vals.map(v => String(v).replace(/<[^>]+>/g, ""))).size > 1;
+    return `<tr><td>${label}</td>${vals.map(v => `<td class="${diff ? "diff" : ""}">${v}</td>`).join("")}</tr>`;
+  }).join("");
+  box.innerHTML = `<div class="matrix-wrap"><table class="matrix">
+    <thead><tr><th>比較項目</th>${head}</tr></thead><tbody>${body}</tbody></table></div>
+    <p class="source-note">淡橙底色表示各項之間有差異，方便一眼比較。</p>`;
 }
 
 /* ---------- 呈分試計算機 ---------- */
@@ -2068,6 +2092,13 @@ async function init(){
     $("#scheme-pill").setAttribute("aria-pressed", String(on));
   });
   bindDashboard(); bindPortfolio();
+  $("#compare-close").addEventListener("click", () => $("#compare-dialog").close());
+  $("#resume-close").addEventListener("click", () => $("#resume-dialog").close());
+  $("#resume-fab").addEventListener("click", openResume);
+  ["compare-dialog","resume-dialog"].forEach(id => {
+    const dlg = $("#" + id);
+    dlg.addEventListener("click", e => { if (e.target === dlg) dlg.close(); });
+  });
   renderSchools(); renderTutoring(); renderCompare(); updateTray(); renderDashboard();
   $("#storage-status").textContent = `本地檔案已載入（${storageMode}），修改會自動儲存於此裝置。`;
   renderPrimaryInputs(); renderDseInputs();
