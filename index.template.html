@@ -192,8 +192,8 @@ textarea.copy-edit{width:100%;min-height:150px;padding:12px;border:1.5px solid v
   .topbar,.bottomnav,.compare-tray,.toast{display:none !important}
   main{padding:0;max-width:none}
   .view{display:none !important}
-  #view-portfolio{display:block !important}
-  #view-portfolio > *:not(#print-panel){display:none !important}
+  #view-mine{display:block !important}
+  #view-mine .dashboard-grid > *:not(#print-panel),#view-mine > *:not(.dashboard-grid){display:none !important}
   #print-panel{border:0;box-shadow:none;padding:0}
   #print-panel .no-print{display:none !important}
   .portfolio-sheet{box-shadow:none;border:0;max-width:none;padding:0}
@@ -228,20 +228,24 @@ textarea.copy-edit{width:100%;min-height:150px;padding:12px;border:1.5px solid v
 .key-date{flex:0 0 auto;border:1px solid var(--line);border-radius:14px;padding:12px 16px;background:#f4faf7;min-width:170px}
 .key-date b{font-size:26px;color:var(--deep)}
 .portfolio-cta{background:#fff3e6;border:2px solid #f0a35e;border-radius:14px;padding:14px;margin-bottom:12px}
+
+.spinner{display:inline-block;width:14px;height:14px;border:2px solid #fff;border-top-color:transparent;border-radius:50%;animation:spin .8s linear infinite;vertical-align:-2px;margin-right:8px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.skeleton{border-radius:12px;background:linear-gradient(90deg,#eef3f0 25%,#f8fbf9 50%,#eef3f0 75%);background-size:200% 100%;animation:shimmer 1.4s infinite;min-height:180px;display:flex;align-items:center;justify-content:center;color:var(--muted)}
+@keyframes shimmer{to{background-position:-200% 0}}
 </style>
 </head>
 <body>
 <header class="topbar">
   <div class="topbar-inner">
     <div class="logo"><span class="logo-mark">升</span>升學全週期</div>
-    <span class="sample-badge">全港官方公開數據 · v1.3</span>
+    <span class="sample-badge">全港官方公開數據 · v1.4</span>
     <nav class="topnav" aria-label="主導航">
       <button data-nav="home" class="active">首頁</button>
       <button data-nav="calculators">算分器</button>
       <button data-nav="schools">學校</button>
       <button data-nav="tutoring">補習</button>
       <button data-nav="compare">對比</button>
-      <button data-nav="portfolio">履歷</button>
       <button data-nav="mine">我的</button>
     </nav>
   </div>
@@ -532,7 +536,7 @@ textarea.copy-edit{width:100%;min-height:150px;padding:12px;border:1.5px solid v
 
       <div class="panel">
         <h3>成績與獎項記錄</h3>
-        <p class="source-note">為模組 C 升學履歷作準備；只存本地，之後生成履歷時才由你決定是否使用。</p>
+        <p class="source-note">為升學履歷作準備；只存本地，生成履歷時才由你決定是否使用。</p>
         <ul class="record-list" id="record-list"></ul>
         <div class="field" style="margin-top:14px"><label for="record-title">記錄標題</label>
           <input type="text" id="record-title" maxlength="80" placeholder="例如：校際朗誦節英文獨誦冠軍"></div>
@@ -548,7 +552,7 @@ textarea.copy-edit{width:100%;min-height:150px;padding:12px;border:1.5px solid v
         </div>
         <div style="display:flex;gap:9px;flex-wrap:wrap">
           <button class="btn small" id="add-record">加入記錄</button>
-          <button class="btn secondary small" data-nav="portfolio">用這些記錄生成升學履歷</button>
+          <button class="btn secondary small" data-scroll-resume="1">用這些記錄生成升學履歷</button>
         </div>
       </div>
 
@@ -564,22 +568,22 @@ textarea.copy-edit{width:100%;min-height:150px;padding:12px;border:1.5px solid v
         </div>
         <div class="disclaimer">清除瀏覽器網站數據會一併刪除本地檔案，請定期匯出備份。</div>
       </div>
-    </div>
-  </section>
-
-  <!-- 模組 C：AI 升學履歷與智能推薦 -->
-  <section class="view" id="view-portfolio">
+  <div class="panel wide" id="ai-resume-locked" hidden>
+        <h3>🔒 AI 升學履歷 Portfolio</h3>
+        <p class="source-note">AI 履歷功能即將於下一階段開放，敬請期待。孩子的成長記錄會繼續安全保存在這部裝置，開放後即可一鍵生成中英雙語 A4 履歷。</p>
+      </div>
+      <div id="ai-resume-area" hidden>
     <h2 class="section-title" style="margin-top:4px">AI 升學履歷 Portfolio</h2>
-    <p class="section-sub">讀取當前孩子的五維分數、成績獎項與追蹤學校，組裝去識別化匿名 JSON。後端 AI 網關（Gemini 2.5 Flash）上線前，先用本地規則模板引擎生成，介面流程完全相同。</p>
+    <p class="section-sub">根據當前孩子的五維分數、成績獎項與追蹤學校，為你生成中英雙語升學履歷。送交 AI 的只有去識別化匿名資料，真實姓名與照片只在本地加入。</p>
     <div class="dashboard-grid">
       <div class="panel">
         <h3>生成設定</h3>
-        <div class="field"><label for="portfolio-child-select">目前孩子</label>
-          <select id="portfolio-child-select"></select></div>
+        <div class="field"><label>目前孩子</label>
+          <div id="portfolio-child-name" style="font-weight:750"></div></div>
         <div id="portfolio-input-summary" class="source-note"></div>
         <div style="display:flex;gap:9px;flex-wrap:wrap;margin:14px 0">
           <button class="btn" id="generate-portfolio">生成中英雙語履歷</button>
-          <span class="tag orange" id="engine-badge">本地模板引擎（Fallback）</span>
+          <span class="tag" id="engine-badge">AI 智能生成</span>
         </div>
         <details>
           <summary style="font-weight:750;color:var(--deep);cursor:pointer">查看將發送給 AI 網關的匿名 JSON</summary>
@@ -592,7 +596,7 @@ textarea.copy-edit{width:100%;min-height:150px;padding:12px;border:1.5px solid v
         <h3>AI 缺口診斷與推薦</h3>
         <div id="diagnosis-box"><div class="empty">按「生成中英雙語履歷」後，這裏會按最低分維度與地區／校網給出補強建議。</div></div>
         <div class="reco-cards" id="reco-cards" style="margin-top:14px"></div>
-        <p class="source-note">推薦卡為聯盟連結預留位（補習試堂／親子活動）；正式上線如有佣金關係，必須清楚標示廣告。</p>
+        <p class="source-note">以下為按孩子現況整理的補強建議，家長可按需要自行選擇合適的課程與活動。</p>
       </div>
 
       <div class="panel wide">
@@ -631,6 +635,8 @@ textarea.copy-edit{width:100%;min-height:150px;padding:12px;border:1.5px solid v
         <div class="portfolio-sheet" id="portfolio-sheet"></div>
       </div>
     </div>
+      </div>
+    </div>
   </section>
 </main>
 
@@ -645,7 +651,7 @@ textarea.copy-edit{width:100%;min-height:150px;padding:12px;border:1.5px solid v
   <button data-nav="calculators">算分</button>
   <button data-nav="schools">學校</button>
   <button data-nav="tutoring">補習</button>
-  <button data-nav="portfolio">履歷</button>
+  <button data-nav="compare">對比</button>
   <button data-nav="mine">我的</button>
 </nav>
 
@@ -1537,6 +1543,11 @@ function nextKeyDates(stage){
     return {title, date:d, days:Math.round((d - now) / 86400000)};
   }).sort((a,b) => a.days - b.days);
 }
+function scrollToResume(){
+  showView("mine"); renderPortfolio();
+  (AI_RESUME_ENABLED ? $("#ai-resume-area") : $("#ai-resume-locked"))
+    .scrollIntoView({behavior:"smooth"});
+}
 function renderKeyDates(){
   const stage = profileState.profile.stage;
   const items = nextKeyDates(stage).map(k =>
@@ -1556,8 +1567,8 @@ function renderKeyDates(){
   const nearest = soon.length ? Math.min(...soon) : null;
   $("#portfolio-cta").innerHTML = nearest !== null && nearest <= 30
     ? `<div class="portfolio-cta">⏰ 距離下一個升學關鍵節點只有 <strong>${nearest} 天</strong>！
-       <button type="button" class="btn small" data-nav="portfolio">前往【履歷】分頁生成專屬 A4 升學 Portfolio</button></div>` : "";
-  $$("#portfolio-cta [data-nav]").forEach(b => b.addEventListener("click", () => showView(b.dataset.nav)));
+       <button type="button" class="btn small" data-scroll-resume="1">生成專屬 A4 升學 Portfolio</button></div>` : "";
+  $$("#portfolio-cta [data-scroll-resume]").forEach(b => b.addEventListener("click", scrollToResume));
 }
 function renderDashboard(){
   const p = profileState.profile;
@@ -1576,7 +1587,7 @@ function renderDashboard(){
     ? "在左邊填入目標日期（YYYY-MM-DD）開始倒數。"
     : days >= 0 ? `距離「${p.targetLabel}」（${p.targetDate}）` : `「${p.targetLabel}」日期已過，請更新目標。`;
 
-  renderKeyDates();
+  renderKeyDates(); renderPortfolio();
   const done = profileState.tasks.filter(x => x.done).length;
   const pct = profileState.tasks.length ? Math.round(done / profileState.tasks.length * 100) : 0;
   $("#task-progress-fill").style.width = pct + "%";
@@ -1842,7 +1853,7 @@ function renderDiagnosis(child){
       <span class="tag orange">${GAP_ADVICE[a.id].tag}</span>
       <h4>${GAP_ADVICE[a.id].reco}</h4>
       <div class="source-note">${GAP_ADVICE[a.id].recoNote}${child.profile.district ? `（${esc(child.profile.district)}）` : ""}</div>
-      <button class="btn secondary small" disabled>聯盟連結預留位</button>
+      <button class="btn secondary small" disabled>即將推出</button>
     </article>`);
   if (child.tracked.schools.length) cards.push(`<article class="reco-card">
       <span class="tag">心儀學校</span><h4>開放日與面試準備</h4>
@@ -1891,10 +1902,15 @@ function updateSheet(){
     </div>
     <div class="sheet-foot">本履歷由家長根據孩子成長記錄整理，內容經家長核對。Generated with parental review; personal details were added locally and never uploaded.</div>`;
 }
+const AI_RESUME_ENABLED = new URLSearchParams(location.search).get("enableAIResume") === "true";
+function applyAiResumeFlag(){
+  $("#ai-resume-locked").hidden = AI_RESUME_ENABLED;
+  $("#ai-resume-area").hidden = !AI_RESUME_ENABLED;
+}
 function renderPortfolio(){
-  const sel = $("#portfolio-child-select");
-  sel.innerHTML = workspaceState.children.map(c =>
-    `<option value="${c.id}" ${c.id === workspaceState.activeChildId ? "selected" : ""}>${esc(c.profile.alias)}</option>`).join("");
+  applyAiResumeFlag();
+  if (!AI_RESUME_ENABLED) return;
+  $("#portfolio-child-name").textContent = profileState.profile.alias;
   if (generatedForChildId !== profileState.id){
     // 切換孩子時清除上一位孩子的文案與個人資料，避免混淆
     generatedForChildId = null;
@@ -1912,23 +1928,33 @@ function renderPortfolio(){
   updateSheet();
 }
 function bindPortfolio(){
-  $("#portfolio-child-select").addEventListener("change", e => {
-    setActiveChild(e.target.value);
-    saveProfile(); renderSchools(); renderTutoring(); renderDashboard(); renderPortfolio();
-    toast(`已切換到「${profileState.profile.alias}」。`);
-  });
   $("#generate-portfolio").addEventListener("click", async () => {
-    const payload = buildAnonymousPayload(profileState);
-    $("#anonymous-payload").textContent = JSON.stringify(payload, null, 2);
-    const result = await generateCopy(payload);
-    $("#copy-zh").value = result.zh;
-    $("#copy-en").value = result.en;
-    generatedForChildId = profileState.id;
-    $("#engine-badge").textContent = result.engine === "ai-gateway"
-      ? "AI 網關生成（Gemini 2.5 Flash）" : "本地模板引擎（Fallback）";
-    renderDiagnosis(profileState);
-    updateSheet();
-    toast("履歷文案已生成，可編輯後在下方本地加入姓名與照片。");
+    if (!AI_RESUME_ENABLED) return;
+    const btn = $("#generate-portfolio");
+    if (btn.disabled) return;
+    btn.disabled = true;
+    const original = btn.innerHTML;
+    btn.innerHTML = `<span class="spinner"></span>正在為您生成中英雙語履歷（約需 10–15 秒）...`;
+    $("#portfolio-sheet").innerHTML = `<div class="skeleton">AI 正在整理孩子的成長記錄，生成雙語履歷中…</div>`;
+    try {
+      const payload = buildAnonymousPayload(profileState);
+      $("#anonymous-payload").textContent = JSON.stringify(payload, null, 2);
+      const result = await generateCopy(payload);
+      $("#copy-zh").value = result.zh;
+      $("#copy-en").value = result.en;
+      generatedForChildId = profileState.id;
+      $("#engine-badge").textContent = result.engine === "ai-gateway" ? "AI 智能生成" : "智能模板生成";
+      renderDiagnosis(profileState);
+      updateSheet();
+      toast("履歷文案已生成，可編輯後在下方本地加入姓名與照片。");
+      $("#print-panel").scrollIntoView({behavior:"smooth"});
+    } catch (e) {
+      updateSheet();
+      toast("生成暫時失敗，請稍後再試。");
+    } finally {
+      btn.disabled = false;
+      btn.innerHTML = original;
+    }
   });
   ["copy-zh","copy-en","real-name-zh","real-name-en","contact-phone"]
     .forEach(id => $("#" + id).addEventListener("input", updateSheet));
