@@ -250,13 +250,17 @@ textarea.copy-edit{width:100%;min-height:150px;padding:12px;border:1.5px solid v
 .matrix thead th:first-child{z-index:3}
 .matrix td.diff{background:#fff7ec}
 .matrix .head-actions{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+
+.enrich{border-top:1px dashed var(--line);margin-top:10px;padding-top:10px}
+.enrich .links{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.enrich a{font-size:13px;font-weight:700;color:var(--deep);background:var(--mint);border-radius:999px;padding:4px 10px;text-decoration:none}
 </style>
 </head>
 <body>
 <header class="topbar">
   <div class="topbar-inner">
     <div class="logo"><span class="logo-mark">升</span>升學全週期</div>
-    <span class="sample-badge">全港官方公開數據 · v1.5.1</span>
+    <span class="sample-badge">全港官方公開數據 · v1.6</span>
     <nav class="topnav" aria-label="主導航">
       <button data-nav="home" class="active">首頁</button>
       <button data-nav="calculators">算分器</button>
@@ -851,6 +855,42 @@ function tuitionMin(s){
   if (s.earlyChildhood) return Math.min(...s.earlyChildhood.tuitionBySession.map(x => x.annualTuitionHkd));
   return s.annualTuitionHkd;
 }
+
+function enrichLinks(e){
+  if (!e) return "";
+  const links = [];
+  if (e.officialWebsite) links.push(`<a href="${esc(e.officialWebsite)}" target="_blank" rel="noopener noreferrer">🌐 官網</a>`);
+  (e.socialLinks || []).forEach(u => {
+    const label = /youtube/i.test(u) ? "▶️ YouTube" : /instagram/i.test(u) ? "📷 Instagram"
+      : /facebook/i.test(u) ? "👍 Facebook" : "🔗 連結";
+    links.push(`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${label}</a>`);
+  });
+  return links.length ? `<div class="links">${links.join("")}</div>` : "";
+}
+function schoolEnrichHtml(s){
+  const e = s.enrichment; if (!e) return "";
+  const rows = [];
+  if (e.annualTuitionFee) rows.push(`<dt>學費參考</dt><dd>${esc(e.annualTuitionFee)}</dd>`);
+  if (e.teachingLanguage) rows.push(`<dt>教學語言</dt><dd>${esc(e.teachingLanguage)}</dd>`);
+  if (e.teacherQualificationSummary) rows.push(`<dt>師資亮點</dt><dd>${esc(e.teacherQualificationSummary)}</dd>`);
+  if (e.feederSchoolsOrAchievements) rows.push(`<dt>升學去向</dt><dd>${esc(e.feederSchoolsOrAchievements)}</dd>`);
+  const tags = (e.parentReviewTags || []).map(x => `<span class="tag">${esc(x)}</span>`).join("");
+  const review = e.parentReviewSummary ? `<p class="source-note">${esc(e.parentReviewSummary)}</p>` : "";
+  if (!rows.length && !tags && !review && !enrichLinks(e)) return "";
+  return `<div class="enrich">${enrichLinks(e)}${rows.length ? `<dl class="kv">${rows.join("")}</dl>` : ""}${tags ? `<div class="tags">${tags}</div>` : ""}${review}</div>`;
+}
+function tutoringEnrichHtml(x){
+  const e = x.enrichment; if (!e) return "";
+  const rows = [];
+  if (e.coreSubjects?.length) rows.push(`<dt>主打科目</dt><dd>${e.coreSubjects.map(esc).join("、")}</dd>`);
+  if (e.classFormat) rows.push(`<dt>授課模式</dt><dd>${esc(e.classFormat)}</dd>`);
+  if (e.tutorBackgroundSummary) rows.push(`<dt>師資簡介</dt><dd>${esc(e.tutorBackgroundSummary)}</dd>`);
+  if (e.referenceFeeRange) rows.push(`<dt>參考收費</dt><dd>${esc(e.referenceFeeRange)}</dd>`);
+  const tags = (e.studentReviewTags || []).map(v => `<span class="tag">${esc(v)}</span>`).join("");
+  const review = e.studentReviewSummary ? `<p class="source-note">${esc(e.studentReviewSummary)}</p>` : "";
+  if (!rows.length && !tags && !review && !enrichLinks(e)) return "";
+  return `<div class="enrich">${enrichLinks(e)}${rows.length ? `<dl class="kv">${rows.join("")}</dl>` : ""}${tags ? `<div class="tags">${tags}</div>` : ""}${review}</div>`;
+}
 function schoolCard(s){
   const ec = s.earlyChildhood;
   const tags = [`<span class="tag">${LEVEL_LABEL[s.level]}</span>`, `<span class="tag grey">${esc(s.district)}</span>`];
@@ -880,7 +920,7 @@ function schoolCard(s){
   return `<article class="card">
     <div class="tags">${tags.join("")}</div>
     <h3>${esc(s.nameZh)}</h3><div class="en">${esc(s.nameEn || "")}</div><p class="source-note">地址：${esc(s.addressZh || "未公開")} ${mapsLink(s.nameZh, s.addressZh)}</p>
-    <dl class="kv">${rows}</dl>
+    <dl class="kv">${rows}</dl>${schoolEnrichHtml(s)}
     <div class="foot"><span class="source-note">官方公開數據 · 更新 ${esc(s.updatedAt || "")}</span>
     <span class="foot-actions">
       <button class="btn small ${isTracked("schools", s.id) ? "secondary" : "ghost"}" data-track-school="${s.id}">${isTracked("schools", s.id) ? "已追蹤 ✓" : "＋ 追蹤"}</button>
@@ -973,7 +1013,7 @@ function tutoringCard(t){
       ${t.session ? `<dt>授課時間</dt><dd>${esc(t.session)}</dd>` : ""}
       <dt>參考學費</dt><dd>${fees.length ? esc(fees[0]) : "未有回報"}<span class="source-note">（家長回報 ${t.feedbackCount || 0} 份）</span></dd>
       <dt>熱門標籤</dt><dd>${tags.length ? tags.map(esc).join("、") : "未有回報"}</dd>
-    </dl>
+    </dl>${tutoringEnrichHtml(t)}
     <div class="foot"><span class="source-note">教育局持牌名單</span>
     <span class="foot-actions">
       <button class="btn small ghost" data-feedback="${t.id}" ${hasFeedback(t.id) ? "disabled" : ""}>${hasFeedback(t.id) ? "已報料 ✓" : "+ 報料學費/風格"}</button>
@@ -1106,6 +1146,9 @@ function renderCompare(){
     ["年齡／班級", s => s.earlyChildhood ? `${esc(s.earlyChildhood.ageRange)} · ${s.earlyChildhood.classesOffered.join("、")}` : "不適用"],
     ["授課時段", s => esc(s.session || "未公開")],
     ["地址", s => esc(s.addressZh || "未公開") + " " + mapsLink(s.nameZh, s.addressZh)],
+    ["教學語言（深度）", s => esc(s.enrichment?.teachingLanguage || "未補充")],
+    ["師資亮點", s => esc(s.enrichment?.teacherQualificationSummary || "未補充")],
+    ["升學去向／戰績", s => esc(s.enrichment?.feederSchoolsOrAchievements || "未補充")],
     ["去向", s => {
       if (s.earlyChildhood && s.earlyChildhood.primarySchoolDestinations.length)
         return s.earlyChildhood.primarySchoolDestinations.map(d => `${esc(d.schoolNameZh)} ${d.sharePercent}%（${d.year}）`).join("<br>");
@@ -1119,6 +1162,9 @@ function renderCompare(){
     ["授課時段", x => esc(x.session || "未公開")],
     ["註冊編號", x => esc(x.registrationNumber || "未公開")],
     ["地址", x => esc(x.addressZh || "未公開") + " " + mapsLink(x.nameZh, x.addressZh)],
+    ["主打科目", x => (x.enrichment?.coreSubjects || []).map(esc).join("、") || "未補充"],
+    ["授課模式", x => esc(x.enrichment?.classFormat || "未補充")],
+    ["參考收費（深度）", x => esc(x.enrichment?.referenceFeeRange || "未補充")],
     ["家長回報學費", x => {
       const votes = x.feeRangeVotes || {};
       const top = Object.entries(votes).sort((a,b) => b[1]-a[1])[0];
