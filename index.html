@@ -260,7 +260,7 @@ textarea.copy-edit{width:100%;min-height:150px;padding:12px;border:1.5px solid v
 <header class="topbar">
   <div class="topbar-inner">
     <div class="logo"><span class="logo-mark">升</span>升學全週期</div>
-    <span class="sample-badge">全港官方公開數據 · v1.6.1</span>
+    <span class="sample-badge">全港官方公開數據 · v1.6.2</span>
     <nav class="topnav" aria-label="主導航">
       <button data-nav="home" class="active">首頁</button>
       <button data-nav="calculators">算分器</button>
@@ -920,7 +920,7 @@ function schoolCard(s){
   const inCompare = compare.school.has(s.id);
   return `<article class="card">
     <div class="tags">${tags.join("")}</div>
-    <h3>${esc(s.nameZh)}</h3><div class="en">${esc(s.nameEn || "")}</div><p class="source-note">地址：${esc(s.addressZh || "未公開")} ${mapsLink(s.nameZh, s.addressZh)}</p>
+    <h3>${esc(s.nameZh)}</h3><div class="en">${esc(s.nameEn || "")}</div><p class="source-note">地址：${esc(s.addressZh || "未公開")} ${mapsLink(s.nameZh, s.addressZh)}${s.website ? ` · <a href="${esc(s.website.startsWith("http") ? s.website : "http://" + s.website)}" target="_blank" rel="noopener noreferrer">🌐 學校網頁</a>` : ""}</p>
     <dl class="kv">${rows}</dl>${schoolEnrichHtml(s)}
     <div class="foot"><span class="source-note">${s.enrichment?.minedAt ? "深度資料更新 " + esc(s.enrichment.minedAt) : "官方公開數據"}</span>
     <span class="foot-actions">
@@ -942,7 +942,7 @@ function renderSchools(){
   const tuitionMax = $("#tuition-max").value;
   const sort = $("#school-sort").value;
   let list = DATA.schools.filter(s =>
-    (!levelFilter || s.level === levelFilter) &&
+    (!levelFilter || s.level === levelFilter || (levelFilter === "pre_nursery" && s.category === "幼稚園暨幼兒中心")) &&
     (!districts.size || districts.has(s.district)) &&
     (!activeLandmark.school || !activeLandmark.school.schoolNet || String(s.schoolNet) === String(activeLandmark.school.schoolNet) || s.district === activeLandmark.school.district && !s.schoolNet) &&
     (!q || s.nameZh.includes(q) || (s.nameEn || "").toLowerCase().includes(q.toLowerCase())) &&
@@ -1033,6 +1033,8 @@ async function loadTutoring(){
       const params = new URLSearchParams({page:"0", size:"60"});
       if (q) params.set("keyword", q);
       if (district) params.set("district", district);
+      const subject = $("#tutoring-subject").value;
+      if (subject) params.set("category", subject);
       const res = await fetch(API_BASE_URL + "/api/v1/public/tutoring?" + params.toString());
       if (!res.ok) throw new Error("tutoring " + res.status);
       return (await res.json()).data || {};
@@ -2117,7 +2119,7 @@ async function init(){
     .forEach(id => $("#" + id).addEventListener("input", () => { schoolPage = 0; renderSchools(); }));
   ["tutoring-search"]
     .forEach(id => $("#" + id).addEventListener("input", scheduleTutoringLoad));
-  $("#tutoring-subject").addEventListener("input", renderTutoring);
+  $("#tutoring-subject").addEventListener("input", scheduleTutoringLoad);
   setupLandmarkSearch("school"); setupLandmarkSearch("tutoring");
   renderDistrictChips("school"); renderDistrictChips("tutoring");
   $("#school-districts-clear").addEventListener("click", () => { selectedDistricts.school.clear(); renderDistrictChips("school"); schoolPage = 0; renderSchools(); });
