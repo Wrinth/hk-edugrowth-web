@@ -260,7 +260,7 @@ textarea.copy-edit{width:100%;min-height:150px;padding:12px;border:1.5px solid v
 <header class="topbar">
   <div class="topbar-inner">
     <div class="logo"><span class="logo-mark">升</span>升學全週期</div>
-    <span class="sample-badge">全港官方公開數據 · v1.6.2</span>
+    <span class="sample-badge">全港官方公開數據 · v1.6.3</span>
     <nav class="topnav" aria-label="主導航">
       <button data-nav="home" class="active">首頁</button>
       <button data-nav="calculators">算分器</button>
@@ -446,7 +446,7 @@ textarea.copy-edit{width:100%;min-height:150px;padding:12px;border:1.5px solid v
         <div class="field"><label for="tutoring-search">搜尋名稱／港鐵站／屋苑</label><input type="text" id="tutoring-search" placeholder="例：太古、美孚、沙田第一城" autocomplete="off"><div class="suggest" id="tutoring-suggest" hidden></div><div class="hot-tags" id="tutoring-hot"></div></div>
         <div class="field"><label>地區與校網（可多選）</label><div class="district-chips" id="tutoring-districts"></div><button type="button" class="btn small ghost" id="tutoring-districts-clear" style="margin-top:8px">清除所選地區</button></div>
         <div class="field"><label for="tutoring-subject">課程類別</label><select id="tutoring-subject"><option value="">全部類別</option><option>補習</option><option>語文</option><option>音樂</option><option>電腦</option><option>商科</option><option>藝術</option><option>其他課程</option></select></div>
-        <div class="disclaimer">學費區間與教學標籤來自家長匿名回報統計，僅供參考，請向補習社核實最新收費。</div>
+        <div class="disclaimer">補習社資料來自教育局持牌名單，收費請向補習社核實最新資訊。</div>
       </aside>
       <div>
         <div class="active-filter" id="tutoring-active-filter"></div><p class="source-note" id="tutoring-count" aria-live="polite"></p>
@@ -672,16 +672,6 @@ textarea.copy-edit{width:100%;min-height:150px;padding:12px;border:1.5px solid v
   <button data-nav="mine">我的</button>
 </nav>
 
-  <dialog id="feedback-dialog" style="border:none;border-radius:16px;padding:20px;max-width:420px;width:92%">
-    <h3 id="feedback-title" style="margin-top:0">匿名報料學費／風格</h3>
-    <p class="source-note">只選預設選項，不需填寫任何文字或個人資料。</p>
-    <div class="field"><label>每月學費區間</label><div class="chips" id="feedback-fee"></div></div>
-    <div class="field"><label>教學風格標籤（最多 3 個）</label><div class="chips" id="feedback-tags"></div></div>
-    <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:16px">
-      <button class="btn secondary" id="feedback-cancel">取消</button>
-      <button class="btn" id="feedback-submit">提交回報</button>
-    </div>
-  </dialog>
 <script src="config.js"></script>
 <script>
 "use strict";
@@ -994,14 +984,8 @@ function topVotes(votes, labels, limit){
   return Object.entries(votes || {}).sort((a,b) => b[1]-a[1]).slice(0, limit)
     .map(([code,count]) => `${labels[code] || code}（${count} 票）`);
 }
-function hasFeedback(id){
-  try { return (JSON.parse(localStorage.getItem("tutoring-feedback-done") || "[]")).includes(id); }
-  catch(e){ return false; }
-}
 function tutoringCard(t){
   const inCompare = compare.tutoring.has(t.id);
-  const fees = topVotes(t.feeRangeVotes, FEE_LABEL, 1);
-  const tags = topVotes(t.tagVotes, TAG_LABEL, 3);
   return `<article class="card">
     <div class="tags"><span class="tag orange">✅ 教育局持牌註冊</span>
     ${t.district ? `<span class="tag grey">${esc(t.district)}</span>` : ""}
@@ -1012,12 +996,10 @@ function tutoringCard(t){
       <dt>地址</dt><dd>${esc(t.addressZh || "未公開")} ${mapsLink(t.nameZh, t.addressZh)}</dd>
       <dt>註冊編號</dt><dd>${esc(t.registrationNo || "未公開")}</dd>
       ${t.session ? `<dt>授課時間</dt><dd>${esc(t.session)}</dd>` : ""}
-      <dt>參考學費</dt><dd>${fees.length ? esc(fees[0]) : "未有回報"}<span class="source-note">（家長回報 ${t.feedbackCount || 0} 份）</span></dd>
-      <dt>熱門標籤</dt><dd>${tags.length ? tags.map(esc).join("、") : "未有回報"}</dd>
+      <dt>參考學費</dt><dd>${t.enrichment?.referenceFeeRange ? esc(t.enrichment.referenceFeeRange) : "未公開"}</dd>
     </dl>${tutoringEnrichHtml(t)}
     <div class="foot"><span class="source-note">${t.enrichment?.minedAt ? "深度資料更新 " + esc(t.enrichment.minedAt) : "教育局持牌名單"}</span>
     <span class="foot-actions">
-      <button class="btn small ghost" data-feedback="${t.id}" ${hasFeedback(t.id) ? "disabled" : ""}>${hasFeedback(t.id) ? "已報料 ✓" : "+ 報料學費/風格"}</button>
       <button class="btn small ${isTracked("tutoring", t.id) ? "secondary" : "ghost"}" data-track-tutoring="${t.id}">${isTracked("tutoring", t.id) ? "已追蹤 ✓" : "＋ 追蹤"}</button>
       <button class="btn small ${inCompare ? "secondary" : ""}" data-compare-tutoring="${t.id}">${inCompare ? "移除對比" : "加入對比"}</button>
     </span></div>
@@ -1067,55 +1049,11 @@ function scheduleTutoringLoad(){
   clearTimeout(tutoringTimer);
   tutoringTimer = setTimeout(loadTutoring, 350);
 }
-/* ---------- 匿名報料彈窗 ---------- */
-let feedbackTargetId = null;
-let feedbackFee = null;
-const feedbackTags = new Set();
-function openFeedback(id){
-  const centre = tutoringItems.find(t => t.id === id);
-  feedbackTargetId = id; feedbackFee = null; feedbackTags.clear();
-  $("#feedback-title").textContent = "匿名報料：" + (centre ? centre.nameZh : "");
-  $("#feedback-fee").innerHTML = Object.entries(FEE_LABEL).map(([code,label]) =>
-    `<button class="chip" data-fee="${code}">${label}</button>`).join("");
-  $("#feedback-tags").innerHTML = Object.entries(TAG_LABEL).map(([code,label]) =>
-    `<button class="chip" data-tag="${code}">${label}</button>`).join("");
-  $$("#feedback-fee .chip").forEach(chip => chip.addEventListener("click", () => {
-    feedbackFee = chip.dataset.fee;
-    $$("#feedback-fee .chip").forEach(c => c.classList.toggle("active", c === chip));
-  }));
-  $$("#feedback-tags .chip").forEach(chip => chip.addEventListener("click", () => {
-    const code = chip.dataset.tag;
-    if (feedbackTags.has(code)){ feedbackTags.delete(code); chip.classList.remove("active"); }
-    else if (feedbackTags.size < 3){ feedbackTags.add(code); chip.classList.add("active"); }
-    else toast("最多選 3 個標籤。");
-  }));
-  $("#feedback-dialog").showModal();
-}
-async function submitFeedback(){
-  if (!feedbackFee){ toast("請先選擇學費區間。"); return; }
-  try {
-    const res = await fetch(API_BASE_URL + "/api/v1/public/tutoring/"
-      + encodeURIComponent(feedbackTargetId) + "/feedback", {
-      method:"POST", headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({feeRange:feedbackFee, tags:[...feedbackTags]})
-    });
-    if (res.status === 429){ toast("提交太頻密，請稍後再試。"); return; }
-    if (!res.ok) throw new Error("feedback " + res.status);
-    const done = JSON.parse(localStorage.getItem("tutoring-feedback-done") || "[]");
-    done.push(feedbackTargetId);
-    localStorage.setItem("tutoring-feedback-done", JSON.stringify(done));
-    $("#feedback-dialog").close();
-    toast("多謝回報！統計已更新。");
-    loadTutoring();
-  } catch(e){ toast("提交失敗，請稍後再試。"); }
-}
 document.addEventListener("click", e => {
   const cs = e.target.closest("[data-compare-school]");
   if (cs) toggleCompare("school", cs.dataset.compareSchool);
   const ct = e.target.closest("[data-compare-tutoring]");
   if (ct) toggleCompare("tutoring", ct.dataset.compareTutoring);
-  const fb = e.target.closest("[data-feedback]");
-  if (fb && !fb.disabled) openFeedback(fb.dataset.feedback);
 });
 
 /* ---------- 對比頁 ---------- */
@@ -1168,11 +1106,6 @@ function renderCompare(){
     ["主打科目", x => (x.enrichment?.coreSubjects || []).map(esc).join("、") || "未補充"],
     ["授課模式", x => esc(x.enrichment?.classFormat || "未補充")],
     ["參考收費（深度）", x => esc(x.enrichment?.referenceFeeRange || "未補充")],
-    ["家長回報學費", x => {
-      const votes = x.feeRangeVotes || {};
-      const top = Object.entries(votes).sort((a,b) => b[1]-a[1])[0];
-      return top ? esc(FEE_LABEL[top[0]] || top[0]) + `（${x.feedbackCount || 0} 人回報）` : "暫無回報";
-    }]
   ];
   const head = list.map(x => `<th>${esc(x.nameZh)}
     <div class="head-actions">
@@ -2112,8 +2045,6 @@ async function init(){
     .concat(Object.keys(LEVEL_ORDER).map(l => `<button class="chip" data-level="${l}">${LEVEL_LABEL[l]}</button>`)).join("");
   $$("#level-chips .chip").forEach(c => c.addEventListener("click", () => setLevelFilter(c.dataset.level)));
   loadSchools();
-  $("#feedback-cancel").addEventListener("click", () => $("#feedback-dialog").close());
-  $("#feedback-submit").addEventListener("click", submitFeedback);
   loadTutoring();
   ["school-search","scheme-only","session-filter","tuition-max","school-sort"]
     .forEach(id => $("#" + id).addEventListener("input", () => { schoolPage = 0; renderSchools(); }));
