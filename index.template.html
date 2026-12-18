@@ -260,7 +260,7 @@ textarea.copy-edit{width:100%;min-height:150px;padding:12px;border:1.5px solid v
 <header class="topbar">
   <div class="topbar-inner">
     <div class="logo"><span class="logo-mark">升</span>升學全週期</div>
-    <span class="sample-badge">全港官方公開數據 · v1.6</span>
+    <span class="sample-badge">全港官方公開數據 · v1.6.1</span>
     <nav class="topnav" aria-label="主導航">
       <button data-nav="home" class="active">首頁</button>
       <button data-nav="calculators">算分器</button>
@@ -895,6 +895,7 @@ function schoolCard(s){
   const ec = s.earlyChildhood;
   const tags = [`<span class="tag">${LEVEL_LABEL[s.level]}</span>`, `<span class="tag grey">${esc(s.district)}</span>`];
   if (s.schoolNet) tags.push(`<span class="tag grey">${esc(s.schoolNet)} 校網</span>`);
+  if (s.enrichment?.status === "closed") tags.push(`<span class="tag orange">⚠️ 已停辦</span>`);
   if (ec) tags.push(ec.joinsKindergartenEducationScheme
     ? `<span class="tag green">✅ 券校・參加幼稚園教育計劃</span>`
     : `<span class="tag orange">未參加幼稚園教育計劃</span>`);
@@ -921,7 +922,7 @@ function schoolCard(s){
     <div class="tags">${tags.join("")}</div>
     <h3>${esc(s.nameZh)}</h3><div class="en">${esc(s.nameEn || "")}</div><p class="source-note">地址：${esc(s.addressZh || "未公開")} ${mapsLink(s.nameZh, s.addressZh)}</p>
     <dl class="kv">${rows}</dl>${schoolEnrichHtml(s)}
-    <div class="foot"><span class="source-note">官方公開數據 · 更新 ${esc(s.updatedAt || "")}</span>
+    <div class="foot"><span class="source-note">${s.enrichment?.minedAt ? "深度資料更新 " + esc(s.enrichment.minedAt) : "官方公開數據"}</span>
     <span class="foot-actions">
       <button class="btn small ${isTracked("schools", s.id) ? "secondary" : "ghost"}" data-track-school="${s.id}">${isTracked("schools", s.id) ? "已追蹤 ✓" : "＋ 追蹤"}</button>
       <button class="btn small ${inCompare ? "secondary" : ""}" data-compare-school="${s.id}">${inCompare ? "移除對比" : "加入對比"}</button>
@@ -1004,7 +1005,7 @@ function tutoringCard(t){
   return `<article class="card">
     <div class="tags"><span class="tag orange">✅ 教育局持牌註冊</span>
     ${t.district ? `<span class="tag grey">${esc(t.district)}</span>` : ""}
-    ${(t.courseCategories || []).map(c => `<span class="tag">${esc(c)}</span>`).join("")}</div>
+    ${(t.courseCategories || []).map(c => `<span class="tag">${esc(c)}</span>`).join("")}${t.enrichment?.status === "closed" ? `<span class="tag orange">⚠️ 已結業</span>` : ""}</div>
     <h3>${esc(t.nameZh)}</h3>
     <dl class="kv">
       ${t.nameEn ? `<dt>英文名</dt><dd>${esc(t.nameEn)}</dd>` : ""}
@@ -1014,7 +1015,7 @@ function tutoringCard(t){
       <dt>參考學費</dt><dd>${fees.length ? esc(fees[0]) : "未有回報"}<span class="source-note">（家長回報 ${t.feedbackCount || 0} 份）</span></dd>
       <dt>熱門標籤</dt><dd>${tags.length ? tags.map(esc).join("、") : "未有回報"}</dd>
     </dl>${tutoringEnrichHtml(t)}
-    <div class="foot"><span class="source-note">教育局持牌名單</span>
+    <div class="foot"><span class="source-note">${t.enrichment?.minedAt ? "深度資料更新 " + esc(t.enrichment.minedAt) : "教育局持牌名單"}</span>
     <span class="foot-actions">
       <button class="btn small ghost" data-feedback="${t.id}" ${hasFeedback(t.id) ? "disabled" : ""}>${hasFeedback(t.id) ? "已報料 ✓" : "+ 報料學費/風格"}</button>
       <button class="btn small ${isTracked("tutoring", t.id) ? "secondary" : "ghost"}" data-track-tutoring="${t.id}">${isTracked("tutoring", t.id) ? "已追蹤 ✓" : "＋ 追蹤"}</button>
