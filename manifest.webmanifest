@@ -1,0 +1,10 @@
+{
+  "name": "升學全週期｜香港家長升學資訊與成長規劃",
+  "short_name": "升學全週期",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f4faf7",
+  "theme_color": "#0b3556",
+  "lang": "zh-Hant-HK",
+  "description": "香港家長升學資訊庫與成長規劃"
+}

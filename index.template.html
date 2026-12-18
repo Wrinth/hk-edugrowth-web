@@ -4,7 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>升學全週期｜香港家長升學資訊與成長規劃</title>
-<meta name="description" content="專為香港家長與學生而設的全週期升學資訊庫：幼稚園、小學呈分試、DSE/JUPAS 計分與學校補習對比。免註冊，私人數據不離開你的裝置。">
+<meta name="description" content="專為香港家長與學生而設的全週期升學資訊庫：全港幼稚園、小學、中學官方公開數據，呈分試與 DSE/JUPAS 計分器，學校補習對比，升學指南與任務規劃。免註冊，私人數據不離開你的裝置。">
+<meta name="keywords" content="香港升學,幼稚園,小一派位,升中派位,呈分試,DSE,JUPAS,校網,學校資料,補習社">
+<link rel="canonical" href="https://hk-edugrowth-web.pages.dev/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="zh_HK">
+<meta property="og:site_name" content="升學全週期">
+<meta property="og:title" content="升學全週期｜香港家長升學資訊與成長規劃">
+<meta property="og:description" content="全港學校官方公開數據、呈分試與 JUPAS 計分、升學指南任務，免註冊即用。">
+<meta property="og:url" content="https://hk-edugrowth-web.pages.dev/">
+<meta name="twitter:card" content="summary">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b3556">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"升學全週期","url":"https://hk-edugrowth-web.pages.dev/","inLanguage":"zh-Hant-HK","description":"香港家長升學資訊庫：學校官方公開數據、呈分試與 DSE/JUPAS 計分、升學指南與成長規劃。"}</script>
 <style>
 :root{
   --mint:#dff5ec; --mint-2:#bfe9d8; --deep:#0b3556; --deep-2:#12507e;
@@ -260,7 +272,7 @@ textarea.copy-edit{width:100%;min-height:150px;padding:12px;border:1.5px solid v
 <header class="topbar">
   <div class="topbar-inner">
     <div class="logo"><span class="logo-mark">升</span>升學全週期</div>
-    <span class="sample-badge">全港官方公開數據 · v1.7.1</span>
+    <span class="sample-badge">全港官方公開數據 · v1.8</span>
     <nav class="topnav" aria-label="主導航">
       <button data-nav="home" class="active">首頁</button>
       <button data-nav="calculators">算分器</button>
@@ -319,6 +331,7 @@ textarea.copy-edit{width:100%;min-height:150px;padding:12px;border:1.5px solid v
         <p>模組 A 的算分輸入只留在頁面記憶體，重新整理即清空。「小孩 A」成長檔案只存本地（IndexedDB），並可一鍵匯出 .json 備份。</p>
       </div>
       <button class="btn secondary" data-nav="mine">開啟成長儀表板</button>
+      <button class="btn" id="share-site">📤 分享俾家長朋友</button>
     </div>
   </section>
 
@@ -1764,6 +1777,16 @@ function applyGuideTasks(g){
     applyGuideTasks(g);
   });
   renderGuides();
+  $("#share-site")?.addEventListener("click", async () => {
+    const shareData = {title:"升學全週期｜香港家長升學資訊與成長規劃",
+      text:"全港學校官方數據、呈分試／JUPAS 計分、升學指南任務，免註冊即用：",
+      url:location.origin + location.pathname};
+    if (navigator.share){ try { await navigator.share(shareData); } catch(e){} }
+    else {
+      try { await navigator.clipboard.writeText(shareData.text + shareData.url); toast("分享連結已複製，貼去 WhatsApp 家長群就得。"); }
+      catch(e){ toast(shareData.url); }
+    }
+  });
   $("#apply-task-template").addEventListener("click", () => {
     if (!confirm("套用模板會取代現有任務清單，確定嗎？")) return;
     const stage = profileState.profile.stage;
