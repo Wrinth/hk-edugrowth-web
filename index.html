@@ -218,13 +218,23 @@ textarea.copy-edit{width:100%;min-height:150px;padding:12px;border:1.5px solid v
 .district-chips button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 10px;cursor:pointer;font-size:.82rem}
 .district-chips button.active{background:#177245;color:#fff;border-color:#177245}
 .map-link{display:inline-block;margin-top:4px;color:#177245;font-weight:700;text-decoration:none}
+
+.score-bar{position:relative;height:14px;background:linear-gradient(90deg,#f3d9c8,#f7ecc8,#cfe8d8);border-radius:999px;margin:22px 4px 8px}
+.score-bar .tick{position:absolute;top:-4px;width:2px;height:22px;background:#7a8a82}
+.score-bar .tick span{position:absolute;top:-18px;left:50%;transform:translateX(-50%);font-size:.72rem;color:var(--muted);white-space:nowrap}
+.score-bar .me{position:absolute;top:-9px;transform:translateX(-50%);font-size:1rem}
+.prog-card{border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 0;background:#fff}
+.key-dates{display:flex;gap:10px;overflow-x:auto;padding:6px 0}
+.key-date{flex:0 0 auto;border:1px solid var(--line);border-radius:14px;padding:12px 16px;background:#f4faf7;min-width:170px}
+.key-date b{font-size:26px;color:var(--deep)}
+.portfolio-cta{background:#fff3e6;border:2px solid #f0a35e;border-radius:14px;padding:14px;margin-bottom:12px}
 </style>
 </head>
 <body>
 <header class="topbar">
   <div class="topbar-inner">
     <div class="logo"><span class="logo-mark">升</span>升學全週期</div>
-    <span class="sample-badge">全港官方公開數據</span>
+    <span class="sample-badge">全港官方公開數據 · v1.3</span>
     <nav class="topnav" aria-label="主導航">
       <button data-nav="home" class="active">首頁</button>
       <button data-nav="calculators">算分器</button>
@@ -328,7 +338,7 @@ textarea.copy-edit{width:100%;min-height:150px;padding:12px;border:1.5px solid v
             <div id="band-confidence" class="source-note"></div>
           </div>
           <h3 style="font-size:16px">各科貢獻</h3>
-          <div id="primary-bars"></div>
+          <div id="primary-bars"></div><div id="primary-leverage" class="band-box" style="margin-top:12px"></div>
           <div class="disclaimer">派位組別取決於教育局以中一入學前學科測驗作校本調整後的相對排名，原始分不能直接換算 Band。以上只作規劃情景估算，不代表教育局派位結果。</div>
         </div>
       </div>
@@ -357,6 +367,8 @@ textarea.copy-edit{width:100%;min-height:150px;padding:12px;border:1.5px solid v
             <thead><tr><th>科目</th><th>等級</th><th>換算</th><th>加權後</th></tr></thead>
             <tbody id="dse-detail"></tbody>
           </table>
+          <div class="field" style="margin-top:12px"><label class="checkline"><input type="checkbox" id="dse-qualified-only"> 只看分數達標（≥ LQ）的課程</label></div>
+          <div id="programme-cards"></div>
           <div class="disclaimer">各院校／課程的換算表、科目組合與加權各有不同，不同公式的分數不可直接橫向比較。正式申請請以院校最新公布為準。</div>
         </div>
       </div>
@@ -467,6 +479,16 @@ textarea.copy-edit{width:100%;min-height:150px;padding:12px;border:1.5px solid v
         <div class="storage-status" id="storage-status">正在載入本地檔案…</div>
       </div>
 
+      <div class="panel wide" aria-live="polite">
+        <h3>香港升學關鍵日期倒數牌</h3>
+        <div class="key-dates" id="key-dates"></div>
+        <div class="grade-grid" style="margin-top:10px">
+          <div class="field"><label for="custom-countdown-title">自訂倒數名稱</label><input type="text" id="custom-countdown-title" maxlength="40" placeholder="例如：心儀學校面試"></div>
+          <div class="field"><label for="custom-countdown-date">日期</label><input type="text" id="custom-countdown-date" placeholder="YYYY-MM-DD" inputmode="numeric"></div>
+        </div>
+        <button class="btn small" id="add-custom-countdown">+ 新增自訂倒數</button>
+        <p class="source-note">關鍵日期為按年度慣例推算的參考月份，正式日期請以教育局／考評局公布為準；自訂倒數只存本地。</p>
+      </div>
       <div class="panel" aria-live="polite">
         <h3>升學倒數</h3>
         <div class="countdown-num"><span id="countdown-days">—</span> <small style="font-size:18px;color:var(--muted)">日</small></div>
@@ -494,7 +516,7 @@ textarea.copy-edit{width:100%;min-height:150px;padding:12px;border:1.5px solid v
       </div>
 
       <div class="panel">
-        <h3>升學主線任務</h3>
+        <h3>升學主線任務</h3><div id="portfolio-cta"></div>
         <ul class="task-list" id="task-list"></ul>
         <div class="grade-grid" style="margin-top:14px">
           <div class="field"><label for="new-task-title">新增任務</label>
@@ -1136,6 +1158,12 @@ function calcPrimary(){
   if (filledAssessments.size < 3) confidence += `；只填了 ${filledAssessments.size}/3 次呈分，之後成績仍可改變結果`;
   $("#band-tendency").textContent = `${band}（約全港前 ${pct.toFixed(0)}% 情景）`;
   $("#band-confidence").textContent = `${source} · ${confidence}`;
+  const mains = bars.filter((b,i) => scheme.subjects[i].weight >= 4 && b.avg > 0);
+  if (mains.length){
+    const weakest = mains.reduce((a,b) => b.avg < a.avg ? b : a);
+    const w = scheme.subjects[bars.indexOf(weakest)].weight;
+    $("#primary-leverage").innerHTML = `💡 <strong>提分槓桿提示</strong>：目前最低分主科是「${esc(weakest.label)}」（平均 ${weakest.avg.toFixed(0)} 分，比重 ×${w}）。若該科提升 5 分，加權總分約 +${5 * w} 分（標準化 +${(5 * w / 38).toFixed(2)}%）。`;
+  } else $("#primary-leverage").textContent = "";
 }
 $("#cohort").addEventListener("change", renderPrimaryInputs);
 ["school-rank","class-size","percentile"].forEach(id => $("#" + id).addEventListener("input", calcPrimary));
@@ -1161,6 +1189,43 @@ function renderDseInputs(){
   $("#citizenship").addEventListener("change", calcDse);
   $$("[data-dse-subject]").forEach(sel => sel.addEventListener("change", calcDse));
   calcDse();
+}
+function programmeScore(prog){
+  const profile = DATA.calculatorConfigs.dseJupas.gradeConversionProfiles
+    .find(x => x.id === prog.conversionProfileId);
+  const weights = prog.formula.subjectWeights || {};
+  const entries = DSE_SUBJECTS.map(s => {
+    const grade = $("#grade-" + s.id)?.value;
+    if (!grade) return null;
+    return profile.grades[grade] * (weights[s.id] || 1);
+  }).filter(v => v !== null).sort((a,b) => b - a);
+  let total = entries.slice(0,5).reduce((a,v) => a + v, 0);
+  if (entries.length > 5 && prog.formula.sixthSubjectBonus)
+    total += Math.min(entries[5] * 0.1, total * prog.formula.sixthSubjectBonus.maxPercentOfBest5 / 100);
+  return total;
+}
+function renderProgrammeCards(){
+  const qualifiedOnly = $("#dse-qualified-only")?.checked;
+  const cards = DATA.programmes.map(prog => {
+    const adm = prog.admissionScores[0], score = programmeScore(prog);
+    if (qualifiedOnly && score < adm.lowerQuartile) return "";
+    const lo = Math.min(adm.lowerQuartile, score) - 3, hi = Math.max(adm.upperQuartile, score) + 3;
+    const pos = v => Math.min(100, Math.max(0, (v - lo) / (hi - lo) * 100));
+    const diff = score - adm.median, lqDiff = score - adm.lowerQuartile;
+    const verdict = diff >= 0 ? `高於 Median ${diff.toFixed(1)} 分`
+      : lqDiff >= 0 ? `高於 LQ ${lqDiff.toFixed(1)} 分，距離 Median 差 ${Math.abs(diff).toFixed(1)} 分`
+      : `距離 LQ 差 ${Math.abs(lqDiff).toFixed(1)} 分`;
+    return `<div class="prog-card"><strong>${esc(prog.institutionZh)} · ${esc(prog.nameZh)}</strong>
+      <span class="source-note">（${esc(prog.jupasCode)} · ${adm.year} 收生分數樣本）</span>
+      <div class="score-bar">
+        <span class="tick" style="left:${pos(adm.lowerQuartile)}%"><span>LQ ${adm.lowerQuartile}</span></span>
+        <span class="tick" style="left:${pos(adm.median)}%"><span>Median ${adm.median}</span></span>
+        <span class="tick" style="left:${pos(adm.upperQuartile)}%"><span>UQ ${adm.upperQuartile}</span></span>
+        <span class="me" style="left:${pos(score)}%" title="你的位置">📍</span>
+      </div>
+      <div class="source-note">📍 你的位置：${score.toFixed(1)} 分 · ${verdict}</div></div>`;
+  }).join("");
+  $("#programme-cards").innerHTML = cards || `<div class="empty">未有達 LQ 的課程，試下提升成績或取消過濾。</div>`;
 }
 function calcDse(){
   const prog = DATA.programmes.find(p => p.id === $("#programme").value) || DATA.programmes[0];
@@ -1218,6 +1283,7 @@ function calcDse(){
     <td>${esc(e.grade)}</td><td>${e.converted}</td>
     <td class="${i < 5 ? "counted" : "not-counted"}">${e.weighted.toFixed(1)}${i < 5 ? " ✓" : "（第 6 科）"}</td></tr>`).join("")
     + (bonus ? `<tr><td colspan="3">第 6 科加分（樣本公式）</td><td class="counted">+${bonus.toFixed(1)}</td></tr>` : "");
+  renderProgrammeCards();
 }
 
 /* ---------- 模組 B：小孩 A 本地檔案（IndexedDB + LocalStorage 後備） ---------- */
@@ -1244,6 +1310,7 @@ function defaultProfile(alias = "小孩 A"){
     tracked:{schools:[], tutoring:[]},
     tasks:TASK_TEMPLATES.primary.map((title,i) => ({id:"task-" + (i+1), title, dueDate:"", done:false})),
     records:[],
+    customCountdowns:[],
     updatedAt:new Date().toISOString()
   };
 }
@@ -1282,6 +1349,10 @@ function normalizeProfile(raw, fallbackAlias = "小孩 A"){
     .map((x,i) => ({id:String(x.id || "record-" + Date.now() + "-" + i), title:String(x.title).slice(0,80),
       category:ABILITIES.some(a => a.id === x.category) ? x.category : "academic",
       date:String(x.date || "")})) : [];
+  out.customCountdowns = Array.isArray(data.customCountdowns)
+    ? data.customCountdowns.filter(x => x && x.title && x.date)
+        .map((x,i) => ({id:String(x.id || "cd-" + i), title:String(x.title).slice(0,40), date:String(x.date)}))
+    : [];
   out.id = String(data.id || base.id);
   out.schemaVersion = 2;
   return out;
@@ -1452,6 +1523,42 @@ function addChild(){
   saveProfile(); renderSchools(); renderTutoring(); renderDashboard();
   toast(`已建立「${child.profile.alias}」檔案，請設定階段與地區／校網。`);
 }
+const KEY_DATES = {
+  pre_nursery:[["K1 報名（參考）",9,1],["幼稚園註冊證申請（參考）",9,15]],
+  kindergarten:[["小一自行分配學位申請（參考）",9,22],["小一統一派位選校（參考）",1,15],["小一統一派位放榜（參考）",6,4],["小一叩門（參考）",6,10]],
+  primary:[["中一自行分配學位申請（參考）",1,2],["小六呈分試（參考）",3,1],["中一統一派位放榜（參考）",7,8],["中一叩門（參考）",7,9]],
+  secondary:[["DSE 開考（參考）",4,1],["DSE 放榜（參考）",7,15],["JUPAS 改選截止（參考）",7,18]]
+};
+function nextKeyDates(stage){
+  const now = new Date(); now.setHours(0,0,0,0);
+  return (KEY_DATES[stage] || []).map(([title,month,day]) => {
+    let d = new Date(now.getFullYear(), month - 1, day);
+    if (d < now) d = new Date(now.getFullYear() + 1, month - 1, day);
+    return {title, date:d, days:Math.round((d - now) / 86400000)};
+  }).sort((a,b) => a.days - b.days);
+}
+function renderKeyDates(){
+  const stage = profileState.profile.stage;
+  const items = nextKeyDates(stage).map(k =>
+    `<div class="key-date"><div>${esc(k.title)}</div><b>${k.days}</b> 天<div class="source-note">${k.date.toISOString().slice(0,10)}</div></div>`);
+  for (const c of profileState.customCountdowns || []){
+    const days = daysUntil(c.date);
+    if (days !== null && days >= 0)
+      items.push(`<div class="key-date"><div>⭐ ${esc(c.title)}</div><b>${days}</b> 天<div class="source-note">${esc(c.date)} <button type="button" class="btn small ghost" data-del-countdown="${c.id}">刪除</button></div></div>`);
+  }
+  $("#key-dates").innerHTML = items.join("");
+  $$("[data-del-countdown]").forEach(b => b.addEventListener("click", () => {
+    profileState.customCountdowns = profileState.customCountdowns.filter(x => x.id !== b.dataset.delCountdown);
+    saveProfile(); renderDashboard();
+  }));
+  const soon = [...nextKeyDates(stage).map(k => k.days),
+    ...(profileState.customCountdowns || []).map(c => daysUntil(c.date)).filter(d => d !== null && d >= 0)];
+  const nearest = soon.length ? Math.min(...soon) : null;
+  $("#portfolio-cta").innerHTML = nearest !== null && nearest <= 30
+    ? `<div class="portfolio-cta">⏰ 距離下一個升學關鍵節點只有 <strong>${nearest} 天</strong>！
+       <button type="button" class="btn small" data-nav="portfolio">前往【履歷】分頁生成專屬 A4 升學 Portfolio</button></div>` : "";
+  $$("#portfolio-cta [data-nav]").forEach(b => b.addEventListener("click", () => showView(b.dataset.nav)));
+}
 function renderDashboard(){
   const p = profileState.profile;
   renderChildTabs();
@@ -1469,6 +1576,7 @@ function renderDashboard(){
     ? "在左邊填入目標日期（YYYY-MM-DD）開始倒數。"
     : days >= 0 ? `距離「${p.targetLabel}」（${p.targetDate}）` : `「${p.targetLabel}」日期已過，請更新目標。`;
 
+  renderKeyDates();
   const done = profileState.tasks.filter(x => x.done).length;
   const pct = profileState.tasks.length ? Math.round(done / profileState.tasks.length * 100) : 0;
   $("#task-progress-fill").style.width = pct + "%";
@@ -1903,6 +2011,15 @@ async function init(){
   $("#school-districts-clear").addEventListener("click", () => { selectedDistricts.school.clear(); renderDistrictChips("school"); schoolPage = 0; renderSchools(); });
   $("#tutoring-districts-clear").addEventListener("click", () => { selectedDistricts.tutoring.clear(); renderDistrictChips("tutoring"); loadTutoring(); });
   renderHotTags("school"); renderHotTags("tutoring");
+  $("#dse-qualified-only")?.addEventListener("change", renderProgrammeCards);
+  $("#add-custom-countdown").addEventListener("click", () => {
+    const title = $("#custom-countdown-title").value.trim(), date = $("#custom-countdown-date").value.trim();
+    if (!title || daysUntil(date) === null){ toast("請填寫倒數名稱與有效日期（YYYY-MM-DD）"); return; }
+    profileState.customCountdowns = profileState.customCountdowns || [];
+    profileState.customCountdowns.push({id:"cd-" + Date.now(), title:title.slice(0,40), date});
+    $("#custom-countdown-title").value = ""; $("#custom-countdown-date").value = "";
+    saveProfile(); renderDashboard(); toast("已新增自訂倒數（只存本地）");
+  });
   $("#scheme-pill").addEventListener("click", () => setSchemeOnly(!$("#scheme-only").checked));
   $("#scheme-only").addEventListener("change", () => {
     const on = $("#scheme-only").checked;
