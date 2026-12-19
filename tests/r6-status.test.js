@@ -6,7 +6,7 @@ const root = path.join(__dirname, "..");
 const tpl = fs.readFileSync(path.join(root, "index.template.html"), "utf8");
 let checks = 0;
 const ok = (cond, msg) => { assert(cond, msg); checks++; };
-ok(tpl.includes("v2.7.9"), "徽章 v2.7.7");
+ok(tpl.includes("v2.8.0"), "徽章 v2.7.7");
 
 /* ---- 1. URL 帶 prog/kw 直接還原 DSE 分頁 ---- */
 const start = tpl.indexOf("function parseHashParams");
@@ -49,8 +49,8 @@ ok(tpl.includes("function pendingMetaHtml(e, x)") && tpl.includes("最後核實�
 ok(tpl.includes("sourceLinksHtml(x)"), "pending 統一帶來源連結");
 ok(tpl.includes("地址待核實</span>") && tpl.includes("pendingMetaHtml(e, x)"),
   "地址待核實有日期＋來源");
-ok(/學費待核實<\/span> <span class="source-note">（官方半日／全日學費組合異常，核實中；最後核實：/.test(tpl),
-  "學費異常（禧年類）有日期＋來源");
+ok(tpl.includes("教育局幼稚園概覽公布數字，全日班學費低於半日班"),
+  "學費異常（禧年類）顯示官方數字＋來源註明");
 ok(tpl.includes("pendingText(e, s)"), "短名單文字缺欄有日期＋來源");
 ok(!tpl.includes('|| "待更新"') && !tpl.includes('|| "待核實（請向學校查詢）"'),
   "補習對比/短名單無裸待核實");
