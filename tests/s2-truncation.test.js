@@ -19,7 +19,7 @@ ok(tpl.includes("function progReqDetailHtml"),"專屬要求分行函數");
 ok(tpl.includes("${progFormulaHtml(prog)}"),"卡片用公式分行");
 ok(tpl.includes("${progReqDetailHtml(prog)}"),"卡片用專屬要求分行");
 /* 頁尾分行 */
-ok(tpl.includes('covEl.className = "coverage-lines"'),"頁尾 coverage-lines");
+ok(tpl.includes('el.className = "coverage-lines"'),"頁尾 coverage-lines（v2.9 由 /meta 渲染）");
 ok(tpl.includes("收生名額：校本"),"頁尾名額逐項");
 ok(!tpl.includes("收生名額校本 ${"),"頁尾舊長句已拆");
 /* 地址分隔 */

@@ -27,7 +27,7 @@ ok(decodeCalcState(parseRoute("#/calculators?prog=JS3648").params).prog === "JS3
   "目標課程還原");
 /* 初始化順序：applyRoute 先 setCalcTab 再 showView，keepCalcTab 防覆蓋 */
 const routeIdx = tpl.indexOf("const calcTab = routeCalcTab(route);");
-const showIdx = tpl.indexOf("showView(route.view, {noPush:true, keepCalcTab: !!calcTab});");
+const showIdx = tpl.indexOf("showView(route.view, {noPush:true, keepCalcTab: !!calcTab, skipOnDemand: !!route.detail});");
 ok(routeIdx > 0 && showIdx > routeIdx, "applyRoute 先定 DSE 分頁後先顯示，唔先落呈分試");
 ok(tpl.includes('if (typeof setCalcTab === "function") setCalcTab("dse");'),
   "applyCalcUrlState 本身亦先切 DSE");
