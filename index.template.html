@@ -422,7 +422,7 @@ textarea.copy-edit{width:100%;min-height:150px;padding:12px;border:1.5px solid v
 <header class="topbar">
   <div class="topbar-inner">
     <div class="logo"><span class="logo-mark">升</span>升學全週期</div>
-    <span class="sample-badge">全港官方公開數據 · v2.7.7</span>
+    <span class="sample-badge">全港官方公開數據 · v2.7.8</span>
     <button type="button" class="active-child-pill" id="active-child-pill" title="目前孩子，撳去「我的」切換">👧 目前：小孩 A</button>
     <nav class="topnav" aria-label="主導航">
       <button data-nav="home" class="active">首頁</button>
@@ -2636,7 +2636,11 @@ function renderMatchResults(){
     box.innerHTML = `<div class="empty">${schoolsLoadError ? "學校數據載入失敗，請稍後重新整理再試。" : "正在載入全港學校數據…"}</div>`;
     return;
   }
-  const childBand = lastPrimaryResult ? lastPrimaryResult.band : 2;
+  if (!lastPrimaryResult){
+    box.innerHTML = `<div class="empty">資料不足，填齊呈分各科後計算，先會按 Band 傾向配對中學（示例分數唔作配對）。</div>`;
+    return;
+  }
+  const childBand = lastPrimaryResult.band;
   const tiers = matchSchools(DATA.schools, matchDistricts, childBand);
   const section = (title, list, note) => list.length ? `<div class="match-tier"><h4>${title}（${list.length} 間${list.length > 6 ? "，顯示首 6 間" : ""}）</h4>
     ${note ? `<p class="source-note">${note}</p>` : ""}
@@ -2674,6 +2678,39 @@ function hasAnyPrimaryScore(scores){
     Array.isArray(arr) && arr.some(v => v !== "" && v !== null && v !== undefined && Number.isFinite(parseFloat(v))));
 }
 /* R3 pure:end */
+/* S1 pure:start 呈分試完整性：制度內每科至少填一次先算填齊（0 分都算已填）；
+   未填齊唔推算 Band、唔入趨勢。舊記錄無 complete 標記時，
+   以 subjects 各科平均推斷：有科目為 0／缺失即視作資料不足推算記錄，
+   清除 Band 結論並剔出趨勢，用戶可刪除或確認完整保留。 */
+function primaryCompleteness(scores, subjects){
+  const list = subjects || [], filled = [], missing = [];
+  for (const sub of list){
+    const arr = (scores && scores[sub.id]) || [];
+    const has = Array.isArray(arr) && arr.some(v =>
+      v !== "" && v !== null && v !== undefined && Number.isFinite(parseFloat(v)));
+    (has ? filled : missing).push(sub.label || sub.id);
+  }
+  return {complete:list.length > 0 && missing.length === 0,
+    filledCount:filled.length, requiredCount:list.length, filled, missing};
+}
+function classifyPrimaryHistoryEntry(entry){
+  if (!entry || entry.type !== "primary") return {complete:true, incomplete:false};
+  if (entry.complete === true) return {complete:true, incomplete:false};
+  if (entry.complete === false) return {complete:false, incomplete:true};
+  const subjects = (entry.subjects && typeof entry.subjects === "object")
+    ? Object.values(entry.subjects) : [];
+  if (!subjects.length) return {complete:false, incomplete:true, filledCount:0, requiredCount:0};
+  const filledCount = subjects.filter(v => Number.isFinite(Number(v)) && Number(v) > 0).length;
+  return {complete:filledCount >= subjects.length, incomplete:filledCount < subjects.length,
+    filledCount, requiredCount:subjects.length};
+}
+function cleanScoreHistory(list){
+  return (Array.isArray(list) ? list : []).map(x => {
+    const c = classifyPrimaryHistoryEntry(x);
+    return c.incomplete ? {...x, band:null, incomplete:true} : {...x, incomplete:false};
+  });
+}
+/* S1 pure:end */
 const SAMPLE_SCORES = {chinese:[86,88,""], english:[82,85,""], maths:[90,87,""],
   humanities:[84,"",""], science:[88,"",""], physicalEducation:[92,"",""],
   generalStudies:[85,86,""], visualArts:[90,91,""], music:[88,89,""]};
@@ -2778,6 +2815,33 @@ function calcPrimary(){
     if (typeof renderMatchResults === "function") renderMatchResults();
     return;
   }
+  const completeness = primaryCompleteness(primaryScores, scheme.subjects);
+  if (!completeness.complete || primaryExampleMode){
+    /* S1：未填齊／示例狀態一律唔出 Band 結論，lastPrimaryResult 清空令存檔被攔截 */
+    lastPrimaryResult = null;
+    $("#band-scale").innerHTML = "";
+    $("#primary-target").textContent = "";
+    $("#primary-leverage").textContent = "";
+    if (!completeness.complete){
+      $("#primary-total").textContent = "—";
+      $("#primary-percent").textContent =
+        `資料不足，填齊各科後計算（已填 ${completeness.filledCount}/${completeness.requiredCount} 科，尚欠：${completeness.missing.join("、")})` +
+        (primaryExampleMode ? " · 示例分數" : "");
+      $("#primary-summary").textContent = "資料不足，填齊各科後計算。";
+      $("#band-tendency").textContent = "資料不足，未能推算 Band";
+      $("#band-confidence").textContent = "科目未填齊之前，唔會推算 Band 傾向，亦唔會存入趨勢。";
+    } else {
+      $("#primary-total").textContent = Math.round(total).toLocaleString("zh-HK");
+      $("#primary-percent").textContent =
+        `標準化得分 ${(total / 38).toFixed(1)}% · 已填 ${filledAssessments.size}/3 次呈分 · ${scheme.label} · 示例結果（唔係孩子成績）`;
+      $("#primary-summary").textContent = "⚠️ 示例結果：以下只示範計算方式，唔係孩子嘅成績。";
+      $("#band-tendency").textContent = "示例分數，不顯示 Band 傾向";
+      $("#band-confidence").textContent = "改成孩子嘅呈分成績並填齊各科，先會顯示 Band 傾向。";
+    }
+    $("#percentile-label").textContent = Math.round(Number($("#percentile").value) || 30);
+    if (typeof renderMatchResults === "function") renderMatchResults();
+    return;
+  }
   $("#primary-total").textContent = Math.round(total).toLocaleString("zh-HK");
   $("#primary-percent").textContent =
     `標準化得分 ${(total / 38).toFixed(1)}% · 已填 ${filledAssessments.size}/3 次呈分 · ${scheme.label}` +
@@ -2795,7 +2859,9 @@ function calcPrimary(){
   $("#band-tendency").textContent = `${band}（約全港前 ${pct.toFixed(0)}% 情景）`;
   $("#band-confidence").textContent = `${source} · ${confidence}`;
   lastPrimaryResult = {total:Math.round(total), standardized:total / 38, pct,
-    band:bandOfPct(pct), schemeLabel:scheme.label,
+    band:bandOfPct(pct), schemeLabel:scheme.label, schemeId:scheme.id,
+    complete:true, filledSubjects:completeness.filledCount,
+    requiredSubjects:completeness.requiredCount,
     subjects:Object.fromEntries(bars.map(b => [b.label, Math.round(b.avg * 10) / 10]))};
   $("#primary-summary").textContent = bandSummary(pct);
   $("#band-scale").innerHTML = `<div class="band-scale-track">
@@ -3875,8 +3941,12 @@ function normalizeProfile(raw, fallbackAlias = "小孩 A"){
           label:String(x.label || "").slice(0,80),
           rank:Number.isFinite(Number(x.rank)) && Number(x.rank) > 0 ? Number(x.rank) : null,
           classSize:Number.isFinite(Number(x.classSize)) && Number(x.classSize) > 0 ? Number(x.classSize) : null,
+          complete:x.complete === true ? true : (x.complete === false ? false : null),
+          filledSubjects:Number.isFinite(Number(x.filledSubjects)) ? Number(x.filledSubjects) : null,
+          requiredSubjects:Number.isFinite(Number(x.requiredSubjects)) ? Number(x.requiredSubjects) : null,
           subjects:(x.subjects && typeof x.subjects === "object") ? x.subjects : {}}))
     : [];
+  out.scoreHistory = cleanScoreHistory(out.scoreHistory);
   out.targetProgrammes = normIds(data.targetProgrammes).slice(0, 30);
   out.dseGrades = (data.dseGrades && typeof data.dseGrades === "object") ? {
     chinese:String(data.dseGrades.chinese || ""), english:String(data.dseGrades.english || ""),
@@ -4361,7 +4431,7 @@ function renderScoreHistory(){
   const box = $("#score-history-list"); if (!box) return;
   const title = $("#score-panel-title");
   if (title) title.textContent = `📈 成績趨勢（${profileState.profile.alias}）`;
-  const chrono = [...(profileState.scoreHistory || [])];
+  const chrono = cleanScoreHistory(profileState.scoreHistory || []);
   const list = [...chrono].reverse();
   if (!list.length){
     box.innerHTML = `<div class="empty">「${esc(profileState.profile.alias)}」尚未有算分記錄。去算分器計完，撳「存入孩子檔案」就會喺度睇到趨勢；存呈分試時填埋校內名次，可一併睇排名走勢。</div>`;
@@ -4369,10 +4439,10 @@ function renderScoreHistory(){
   }
   const series = [
     {title:"🎒 呈分試標準化得分", unit:"個百分點", decimals:1,
-     points:chrono.filter(x => x.type === "primary" && x.standardized !== null)
+     points:chrono.filter(x => x.type === "primary" && !x.incomplete && x.standardized !== null)
        .map(x => ({date:x.date, value:x.standardized, display:x.standardized.toFixed(1) + "%"}))},
     {title:"🏅 校內排名（名次越細越好）", unit:"名", decimals:0, lowerBetter:true, invert:true,
-     points:chrono.filter(x => x.rank).map(x => ({date:x.date, value:x.rank,
+     points:chrono.filter(x => x.rank && !x.incomplete).map(x => ({date:x.date, value:x.rank,
        display:"第" + x.rank + (x.classSize ? "/" + x.classSize : "") + "名"}))},
     {title:"🎓 DSE 模擬總分", unit:"分", decimals:1,
      points:chrono.filter(x => x.type === "dse")
@@ -4386,12 +4456,30 @@ function renderScoreHistory(){
     ? `<p class="source-note">再存多一次同類成績，就會畫出趨勢圖睇進步定退步。</p>` : "";
   box.innerHTML = charts + needMore + list.slice(0,8).map(x => `<div class="score-history-item">
     <div><strong>${x.type === "primary" ? "🎒 呈分試" : "🎓 DSE/JUPAS"}</strong>
-      <div class="task-meta">${esc(x.date)}${x.label ? " · " + esc(x.label) : ""}${x.band ? ` · Band ${x.band} 傾向` : ""}${x.rank ? ` · 校內第 ${x.rank}${x.classSize ? "/" + x.classSize : ""} 名` : ""}</div></div>
+      <div class="task-meta">${esc(x.date)}${x.label ? " · " + esc(x.label) : ""}${x.incomplete ? " · ⚠️ 資料不足推算記錄（已剔除趨勢，Band 結論已清除）" : (x.band ? ` · Band ${x.band} 傾向` : "")}${x.rank ? ` · 校內第 ${x.rank}${x.classSize ? "/" + x.classSize : ""} 名` : ""}</div>
+      ${x.incomplete ? `<button type="button" class="btn small ghost" data-score-keep="${esc(x.id)}">確認完整，保留</button>` : ""}
+      <button type="button" class="btn small ghost" data-score-delete="${esc(x.id)}">刪除記錄</button></div>
     <strong>${x.type === "primary" ? x.total.toLocaleString("zh-HK") + " / 3,800" : x.total.toFixed(1) + " 分"}${
       x.standardized !== null && x.type === "primary" ? `<div class="task-meta">標準化 ${x.standardized.toFixed(1)}%</div>` : ""}</strong>
   </div>`).join("");
+  box.querySelectorAll("[data-score-delete]").forEach(btn => btn.addEventListener("click", () => {
+    profileState.scoreHistory = (profileState.scoreHistory || [])
+      .filter(x => String(x.id) !== btn.dataset.scoreDelete);
+    saveProfile(); renderDashboard();
+    toast("已刪除該算分記錄。");
+  }));
+  box.querySelectorAll("[data-score-keep]").forEach(btn => btn.addEventListener("click", () => {
+    const rec = (profileState.scoreHistory || []).find(x => String(x.id) === btn.dataset.scoreKeep);
+    if (rec){ rec.complete = true; rec.incomplete = false; }
+    saveProfile(); renderDashboard();
+    toast("已確認該記錄完整，重新納入趨勢（Band 結論唔會自動恢復）。");
+  }));
 }
 function saveScoreToProfile(entry, child){
+  if (entry && entry.type === "primary" && entry.complete !== true){
+    toast("⚠️ 資料不足，填齊各科後計算，先可以存入檔案。");
+    return false;
+  }
   const target = child || profileState;
   target.scoreHistory = target.scoreHistory || [];
   target.scoreHistory.push({id:"score-" + Date.now(), date:formatLocalDate(new Date()), ...entry});
@@ -5434,12 +5522,20 @@ async function init(){
   });
   $("#save-primary-score").addEventListener("click", () => {
     if (primaryExampleMode){ toast("⚠️ 而家係示例分數，改成孩子嘅呈分成績先可以存入檔案。"); return; }
-    if (!lastPrimaryResult){ toast("請先輸入呈分成績。"); return; }
+    if (!lastPrimaryResult){
+      const c = primaryCompleteness(primaryScores, currentScheme().subjects);
+      toast(c.filledCount && !c.complete
+        ? `⚠️ 資料不足，填齊各科後計算，先可以存入檔案（尚欠：${c.missing.join("、")}）。`
+        : "請先輸入呈分成績。");
+      return;
+    }
     const rankVal = parseFloat($("#school-rank").value);
     const sizeVal = parseFloat($("#class-size").value);
     const entry = {type:"primary", total:lastPrimaryResult.total,
       standardized:Math.round(lastPrimaryResult.standardized * 10) / 10,
       band:lastPrimaryResult.band, label:lastPrimaryResult.schemeLabel,
+      complete:true, filledSubjects:lastPrimaryResult.filledSubjects,
+      requiredSubjects:lastPrimaryResult.requiredSubjects,
       rank:Number.isFinite(rankVal) && rankVal > 0 ? rankVal : null,
       classSize:Number.isFinite(sizeVal) && sizeVal > 0 ? sizeVal : null,
       subjects:lastPrimaryResult.subjects};
