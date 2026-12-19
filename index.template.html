@@ -401,7 +401,7 @@ textarea.copy-edit{width:100%;min-height:150px;padding:12px;border:1.5px solid v
 <header class="topbar">
   <div class="topbar-inner">
     <div class="logo"><span class="logo-mark">升</span>升學全週期</div>
-    <span class="sample-badge">全港官方公開數據 · v2.5.2</span>
+    <span class="sample-badge">全港官方公開數據 · v2.5.3</span>
     <button type="button" class="active-child-pill" id="active-child-pill" title="目前孩子，撳去「我的」切換">👧 目前：小孩 A</button>
     <nav class="topnav" aria-label="主導航">
       <button data-nav="home" class="active">首頁</button>
@@ -1469,7 +1469,7 @@ async function loadTutoring(){
     tutoringLoaded = true; tutoringLoadError = false;
     DATA.tutoringCentres = tutoringItems;
   } catch(e){ tutoringLoadError = true; }
-  renderTutoring(); updateTray();
+  renderTutoring(); updateTray(); renderDashboard();
 }
 function renderTutoring(){
   if (!tutoringLoaded){
@@ -2981,7 +2981,7 @@ function defaultProfile(alias = "小孩 A"){
     schemaVersion:2,
     profile:{alias, stage:"primary", grade:"p5", district:"", schoolNet:"", targetLabel:"升中派位", targetDate:"", birthDate:""},
     abilities:{academic:60, language:55, artsSports:50, stem:55, service:40},
-    tracked:{schools:[], tutoring:[]},
+    tracked:{schools:[], tutoring:[]}, trackedMeta:{schools:{}, tutoring:{}},
     tasks:TASK_TEMPLATES.primary.map((title,i) => ({id:"task-" + (i+1), title, dueDate:"", done:false})),
     records:[],
     scoreHistory:[],
@@ -3023,9 +3023,21 @@ function normalizeProfile(raw, fallbackAlias = "小孩 A"){
   out.abilities = {...base.abilities, ...(data.abilities || {})};
   for (const a of ABILITIES)
     out.abilities[a.id] = Math.min(100, Math.max(0, Number(out.abilities[a.id]) || 0));
-  out.tracked = {
-    schools:Array.isArray(data.tracked?.schools) ? data.tracked.schools.filter(id => typeof id === "string") : [],
-    tutoring:Array.isArray(data.tracked?.tutoring) ? data.tracked.tutoring.filter(id => typeof id === "string") : []
+  const normIds = arr => Array.isArray(arr)
+    ? [...new Set(arr.filter(id => id !== null && id !== undefined && String(id).trim() !== "").map(id => String(id)))] : [];
+  out.tracked = {schools:normIds(data.tracked?.schools), tutoring:normIds(data.tracked?.tutoring)};
+  const normMeta = (m, ids) => {
+    const o = {};
+    if (m && typeof m === "object") for (const id of ids){
+      const v = m[id];
+      if (v && typeof v === "object" && v.nameZh)
+        o[id] = {nameZh:String(v.nameZh).slice(0,80), meta:String(v.meta || "").slice(0,80)};
+    }
+    return o;
+  };
+  out.trackedMeta = {
+    schools:normMeta(data.trackedMeta?.schools, out.tracked.schools),
+    tutoring:normMeta(data.trackedMeta?.tutoring, out.tracked.tutoring)
   };
   out.tasks = Array.isArray(data.tasks) ? data.tasks.filter(x => x && x.title)
     .map((x,i) => ({id:String(x.id || "task-" + Date.now() + "-" + i), title:String(x.title).slice(0,60),
@@ -3046,8 +3058,7 @@ function normalizeProfile(raw, fallbackAlias = "小孩 A"){
           classSize:Number.isFinite(Number(x.classSize)) && Number(x.classSize) > 0 ? Number(x.classSize) : null,
           subjects:(x.subjects && typeof x.subjects === "object") ? x.subjects : {}}))
     : [];
-  out.targetProgrammes = Array.isArray(data.targetProgrammes)
-    ? [...new Set(data.targetProgrammes.filter(x => typeof x === "string"))].slice(0, 30) : [];
+  out.targetProgrammes = normIds(data.targetProgrammes).slice(0, 30);
   out.dseGrades = (data.dseGrades && typeof data.dseGrades === "object") ? {
     chinese:String(data.dseGrades.chinese || ""), english:String(data.dseGrades.english || ""),
     maths:String(data.dseGrades.maths || ""), citizenship:data.dseGrades.citizenship !== false,
@@ -3117,50 +3128,78 @@ async function idbDelete(key){
   });
 }
 
+function workspaceUpdatedAt(raw){
+  const t = Date.parse(raw?.updatedAt || raw?.data?.updatedAt || "");
+  return Number.isFinite(t) ? t : 0;
+}
+function pickNewerWorkspace(a, b){
+  if (!a) return b || null;
+  if (!b) return a;
+  return workspaceUpdatedAt(b) > workspaceUpdatedAt(a) ? b : a;
+}
 async function loadProfile(){
-  try {
-    const saved = await idbGet(PROFILE_KEY) || await idbGet(LEGACY_PROFILE_KEY);
-    if (saved){
-      workspaceState = normalizeWorkspace(saved);
-      setActiveChild(workspaceState.activeChildId);
-      storageMode = "IndexedDB"; return;
-    }
-  } catch(e){ /* 退回 LocalStorage */ }
+  let idbSaved = null, lsSaved = null;
+  try { idbSaved = await idbGet(PROFILE_KEY) || await idbGet(LEGACY_PROFILE_KEY); } catch(e){}
   try {
     const raw = localStorage.getItem(PROFILE_KEY) || localStorage.getItem(LEGACY_PROFILE_KEY);
-    if (raw){
-      workspaceState = normalizeWorkspace(JSON.parse(raw));
-      setActiveChild(workspaceState.activeChildId);
-      storageMode = "LocalStorage"; return;
-    }
-  } catch(e){ /* 私隱模式等情況 */ }
+    if (raw) lsSaved = JSON.parse(raw);
+  } catch(e){}
+  const saved = pickNewerWorkspace(idbSaved, lsSaved);
+  if (saved){
+    workspaceState = normalizeWorkspace(saved);
+    setActiveChild(workspaceState.activeChildId);
+    storageMode = saved === lsSaved && saved !== idbSaved ? "LocalStorage" : "IndexedDB";
+    /* 自癒：將較新一份同步返兩個儲存，避免舊副本下次覆蓋 */
+    saveProfile();
+    return;
+  }
   storageMode = window.indexedDB ? "IndexedDB" : "LocalStorage";
 }
-let saveTimer;
+let saveSeq = 0, idbSaveChain = Promise.resolve(), lastSaveOk = null;
 function saveProfile(){
-  profileState.updatedAt = new Date().toISOString();
-  workspaceState.updatedAt = profileState.updatedAt;
-  clearTimeout(saveTimer);
-  saveTimer = setTimeout(async () => {
-    let ok = false;
-    try { await idbSet(PROFILE_KEY, workspaceState); storageMode = "IndexedDB"; ok = true; }
-    catch(e){ /* 退回 LocalStorage */ }
-    try { localStorage.setItem(PROFILE_KEY, JSON.stringify(workspaceState)); ok = true; }
-    catch(e){ /* 忽略 */ }
-    $("#storage-status").textContent = ok
-      ? `已自動儲存於此裝置（${storageMode}）· ${new Date().toLocaleTimeString("zh-HK")}`
-      : "未能儲存：瀏覽器可能封鎖了本地儲存，請匯出 .json 備份。";
-  }, 250);
+  const now = new Date().toISOString();
+  profileState.updatedAt = now;
+  workspaceState.updatedAt = now;
+  const snapshot = JSON.parse(JSON.stringify(workspaceState));
+  const seq = ++saveSeq;
+  let lsOk = false;
+  try {
+    localStorage.setItem(PROFILE_KEY, JSON.stringify(snapshot));
+    /* 即時讀回驗證，唔好假設寫入成功 */
+    const back = JSON.parse(localStorage.getItem(PROFILE_KEY) || "null");
+    lsOk = Boolean(back && back.updatedAt === snapshot.updatedAt);
+  } catch(e){ lsOk = false; }
+  const idbPromise = idbSaveChain.then(async () => {
+    try { await idbSet(PROFILE_KEY, snapshot); return true; }
+    catch(e){ return false; }
+  });
+  idbSaveChain = idbPromise;
+  return idbPromise.then(idbOk => {
+    const ok = lsOk || idbOk;
+    if (seq === saveSeq){
+      lastSaveOk = ok;
+      storageMode = idbOk ? "IndexedDB" : "LocalStorage";
+      const el = $("#storage-status");
+      if (el) el.textContent = ok
+        ? `已自動儲存於此裝置（${storageMode}）· ${new Date().toLocaleTimeString("zh-HK")}`
+        : "未能儲存：瀏覽器可能封鎖了本地儲存，請匯出 .json 備份。";
+      if (!ok) toast("⚠️ 未能儲存到此裝置，資料可能遺失，請匯出 .json 備份或檢查瀏覽器儲存設定。");
+    }
+    return ok;
+  });
 }
+window.addEventListener("pagehide", () => { saveProfile(); });
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") saveProfile(); });
 
-function isTracked(type, id){ return profileState.tracked[type].includes(id); }
+function isTracked(type, id){ return profileState.tracked[type].includes(String(id)); }
 function toggleTracked(type, id){
+  id = String(id);
   const list = profileState.tracked[type];
   const idx = list.indexOf(id);
   if (idx >= 0){
     list.splice(idx, 1);
-    toast(`已由「${childDisplayName(profileState)}」追蹤清單移除。`);
-    saveProfile(); renderSchools(); renderTutoring(); renderDashboard();
+    if (profileState.trackedMeta?.[type]) delete profileState.trackedMeta[type][id];
+    saveProfile().then(ok => { if (ok) toast(`已由「${childDisplayName(profileState)}」追蹤清單移除。`); }); renderSchools(); renderTutoring(); renderDashboard();
     if (typeof renderMatchResults === "function") renderMatchResults();
     return;
   }
@@ -3173,11 +3212,15 @@ function toggleTracked(type, id){
     actionLabel:"確認追蹤",
     onConfirm(child){
       if (!child.tracked[type].includes(id)) child.tracked[type].push(id);
+      child.trackedMeta = child.trackedMeta || {schools:{}, tutoring:{}};
+      child.trackedMeta[type] = child.trackedMeta[type] || {};
+      child.trackedMeta[type][id] = {nameZh:itemName,
+        meta: sch ? `${LEVEL_LABEL[sch.level] || sch.level} · ${sch.district || ""}`
+          : `補習 · ${(tut?.districts || []).join("、")}`};
       let warn = "";
       if (sch && !stageMatchesSchool(child.profile.grade || child.profile.stage, sch.level))
         warn = `⚠️ 提提你：呢間係${LEVEL_LABEL[sch.level] || sch.level}，「${childDisplayName(child)}」階段未必相符，已按你確認加入追蹤。`;
-      toast(warn || `已加入「${childDisplayName(child)}」的追蹤清單，可在「我的」查看。`);
-      saveProfile(); renderSchools(); renderTutoring(); renderDashboard();
+      saveProfile().then(ok => { if (ok) toast(warn || `已加入「${childDisplayName(child)}」的追蹤清單，可在「我的」查看。`); }); renderSchools(); renderTutoring(); renderDashboard();
       if (typeof renderMatchResults === "function") renderMatchResults();
       if (typeof renderDetail === "function" && typeof detailState !== "undefined" && detailState) renderDetail();
     }
@@ -3435,15 +3478,24 @@ function renderDashboard(){
     saveProfile();
   }));
 
-  const trackedSchools = profileState.tracked.schools.map(id => DATA.schools.find(s => s.id === id)).filter(Boolean);
-  const trackedTutoring = profileState.tracked.tutoring.map(id => DATA.tutoringCentres.find(s => s.id === id)).filter(Boolean);
+  const resolveTracked = (type, list) => profileState.tracked[type].map(id => {
+    const found = (list || []).find(s => String(s.id) === String(id));
+    if (found) return {id:String(id), nameZh:found.nameZh,
+      meta: type === "schools" ? `${LEVEL_LABEL[found.level] || found.level} · ${found.district || ""}`
+        : `補習 · ${(found.districts || []).join("、")}`};
+    const meta = profileState.trackedMeta?.[type]?.[id];
+    return {id:String(id), nameZh:meta?.nameZh || "已追蹤項目（資料載入中）",
+      meta:meta?.meta || "名稱待資料載入後顯示，追蹤記錄已保存"};
+  });
+  const trackedSchools = resolveTracked("schools", DATA.schools);
+  const trackedTutoring = resolveTracked("tutoring", DATA.tutoringCentres);
   const item = (name, meta, type, id) => `<li class="tracked-item">
     <div><strong>${esc(name)}</strong><div class="task-meta">${esc(meta)}</div></div>
     <button class="icon-btn" data-untrack="${type}:${id}" aria-label="移除追蹤 ${esc(name)}">✕</button></li>`;
   $("#tracked-list").innerHTML = (trackedSchools.length || trackedTutoring.length)
     ? `<ul class="tracked-list">${
-        trackedSchools.map(s => item(s.nameZh, `${LEVEL_LABEL[s.level]} · ${s.district}`, "schools", s.id)).join("") +
-        trackedTutoring.map(s => item(s.nameZh, `補習 · ${s.districts.join("、")}`, "tutoring", s.id)).join("")
+        trackedSchools.map(s => item(s.nameZh, s.meta, "schools", s.id)).join("") +
+        trackedTutoring.map(s => item(s.nameZh, s.meta, "tutoring", s.id)).join("")
       }</ul>`
     : `<div class="empty">尚未追蹤任何學校或補習社。</div>`;
   $$("[data-untrack]").forEach(btn => btn.addEventListener("click", () => {
