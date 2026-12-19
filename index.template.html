@@ -285,6 +285,26 @@ textarea.copy-edit{width:100%;min-height:150px;padding:12px;border:1.5px solid v
 .detail-pct{margin-top:6px}
 .detail-foot,.detail-pending{grid-column:1/-1;text-align:center;margin:2px 0 0}
 .detail-pending{background:#fff3e6;border:1.5px dashed #f0a35e;color:#9a5a12;border-radius:12px;padding:10px;font-weight:700}
+/* v2.1 詳情面板圖表+地圖+新聞 */
+.detail-wide{grid-column:1/-1}
+.class-table{width:100%;border-collapse:collapse;font-size:14.5px}
+.class-table th{background:var(--mint);color:var(--deep);padding:7px 4px;font-weight:800;border:1px solid var(--mint-2)}
+.class-table td{text-align:center;padding:7px 4px;border:1px solid var(--line);font-weight:700;color:var(--ink)}
+.class-table td.total{background:#fff7ec;color:#9a5a12}
+.stat-group{margin-top:12px}
+.stat-group h5{margin:0 0 8px;color:var(--deep);font-size:14.5px}
+.stat-row{display:grid;grid-template-columns:92px 1fr 86px;gap:8px;align-items:center;margin:7px 0;font-size:13.5px}
+.stat-row .stat-label{color:var(--muted);font-weight:700}
+.stat-bars{display:grid;gap:3px}
+.stat-track{background:#eef3f6;border-radius:999px;height:10px;overflow:hidden}
+.stat-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,var(--deep-2),#1a9e7a)}
+.stat-fill.avg{background:var(--mint-2)}
+.stat-val{font-weight:800;color:var(--deep);white-space:nowrap}
+.stat-val small{color:var(--muted);font-weight:650}
+.detail-map{width:100%;height:260px;border:0;border-radius:12px}
+.news-chips{display:flex;gap:6px;flex-wrap:wrap}
+.news-chips a{font-size:13px;font-weight:700;color:var(--deep);background:var(--mint);border-radius:999px;padding:5px 11px;text-decoration:none}
+.news-chips a:hover{background:var(--mint-2)}
 @media (max-width:640px){
   .detail-dialog{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;border-radius:18px 18px 0 0;margin:auto auto 0}
   .detail-body{grid-template-columns:1fr;padding:14px 14px 28px}
@@ -322,7 +342,7 @@ textarea.copy-edit{width:100%;min-height:150px;padding:12px;border:1.5px solid v
 <header class="topbar">
   <div class="topbar-inner">
     <div class="logo"><span class="logo-mark">升</span>升學全週期</div>
-    <span class="sample-badge">全港官方公開數據 · v2.0.1</span>
+    <span class="sample-badge">全港官方公開數據 · v2.1</span>
     <nav class="topnav" aria-label="主導航">
       <button data-nav="home" class="active">首頁</button>
       <button data-nav="calculators">算分器</button>
@@ -1181,6 +1201,117 @@ function tuitionPercentileHtml(s){
   return `<div class="detail-pct"><div class="score-bar"><span class="me" style="left:${pct}%">📍</span></div>
     <p class="source-note">學費高於全港 ${pct}% 同學段學校（共 ${peers.length} 間有公開學費，官方數據計算）</p></div>`;
 }
+
+/* ---------- v2.1 詳情面板圖表+地圖+新聞 ---------- */
+function parseClassCounts(str){
+  if (!str || typeof str !== "string") return null;
+  const parts = str.split(/[、,，;；]/).map(x => x.trim()).filter(Boolean);
+  if (parts.length < 2) return null;
+  const rows = [];
+  for (const part of parts){
+    const m = part.match(/^(.+?)\s*(\d+)\s*班?$/);
+    if (!m || !m[1].trim()) return null;
+    rows.push({label: m[1].trim(), count: parseInt(m[2], 10)});
+  }
+  return {rows, total: rows.reduce((a, r) => a + r.count, 0)};
+}
+function parseStats(str){
+  if (!str || typeof str !== "string") return null;
+  const parts = str.split(/[、,，;；]/).map(x => x.trim()).filter(Boolean);
+  if (!parts.length) return null;
+  const rows = [];
+  for (const part of parts){
+    const m = part.match(/^(.+?)\s*(\d+(?:\.\d+)?)\s*%$/);
+    if (!m || !m[1].trim()) return null;
+    rows.push({label: m[1].trim(), pct: Math.min(100, parseFloat(m[2]))});
+  }
+  return rows;
+}
+function statsAverage(field, label){
+  if (!Array.isArray(DATA.schools)) return null;
+  const vals = [];
+  for (const x of DATA.schools){
+    const rows = parseStats(x.enrichment?.[field]);
+    const hit = rows?.find(r => r.label === label);
+    if (hit) vals.push(hit.pct);
+  }
+  if (vals.length < 10) return null;
+  return {avg: Math.round(vals.reduce((a, v) => a + v, 0) / vals.length), n: vals.length};
+}
+function percentileOf(value, values){
+  if (value === null || value === undefined || !Array.isArray(values) || values.length < 10) return null;
+  return Math.round(values.filter(v => v < value).length / values.length * 100);
+}
+function statBarsHtml(title, statsStr, field){
+  const rows = parseStats(statsStr);
+  if (!rows) return statsStr ? detailKv([[title, esc(statsStr)]]) : "";
+  let sampleN = 0;
+  const body = rows.map(r => {
+    const a = statsAverage(field, r.label);
+    if (a) sampleN = Math.max(sampleN, a.n);
+    return `<div class="stat-row"><span class="stat-label">${esc(r.label)}</span>
+      <span class="stat-bars"><span class="stat-track"><span class="stat-fill" style="display:block;width:${r.pct}%"></span></span>
+      ${a ? `<span class="stat-track"><span class="stat-fill avg" style="display:block;width:${a.avg}%"></span></span>` : ""}</span>
+      <span class="stat-val">${r.pct}%${a ? ` <small>平均 ${a.avg}%</small>` : ""}</span></div>`;
+  }).join("");
+  const note = sampleN
+    ? `<p class="source-note">深色為本校，淺色為已收錄 ${sampleN} 間學校平均（深度資料計算）</p>` : "";
+  return `<div class="stat-group"><h5>${title}</h5>${body}${note}</div>`;
+}
+function classTableHtml(e){
+  if (!e.classCounts) return "";
+  const parsed = parseClassCounts(e.classCounts);
+  if (!parsed) return detailKv([["各級班數", esc(e.classCounts)]]);
+  const head = parsed.rows.map(r => `<th>${esc(r.label)}</th>`).join("") + "<th>總班數</th>";
+  const cells = parsed.rows.map(r => `<td>${r.count}</td>`).join("")
+    + `<td class="total">${parsed.total}</td>`;
+  return `<div class="stat-group"><h5>班級結構${e.classCountsYear ? `（${esc(e.classCountsYear)} 學年）` : ""}</h5>
+    <table class="class-table"><thead><tr>${head}</tr></thead><tbody><tr>${cells}</tr></tbody></table></div>`;
+}
+function scaleHtml(s, e){
+  if (!Array.isArray(DATA.schools)) return "";
+  const peers = DATA.schools.filter(x => x.level === s.level && x.enrichment);
+  const lines = [];
+  if (typeof e.teacherCountNum === "number"){
+    const vals = peers.map(x => x.enrichment.teacherCountNum).filter(v => typeof v === "number");
+    const pct = percentileOf(e.teacherCountNum, vals);
+    if (pct !== null) lines.push(`教師人數 ${e.teacherCountNum} 人，比 ${pct}% 已收錄同學段學校多（樣本 ${vals.length} 間）`);
+  }
+  const mine = parseClassCounts(e.classCounts);
+  if (mine){
+    const vals = peers.map(x => parseClassCounts(x.enrichment.classCounts)?.total)
+      .filter(v => typeof v === "number");
+    const pct = percentileOf(mine.total, vals);
+    if (pct !== null) lines.push(`全校 ${mine.total} 班，比 ${pct}% 已收錄同學段學校多（樣本 ${vals.length} 間）`);
+  }
+  if (!lines.length) return "";
+  return `<div class="stat-group"><h5>規模比較</h5>`
+    + lines.map(l => `<p class="detail-text">📊 ${l}</p>`).join("")
+    + `<p class="source-note">註：開班數目與教師人數跟學校質素沒有直接關係，規模比較只作參考。</p></div>`;
+}
+function mapSectionHtml(x){
+  const lat = Number(x.latitude), lng = Number(x.longitude);
+  const link = x.addressZh ? mapsLink(x.nameZh, x.addressZh) : "";
+  if (!Number.isFinite(lat) || !Number.isFinite(lng) || !lat || !lng)
+    return link ? detailSection("🗺️", "學校地圖", `<p class="detail-text">${link}</p>`) : "";
+  const bbox = [lng - 0.006, lat - 0.004, lng + 0.006, lat + 0.004].join(",");
+  const src = `https://www.openstreetmap.org/export/embed.html?bbox=${bbox}&layer=mapnik&marker=${lat},${lng}`;
+  return `<section class="detail-section detail-wide"><h4>🗺️ 學校地圖</h4>
+    <iframe class="detail-map" loading="lazy" title="${esc(x.nameZh)}地圖" src="${src}"></iframe>
+    <p class="source-note">地圖 © OpenStreetMap 貢獻者${link ? " · " + link : ""}</p></section>`;
+}
+function newsSectionHtml(nameZh){
+  const q = encodeURIComponent(nameZh);
+  const chips = [
+    [`📰 ${nameZh} 新聞`, `https://news.google.com/search?q=${q}&hl=zh-HK`],
+    [`📝 面試資訊`, `https://news.google.com/search?q=${encodeURIComponent(nameZh + " 面試")}&hl=zh-HK`],
+    [`🏫 開放日`, `https://news.google.com/search?q=${encodeURIComponent(nameZh + " 開放日")}&hl=zh-HK`],
+    [`▶️ YouTube 影片`, `https://www.youtube.com/results?search_query=${q}`]
+  ].map(([label, url]) => `<a href="${url}" target="_blank" rel="noopener noreferrer">${esc(label)}</a>`).join("");
+  return `<section class="detail-section detail-wide"><h4>📰 相關新聞與影片</h4>
+    <div class="news-chips">${chips}</div>
+    <p class="source-note">搜尋結果來自 Google 新聞／YouTube，內容與學校未必完全相關，請自行核實。</p></section>`;
+}
 function schoolDetailHtml(s){
   const e = s.enrichment || {};
   const ec = s.earlyChildhood;
@@ -1197,6 +1328,7 @@ function schoolDetailHtml(s){
   const basic = detailKv([
     ["地址", s.addressZh ? esc(s.addressZh) + " " + mapsLink(s.nameZh, s.addressZh) : ""],
     ["電話", e.phone ? `<a href="tel:${esc(e.phone.replace(/[^0-9+]/g, ""))}">${esc(e.phone)}</a>` : ""],
+    ["傳真", esc(e.fax || "")],
     ["電郵", e.email ? `<a href="mailto:${esc(e.email)}">${esc(e.email)}</a>` : ""],
     ["學校網頁", website ? `<a href="${esc(website)}" target="_blank" rel="noopener noreferrer">🌐 官網</a>` : ""],
     ["授課時間", esc(s.session || "")],
@@ -1209,15 +1341,19 @@ function schoolDetailHtml(s){
   const history = detailKv([
     ["創校年份", esc(e.foundedYear || "")],
     ["辦學團體", esc(e.sponsoringBody || "")],
-    ["校長", esc(e.principalName || "")]
+    ["校長", esc(e.principalName || "")],
+    ["校監／校管會主席", esc(e.supervisorName || "")]
   ]);
   const teaching = detailKv([
-    ["教師人數", esc(e.teacherCount || "")],
+    ["教師人數", esc(e.teacherCount || (typeof e.teacherCountNum === "number" ? e.teacherCountNum + " 人" : ""))],
     ["班級結構", esc(e.classStructure || "")],
     ["學生人數", esc(e.studentCount || "")],
     ["師生比例", s.studentTeacherRatio ? "1 : " + s.studentTeacherRatio : ""],
     ["師資亮點", esc(e.teacherQualificationSummary || "")]
-  ]);
+  ]) + classTableHtml(e)
+    + statBarsHtml("師資學歷", e.teacherQualificationStats, "teacherQualificationStats")
+    + statBarsHtml("師資年資", e.teacherExperienceStats, "teacherExperienceStats")
+    + scaleHtml(s, e);
   const language = detailKv([
     ["授課語言", esc(e.mediumOfInstruction || (s.mediumOfInstruction || []).join("、"))],
     ["教學語言", esc(e.teachingLanguage || "")],
@@ -1262,7 +1398,9 @@ function schoolDetailHtml(s){
     detailSection("📝", "收生安排", admission),
     detailSection("🎓", "升學去向", destinations),
     detailSection("🏫", "校園生活", campus),
-    detailSection("💬", "校風與口碑", reputation)
+    detailSection("💬", "校風與口碑", reputation),
+    mapSectionHtml(s),
+    newsSectionHtml(s.nameZh)
   ].join("");
   const footer = e.minedAt
     ? `<p class="source-note detail-foot">深度資料更新 ${esc(e.minedAt)} · 官方數據來自教育局公開資料</p>`
@@ -1280,6 +1418,7 @@ function tutoringDetailHtml(t){
   const basic = detailKv([
     ["地址", t.addressZh ? esc(t.addressZh) + " " + mapsLink(t.nameZh, t.addressZh) : ""],
     ["電話", e.phone ? `<a href="tel:${esc(e.phone.replace(/[^0-9+]/g, ""))}">${esc(e.phone)}</a>` : ""],
+    ["傳真", esc(e.fax || "")],
     ["電郵", e.email ? `<a href="mailto:${esc(e.email)}">${esc(e.email)}</a>` : ""],
     ["官方網頁", e.officialWebsite
       ? `<a href="${esc(e.officialWebsite)}" target="_blank" rel="noopener noreferrer">🌐 官網</a>` : ""],
@@ -1312,7 +1451,9 @@ function tutoringDetailHtml(t){
     detailSection("💰", "收費", fees),
     detailSection("📝", "試堂與報名", enrol),
     detailSection("🏢", "分校與設施", branches),
-    detailSection("💬", "教學風格與口碑", reputation)
+    detailSection("💬", "教學風格與口碑", reputation),
+    mapSectionHtml(t),
+    newsSectionHtml(t.nameZh)
   ].join("");
   const footer = e.minedAt
     ? `<p class="source-note detail-foot">深度資料更新 ${esc(e.minedAt)} · 持牌資料來自教育局名單</p>`
