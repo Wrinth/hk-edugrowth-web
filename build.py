@@ -19,6 +19,11 @@ prog_file = ROOT / "data" / "jupas-programmes.json"
 if prog_file.exists():
     data["programmes"] = json.loads(prog_file.read_text(encoding="utf-8"))
 
+dates_file = ROOT / "data" / "jupas-dates.json"
+if dates_file.exists():
+    template = template.replace("/*__JUPAS_DATES__*/null",
+        json.dumps(json.loads(dates_file.read_text(encoding="utf-8")), ensure_ascii=False))
+
 placeholder = "/*__DATA__*/null"
 assert placeholder in template, "模板缺少數據注入點"
 html = template.replace(placeholder, json.dumps(data, ensure_ascii=False))
