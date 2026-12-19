@@ -3,7 +3,7 @@
 const fs = require("fs"), path = require("path"), assert = require("assert");
 const tpl = fs.readFileSync(path.join(__dirname, "..", "index.template.html"), "utf8");
 let checks = 0; const ok = (c, m) => { assert(c, m); checks++; };
-ok(tpl.includes("v2.8.0"), "徽章 v2.7.7");
+ok(tpl.includes("v2.8.1"), "徽章 v2.7.7");
 ok(tpl.includes("preNurseryTuitionMonthly"), "月費欄位已接入");
 ok(!tpl.includes('if (!fee && e.preNurseryInfo) bits.push'), "卡片不再塞長文 preNurseryInfo");
 const start = tpl.indexOf("function pnTuitionText"), end = tpl.indexOf("function filterSchools");

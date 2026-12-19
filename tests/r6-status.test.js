@@ -6,7 +6,7 @@ const root = path.join(__dirname, "..");
 const tpl = fs.readFileSync(path.join(root, "index.template.html"), "utf8");
 let checks = 0;
 const ok = (cond, msg) => { assert(cond, msg); checks++; };
-ok(tpl.includes("v2.8.0"), "徽章 v2.7.7");
+ok(tpl.includes("v2.8.1"), "徽章 v2.7.7");
 
 /* ---- 1. URL 帶 prog/kw 直接還原 DSE 分頁 ---- */
 const start = tpl.indexOf("function parseHashParams");

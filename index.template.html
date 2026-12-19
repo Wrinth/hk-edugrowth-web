@@ -145,7 +145,7 @@ input[type="range"]{width:100%;accent-color:var(--orange)}
   .compare-table{overflow-x:auto}
   .compare-table table{min-width:560px}
   .privacy-strip{grid-template-columns:1fr}
-  .bottomnav{display:grid;grid-template-columns:repeat(6,1fr);position:fixed;left:0;right:0;bottom:0;z-index:50;background:rgba(255,255,255,.97);border-top:1px solid var(--line);padding:8px 6px calc(8px + env(safe-area-inset-bottom))}
+  .bottomnav{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:50;background:#ffffff;border-top:1px solid var(--line);padding:8px 6px calc(8px + env(safe-area-inset-bottom))}
   .bottomnav button{padding:8px 2px;font-size:13.5px;border-radius:12px}
   .bottomnav button.active{background:var(--mint);color:var(--deep)}
   .compare-tray{bottom:78px}
@@ -418,13 +418,43 @@ textarea.copy-edit{width:100%;min-height:150px;padding:12px;border:1.5px solid v
   .layout-3{grid-template-columns:300px minmax(0,1fr) 300px}
   .cards{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
 }
+
+/* v2.8.1 T1 手機版面溢出修復：頂欄 nowrap 元素總寬超 viewport 逼爆版面 */
+html,body{overflow-x:clip}
+main,.site-footer{width:100%}
+.topbar-inner{min-width:0}
+.topbar-inner>*{min-width:0}
+.logo{flex:none}
+.sample-badge{flex:none}
+.active-child-pill{flex:0 1 auto;min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.cards{grid-template-columns:repeat(auto-fill,minmax(min(290px,100%),1fr))}
+.family-grid{grid-template-columns:repeat(auto-fill,minmax(min(220px,100%),1fr))}
+.grade-grid{grid-template-columns:repeat(auto-fill,minmax(min(150px,100%),1fr))}
+.reco-cards,.match-list{grid-template-columns:repeat(auto-fill,minmax(min(240px,100%),1fr))}
+.site-footer .foot-grid{grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr))}
+.child-tabs button{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-width:760px){
+  .topbar-inner{padding:10px 12px;gap:8px}
+  .logo{font-size:17px;gap:7px}
+  .logo-mark{width:32px;height:32px;font-size:16px}
+  .sample-badge{font-size:10.5px;padding:3px 7px}
+  .active-child-pill{margin-left:auto;font-size:12.5px;padding:6px 10px}
+  main{width:100%;max-width:100%}
+  .layout-3,.dashboard-grid,.hero,.decision-grid,.calc-grid{grid-template-columns:minmax(0,1fr)}
+  .bottomnav{grid-template-columns:repeat(5,1fr);background:#ffffff}
+  .fab{right:12px;bottom:calc(76px + env(safe-area-inset-bottom));padding:10px 14px;font-size:13px;max-width:calc(100vw - 24px)}
+  #view-mine{padding-bottom:84px}
+}
+@media (max-width:560px){
+  .sample-badge{display:none}
+}
 </style>
 </head>
 <body>
 <header class="topbar">
   <div class="topbar-inner">
     <div class="logo"><span class="logo-mark">升</span>升學全週期</div>
-    <span class="sample-badge">全港官方公開數據 · v2.8.0</span>
+    <span class="sample-badge">全港官方公開數據 · v2.8.1</span>
     <button type="button" class="active-child-pill" id="active-child-pill" title="目前孩子，撳去「我的」切換">👧 目前：小孩 A</button>
     <nav class="topnav" aria-label="主導航">
       <button data-nav="home" class="active">首頁</button>
@@ -4531,7 +4561,7 @@ function bindDashboard(){
   $("#profile-alias").addEventListener("input", e => {
     profileState.profile.alias = e.target.value;
     $("#dashboard-title").textContent = `${e.target.value} 成長儀表板`;
-    renderChildTabs(); renderCalcChildNote(); renderActiveChildPill(false); saveProfile();
+    renderChildTabs(); renderCalcChildNote(); renderActiveChildPill(false); renderFamilyOverview(); renderScoreHistory(); saveProfile();
   });
   $("#profile-stage").addEventListener("change", e => {
     requestGradeChange(e.target.value);

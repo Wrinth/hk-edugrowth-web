@@ -4,7 +4,7 @@
 const fs = require("fs"), path = require("path"), assert = require("assert");
 const tpl = fs.readFileSync(path.join(__dirname, "..", "index.template.html"), "utf8");
 let checks = 0; const ok = (c, m) => { assert(c, m); checks++; };
-ok(tpl.includes("v2.8.0"), "徽章 v2.8.0");
+ok(tpl.includes("v2.8.1"), "徽章 v2.8.0");
 /* 異常官方值：全日學費低於半日唔再隱藏，顯示官方數字加註明 */
 ok(!tpl.includes("官方半日／全日學費組合異常，核實中"), "唔再隱藏異常學費");
 ok(tpl.includes("教育局幼稚園概覽公布數字，全日班學費低於半日班"), "異常學費官方註明");
