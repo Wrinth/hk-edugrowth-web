@@ -122,7 +122,7 @@ input[type="range"]{width:100%;accent-color:var(--orange)}
 .compare-table th{background:var(--mint);color:var(--deep)}
 .compare-table td:first-child{color:var(--muted);font-weight:700;white-space:nowrap}
 .bottomnav{display:none}
-.toast{position:fixed;left:50%;bottom:150px;transform:translateX(-50%) translateY(16px);background:var(--deep);color:#fff;padding:12px 20px;border-radius:999px;font-weight:700;opacity:0;pointer-events:none;transition:.25s;z-index:60;max-width:calc(100vw - 32px);text-align:center}
+.toast{position:fixed;left:50%;bottom:150px;transform:translateX(-50%) translateY(16px);background:var(--deep);color:#fff;padding:12px 20px;border-radius:999px;font-weight:700;opacity:0;pointer-events:none;transition:.25s;z-index:9999;max-width:calc(100vw - 32px);text-align:center}
 .toast.show{opacity:1;transform:translateX(-50%)}
 .privacy-strip{margin-top:34px;background:var(--deep);color:#dcecf7;border-radius:22px;padding:26px 30px;display:grid;grid-template-columns:1fr auto;gap:18px;align-items:center}
 .privacy-strip h3{color:#fff;margin:0 0 6px}
@@ -403,7 +403,7 @@ textarea.copy-edit{width:100%;min-height:150px;padding:12px;border:1.5px solid v
 <header class="topbar">
   <div class="topbar-inner">
     <div class="logo"><span class="logo-mark">升</span>升學全週期</div>
-    <span class="sample-badge">全港官方公開數據 · v2.7.0</span>
+    <span class="sample-badge">全港官方公開數據 · v2.7.1</span>
     <button type="button" class="active-child-pill" id="active-child-pill" title="目前孩子，撳去「我的」切換">👧 目前：小孩 A</button>
     <nav class="topnav" aria-label="主導航">
       <button data-nav="home" class="active">首頁</button>
@@ -714,6 +714,7 @@ textarea.copy-edit{width:100%;min-height:150px;padding:12px;border:1.5px solid v
       <div id="family-overview"></div>
       <div style="display:flex;gap:9px;flex-wrap:wrap;margin-top:12px">
         <button class="btn small" id="share-family">🔗 分享全家日程俾配偶（唯讀連結）</button>
+        <button class="btn small" data-share-shortlist="tracked">📤 分享短名單俾配偶</button>
       </div>
       <p class="source-note">分享連結只包含暱稱、年級、任務與倒數日期，編碼在連結本身（# 之後），不會上傳到伺服器；配偶打開只可查看，不能修改。成績與獎項細節不會包含在分享連結內。</p>
     </div>
@@ -1176,7 +1177,24 @@ function resolveCalcTab(saved, childId, gradeTab){
 function nextCalcUiState(saved, childId, tab){
   const byChild = {...((saved && saved.byChild) || {})};
   if (childId && (tab === "primary" || tab === "dse")) byChild[childId] = tab;
-  return {byChild, lastTab: tab, lastChildId: childId || ""};
+  const out = {byChild, lastTab: tab, lastChildId: childId || ""};
+  if (saved && saved.progState) out.progState = saved.progState;
+  return out;
+}
+/* C2 算分器狀態：目標課程＋課程關鍵字入 URL（可分享）＋本機保存（重載保留）。
+   #/calculators?prog=JS3648&kw=護理；只寫非空值，舊連結相容。 */
+function encodeCalcHash(state){
+  return encodeListHash("calculators", {prog:(state && state.prog) || "", kw:(state && state.kw) || ""});
+}
+function decodeCalcState(params){
+  const p = params || {};
+  return {prog: String(p.prog || "").trim().toUpperCase(), kw: String(p.kw || "")};
+}
+function nextCalcUiStateWithProg(saved, childId, tab, progState){
+  const base = nextCalcUiState(saved, childId, tab || (saved && saved.lastTab) || "dse");
+  if (saved && saved.progState && !progState) base.progState = saved.progState;
+  if (progState) base.progState = {prog: progState.prog || "", kw: progState.kw || ""};
+  return base;
 }
 /* P1-5 pure:end */
 
@@ -1212,6 +1230,7 @@ function collectTutoringUrlState(){
   };
 }
 function listStateHash(view){
+  if (view === "calculators") return encodeCalcHash(collectCalcUrlState());
   if (view === "schools") return encodeListHash("schools", collectSchoolUrlState());
   if (view === "tutoring") return encodeListHash("tutoring", collectTutoringUrlState());
   return routeHash(view);
@@ -1223,6 +1242,37 @@ function syncListUrl(view){
   if (parseRoute(location.hash).detail) return;
   const hash = listStateHash(view);
   if (location.hash !== hash) history.replaceState({view}, "", hash);
+}
+/* C2：目標課程＋關鍵字狀態（URL＋本機雙保存） */
+function collectCalcUrlState(){
+  return {prog: $("#programme")?.value || "", kw: $("#prog-keyword")?.value || ""};
+}
+function persistCalcProgState(){
+  const st = collectCalcUrlState();
+  saveCalcUiState(nextCalcUiStateWithProg(loadCalcUiState(), workspaceState.activeChildId,
+    currentCalcTab, st));
+  syncListUrl("calculators");
+}
+function applyCalcUrlState(params){
+  const st = decodeCalcState(params);
+  if (!st.prog && !st.kw) return false;
+  if (st.prog && DATA.programmes.some(p => p.jupasCode === st.prog) && $("#programme"))
+    $("#programme").value = st.prog;
+  if ($("#prog-keyword")) $("#prog-keyword").value = st.kw;
+  persistCalcProgState();
+  calcDse(false);
+  return true;
+}
+function restoreCalcProgState(){
+  const route = parseRoute(location.hash);
+  if (route.view === "calculators" && applyCalcUrlState(route.params)) return;
+  const saved = loadCalcUiState();
+  const st = saved && saved.progState;
+  if (!st) return;
+  if (st.prog && DATA.programmes.some(p => p.jupasCode === st.prog) && $("#programme"))
+    $("#programme").value = st.prog;
+  if (st.kw && $("#prog-keyword") && !$("#prog-keyword").value)
+    $("#prog-keyword").value = st.kw;
 }
 function applySchoolUrlState(params){
   const st = decodeListState(params);
@@ -1265,10 +1315,26 @@ function applyTutoringUrlState(params){
 }
 
 let toastTimer;
+/* C1：原生 <dialog> showModal 喺 top layer，toast 喺 dialog 外面點加
+   z-index 都會被遮。toast 顯示時搬入最頂層已開啟嘅 dialog 入面，
+   彈窗內按分享立即見確認；無彈窗時搬返 body。 */
+function placeToast(){
+  const t = $("#toast"); if (!t) return null;
+  const open = [...document.querySelectorAll("dialog[open]")];
+  const host = open.length ? open[open.length - 1] : document.body;
+  if (t.parentElement !== host) host.appendChild(t);
+  return t;
+}
 function toast(msg){
-  const t = $("#toast"); t.textContent = msg; t.classList.add("show");
+  const t = placeToast(); if (!t) return;
+  t.textContent = msg; t.classList.add("show");
   clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 2600);
 }
+/* dialog 關閉時 toast 若喺入面要搬出，唔好跟住消失（close 唔冒泡，用 capture） */
+document.addEventListener("close", () => {
+  const t = $("#toast");
+  if (t && t.classList.contains("show")) placeToast();
+}, true);
 
 /* P1-4 分享與操作確認：所有分享入口統一經 shareWithConfirm，
    保證按下必有可見回饋（原生面板／toast／手動複製彈窗），唔靜默失敗 */
@@ -1299,8 +1365,8 @@ async function shareWithConfirm(opts){
     toast(opts.copiedMsg || "✅ 已複製，貼俾對方就得。");
     return "copied";
   } catch (e) {
-    toast("⚠️ 自動複製失敗，已彈出內容俾你手動複製。");
     showManualCopy(copyText);
+    toast("⚠️ 自動複製失敗，已彈出內容俾你手動複製。");
     return "manual";
   }
 }
@@ -2205,6 +2271,8 @@ async function applyRoute(){
       applySchoolUrlState(route.params);
     if (route.view === "tutoring" && route.params && Object.keys(route.params).length)
       applyTutoringUrlState(route.params);
+    if (route.view === "calculators" && route.params && Object.keys(route.params).length)
+      applyCalcUrlState(route.params);
     showView(route.view, {noPush:true});
     syncListUrl(route.view);
     if (route.view === "family-share") renderFamilyShare(route.shareData);
@@ -2265,13 +2333,13 @@ function renderCompare(){
   const isSchool = compareType === "school";
   const list = [...compare[compareType]].map(id =>
     (isSchool ? DATA.schools : DATA.tutoringCentres).find(x => x.id === id)).filter(Boolean);
+  const shareBar = isSchool
+    ? `<div style="display:flex;justify-content:flex-end;margin:0 0 10px"><button type="button" class="btn" data-share-shortlist="compare">📤 分享短名單俾配偶</button></div>`
+    : "";
   if (!list.length){
-    box.innerHTML = `<div class="empty">對比籃是空的。去${isSchool ? "學校" : "補習"}頁加入最多 3 項再回來。</div>`;
+    box.innerHTML = shareBar + `<div class="empty">對比籃是空的。去${isSchool ? "學校" : "補習"}頁加入最多 3 項再回來。</div>`;
     return;
   }
-  const shareBar = isSchool
-    ? `<div style="display:flex;justify-content:flex-end;margin:0 0 8px"><button type="button" class="btn small" data-share-shortlist="compare">📤 分享短名單俾配偶</button></div>`
-    : "";
   const rows = isSchool ? [
     ["級別", s => LEVEL_LABEL[s.level]],
     ["地區／校網", s => (s.district ? esc(s.district) : pendingHtml(s.enrichment, s)) + (s.schoolNet ? ` · ${esc(s.schoolNet)} 校網` : "")],
@@ -2938,9 +3006,10 @@ function renderDseInputs(){
   $$("[data-dse-subject]").forEach(sel => sel.addEventListener("change", () => { exitDseExampleMode(); calcDse(); }));
   if (!dseInputsBound){
     dseInputsBound = true;
-    ["#programme","#prog-institution","#prog-field","#prog-subject"].forEach(sel =>
+    ["#prog-institution","#prog-field","#prog-subject"].forEach(sel =>
       $(sel).addEventListener("change", () => calcDse(false)));
-    $("#prog-keyword").addEventListener("input", () => calcDse(false));
+    $("#programme").addEventListener("change", () => { persistCalcProgState(); calcDse(false); });
+    $("#prog-keyword").addEventListener("input", () => { persistCalcProgState(); calcDse(false); });
     ["#dse-qualified-only","#dse-near-only"].forEach(sel =>
       $(sel).addEventListener("change", () => calcDse(false)));
     $("#citizenship").addEventListener("change", () => { exitDseExampleMode(); calcDse(); });
@@ -2961,6 +3030,7 @@ function renderDseInputs(){
       const code = $("#programme").value; if (code) toggleFavProgramme(code);
     });
   }
+  restoreCalcProgState();
   calcDse(false);
 }
 function calcDse(saveGrades = true){
