@@ -401,7 +401,7 @@ textarea.copy-edit{width:100%;min-height:150px;padding:12px;border:1.5px solid v
 <header class="topbar">
   <div class="topbar-inner">
     <div class="logo"><span class="logo-mark">升</span>升學全週期</div>
-    <span class="sample-badge">全港官方公開數據 · v2.6.1</span>
+    <span class="sample-badge">全港官方公開數據 · v2.6.2</span>
     <button type="button" class="active-child-pill" id="active-child-pill" title="目前孩子，撳去「我的」切換">👧 目前：小孩 A</button>
     <nav class="topnav" aria-label="主導航">
       <button data-nav="home" class="active">首頁</button>
@@ -1350,6 +1350,7 @@ function schoolCard(s){
     rows += `<dt>師生比例</dt><dd>${s.studentTeacherRatio ? "1 : " + s.studentTeacherRatio : "待更新"}</dd>`;
     if (ec.primarySchoolDestinations?.length)
       rows += `<dt>主要升讀小學</dt><dd>${ec.primarySchoolDestinations.map(d => `${esc(d.schoolNameZh)} ${d.sharePercent}%（${d.year}）`).join("<br>")}</dd>`;
+    if (hasPreNursery(s)) rows += `<dt>🍼 N 班專屬</dt><dd>${pnSummaryHtml(s)}</dd>`;
   } else {
     rows += `<dt>資助類別</dt><dd>${FUNDING_LABEL[s.fundingType] || esc(s.fundingType)}</dd>`;
     rows += `<dt>每年學費</dt><dd>${schoolTuitionHtml(s, s.enrichment)}</dd>`;
@@ -1395,6 +1396,26 @@ function schoolLangText(s){
 }
 function hasPreNursery(s){
   return s.level === "pre_nursery" || s.category === "幼稚園暨幼兒中心";
+}
+/* P1 N 班專屬數據：與 K1-K3 分開，年齡/學費（半日全日）/名額/報名日期 */
+function pnTuitionText(e){
+  if (!e) return "";
+  const parts = [];
+  if (typeof e.preNurseryTuitionHalfDay === "number") parts.push(`半日 ${money(e.preNurseryTuitionHalfDay)}/年`);
+  if (typeof e.preNurseryTuitionFullDay === "number") parts.push(`全日 ${money(e.preNurseryTuitionFullDay)}/年`);
+  if (!parts.length) return "";
+  return parts.join(" · ") + (e.preNurseryTuitionYear ? `（${esc(String(e.preNurseryTuitionYear).replace(/學年$/, ""))} 學年）` : "");
+}
+function pnSummaryHtml(s){
+  const e = s.enrichment || {};
+  const bits = [];
+  if (e.preNurseryAge) bits.push(`收生年齡：${esc(e.preNurseryAge)}`);
+  const fee = pnTuitionText(e);
+  if (fee) bits.push(`N 班學費：${fee}`);
+  if (e.preNurseryQuota) bits.push(`名額：${esc(e.preNurseryQuota)}`);
+  if (bits.length) return bits.join("；");
+  if (e.preNurseryInfo) return esc(e.preNurseryInfo);
+  return pendingHtml(e, s);
 }
 function filterSchools(f){
   const lm = f.landmark !== undefined ? f.landmark : activeLandmark.school;
@@ -1841,8 +1862,11 @@ function schoolDetailHtml(s){
   ]);
   const preNursery = hasPreNursery(s) ? detailKv([
     ["是否設 N 班", "✅ 設 N 班（依據：教育局類別「幼稚園暨幼兒中心」；實際開班以學校公布為準）"],
-    ["N 班收生年齡", "一般招收 2 歲至 2 歲 8 個月的幼兒（各校安排不同，以學校公布為準）"],
-    ["N 班學費／名額", e.preNurseryInfo ? esc(e.preNurseryInfo) : pendingHtml(e, s)],
+    ["N 班收生年齡", e.preNurseryAge ? esc(e.preNurseryAge) : pendingHtml(e, s)],
+    ["N 班學費（與 K1–K3 分開）", pnTuitionText(e) || pendingHtml(e, s)],
+    ["N 班名額", e.preNurseryQuota ? esc(e.preNurseryQuota) : pendingHtml(e, s)],
+    ["N 班報名日期", e.preNurseryAdmissionDate ? esc(e.preNurseryAdmissionDate) : pendingHtml(e, s)],
+    ...(e.preNurseryInfo ? [["N 班補充資料", esc(e.preNurseryInfo)]] : []),
     ["與 K1 分別", "N 班不屬幼稚園教育計劃資助範圍，須自費；K1 須年滿 2 歲 8 個月並持註冊證入讀。"]
   ]) : "";
   const reputation = `<p class="detail-text">暫無家長評價整理。本站不會以模板文字冒充口碑；校風資料請參閱上方辦學宗旨、教學情況與學校官網。</p>`;
@@ -2025,6 +2049,10 @@ function renderCompare(){
     ["開放日／簡介會", s => s.enrichment?.openDayDate ? esc(s.enrichment.openDayDate) : pendingHtml(s.enrichment, s)],
     ["直屬／一條龍中學", s => s.level === "primary"
       ? (s.enrichment?.throughTrainInfo ? esc(s.enrichment.throughTrainInfo) : pendingHtml(s.enrichment, s)) : "不適用"],
+    ["🍼 N 班收生年齡", s => hasPreNursery(s) ? (s.enrichment?.preNurseryAge ? esc(s.enrichment.preNurseryAge) : pendingHtml(s.enrichment, s)) : "不適用"],
+    ["🍼 N 班學費", s => hasPreNursery(s) ? (pnTuitionText(s.enrichment) || pendingHtml(s.enrichment, s)) : "不適用"],
+    ["🍼 N 班名額／報名", s => hasPreNursery(s)
+      ? ([s.enrichment?.preNurseryQuota, s.enrichment?.preNurseryAdmissionDate].filter(Boolean).map(esc).join("；") || pendingHtml(s.enrichment, s)) : "不適用"],
     ["師生比例", s => s.studentTeacherRatio ? "1 : " + s.studentTeacherRatio : "待更新"],
     ["年齡／班級", s => s.earlyChildhood ? `${esc(s.earlyChildhood.ageRange)} · ${s.earlyChildhood.classesOffered.join("、")}` : "不適用"],
     ["授課時段", s => esc(s.session || "待更新")],
