@@ -11,7 +11,7 @@ const ok = (cond, msg) => { assert(cond, msg); checks++; };
 
 ok(tpl.includes("教育局通用日程，非校本截止"), "通用截止標示文案存在");
 ok(tpl.includes("容量／班數，非收生名額"), "容量名額標示文案存在");
-ok(tpl.includes("v2.7.6"), "徽章 v2.7.6");
+ok(tpl.includes("v2.7.7"), "徽章 v2.7.7");
 
 const start = tpl.indexOf("const EDB_SCHOOL_SEARCH_URL");
 const end = tpl.indexOf("function isSpecialSchool");
