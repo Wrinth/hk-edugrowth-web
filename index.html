@@ -292,10 +292,10 @@ textarea.copy-edit{width:100%;min-height:150px;padding:12px;border:1.5px solid v
   .detail-kv{grid-template-columns:88px 1fr}
 }
 
-/* v2.0 算分器說明與學校配對 */
+/* v2.0.1 算分器說明與學校配對 */
 .help-btn{display:inline-grid;place-items:center;width:19px;height:19px;border-radius:50%;border:1.5px solid var(--mint-2);background:#fff;color:var(--deep-2);font-size:12px;font-weight:800;line-height:1;padding:0;margin-left:6px;vertical-align:middle;flex:none}
 .help-btn:hover,.help-btn[aria-expanded="true"]{background:var(--mint);border-color:var(--deep-2)}
-.tabs .help-btn{align-self:center}
+.tabs .help-btn{align-self:center;padding:0;width:19px;height:19px;min-width:19px}
 .help-pop{position:fixed;z-index:200;max-width:min(320px,calc(100vw - 24px));background:var(--deep);color:#fff;border-radius:14px;padding:13px 15px;font-size:13.5px;line-height:1.6;box-shadow:0 12px 34px rgba(11,53,86,.35)}
 .help-pop b{display:block;margin-bottom:3px;font-size:14px}
 .primary-summary{font-size:17px;font-weight:750;color:var(--deep);background:#fff7ee;border:1px solid #ffd3ae;border-radius:14px;padding:13px 15px;margin:12px 0}
@@ -322,7 +322,7 @@ textarea.copy-edit{width:100%;min-height:150px;padding:12px;border:1.5px solid v
 <header class="topbar">
   <div class="topbar-inner">
     <div class="logo"><span class="logo-mark">升</span>升學全週期</div>
-    <span class="sample-badge">全港官方公開數據 · v2.0</span>
+    <span class="sample-badge">全港官方公開數據 · v2.0.1</span>
     <nav class="topnav" aria-label="主導航">
       <button data-nav="home" class="active">首頁</button>
       <button data-nav="calculators">算分器</button>
@@ -1426,7 +1426,7 @@ function renderCompare(){
 }
 
 
-/* ---------- v2.0 「?」說明圖示 ---------- */
+/* ---------- v2.0.1 「?」說明圖示 ---------- */
 const HELP_TEXTS = {
   calculator:["升學算分器係乜？","幫你即刻計呈分試加權分同 DSE/JUPAS 課程分數，提早知孩子大概落邊個 Band、邊科最值得補，部署選校策略。輸入只留喺呢部裝置，唔會上傳。"],
   primary:["小學呈分試","升中派位會用小五下、小六上、小六下三次校內成績呈交教育局。填入各科分數，系統即刻計加權總分同 Band 傾向。"],
@@ -1482,7 +1482,7 @@ if (window.matchMedia && window.matchMedia("(hover:hover)").matches){
   });
 }
 
-/* ---------- v2.0 Band 解讀與學校配對 ---------- */
+/* ---------- v2.0.1 Band 解讀與學校配對 ---------- */
 function bandOfPct(pct){ return pct <= 100/3 ? 1 : pct <= 200/3 ? 2 : 3; }
 function bandSummary(pct){
   const band = bandOfPct(pct), dist = Math.min(Math.abs(pct - 100/3), Math.abs(pct - 200/3));
