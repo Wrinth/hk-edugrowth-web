@@ -371,13 +371,32 @@ textarea.copy-edit{width:100%;min-height:150px;padding:12px;border:1.5px solid v
 .check-grid label{display:flex;gap:9px;align-items:flex-start;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer}
 .tag.nclass{background:#ffe8d6;color:#9a4a00}
 @media (max-width:900px){.decision-grid{grid-template-columns:1fr}}
+/* v2.4 多子女全家管理 */
+.active-child-pill{border:1.5px solid var(--mint-2);background:var(--mint);color:var(--deep);border-radius:999px;padding:7px 14px;font-weight:800;white-space:nowrap}
+.active-child-pill.flash{animation:childflash 1.2s ease}
+@keyframes childflash{0%,60%{background:var(--orange);color:#fff;border-color:var(--orange)}100%{background:var(--mint);color:var(--deep)}}
+.family-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin:12px 0}
+.family-card{border:1.5px solid var(--line);border-radius:14px;padding:14px;background:#f7fbf9;text-align:left;width:100%}
+.family-card.active{border-color:var(--orange);background:#fff7ef}
+.family-card .who{font-weight:850;color:var(--deep);font-size:16px}
+.family-card .next{margin-top:6px;font-size:14px}
+.family-card .days{font-weight:850;color:var(--orange-dark)}
+.week-list{list-style:none;margin:10px 0;padding:0;display:grid;gap:8px}
+.week-list li{display:flex;gap:10px;align-items:baseline;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;flex-wrap:wrap}
+.conflict-box{background:#fff1f1;border:1.5px solid #f0b4b4;border-radius:12px;padding:12px 14px;margin:10px 0;font-weight:650}
+.trend-box{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:10px 0;background:#fbfefd}
+.trend-box h4{margin:0 0 4px;color:var(--deep);font-size:15px}
+.trend-up{color:#0d7a55;font-weight:800}.trend-down{color:#b3261e;font-weight:800}
+.share-banner{background:#fff4e8;border:1.5px solid var(--orange);border-radius:14px;padding:14px 16px;margin:14px 0;font-weight:700}
+@media (max-width:760px){.active-child-pill{font-size:12.5px;padding:6px 10px}}
 </style>
 </head>
 <body>
 <header class="topbar">
   <div class="topbar-inner">
     <div class="logo"><span class="logo-mark">升</span>升學全週期</div>
-    <span class="sample-badge">全港官方公開數據 · v2.3</span>
+    <span class="sample-badge">全港官方公開數據 · v2.4</span>
+    <button type="button" class="active-child-pill" id="active-child-pill" title="目前孩子，撳去「我的」切換">👧 目前：小孩 A</button>
     <nav class="topnav" aria-label="主導航">
       <button data-nav="home" class="active">首頁</button>
       <button data-nav="calculators">算分器</button>
@@ -656,19 +675,44 @@ textarea.copy-edit{width:100%;min-height:150px;padding:12px;border:1.5px solid v
   <section class="view" id="view-mine">
     <h2 class="section-title" style="margin-top:4px" id="dashboard-title">成長儀表板</h2>
     <p class="section-sub">匿名檔案，只存這部裝置的瀏覽器（IndexedDB，LocalStorage 作後備），不會上傳。最多 5 個孩子檔案，各自獨立；換裝置前請先匯出 .json 備份。</p>
+    <div class="panel" id="family-overview-panel" style="margin-bottom:18px">
+      <h3>👨‍👩‍👧‍👦 全家總覽</h3>
+      <div id="family-overview"></div>
+      <div style="display:flex;gap:9px;flex-wrap:wrap;margin-top:12px">
+        <button class="btn small" id="share-family">🔗 分享全家日程俾配偶（唯讀連結）</button>
+      </div>
+      <p class="source-note">分享連結只包含暱稱、年級、任務與倒數日期，編碼在連結本身（# 之後），不會上傳到伺服器；配偶打開只可查看，不能修改。成績與獎項細節不會包含在分享連結內。</p>
+    </div>
     <div class="child-tabs" id="child-tabs" role="tablist" aria-label="孩子檔案切換"></div>
     <div class="dashboard-grid">
       <div class="panel">
         <h3>匿名檔案</h3>
         <div class="field"><label for="profile-alias">代號（請勿填真實姓名）</label>
           <input type="text" id="profile-alias" maxlength="20" value="小孩 A"></div>
-        <div class="field"><label for="profile-stage">現時階段</label>
+        <div class="field"><label for="profile-stage">現時年級／階段（目前孩子）</label>
           <select id="profile-stage">
-            <option value="pre_nursery">學前班 N 班</option>
-            <option value="kindergarten">幼稚園 K1–K3</option>
-            <option value="primary" selected>小學</option>
-            <option value="secondary">中學</option>
+            <optgroup label="學前">
+              <option value="n">N 班</option>
+              <option value="k1">幼稚園 K1</option><option value="k2">幼稚園 K2</option><option value="k3">幼稚園 K3</option>
+            </optgroup>
+            <optgroup label="小學">
+              <option value="p1">小一</option><option value="p2">小二</option><option value="p3">小三</option>
+              <option value="p4">小四</option><option value="p5" selected>小五</option><option value="p6">小六</option>
+            </optgroup>
+            <optgroup label="中學">
+              <option value="s1">中一</option><option value="s2">中二</option><option value="s3">中三</option>
+              <option value="s4">中四</option><option value="s5">中五</option><option value="s6">中六</option>
+            </optgroup>
+            <optgroup label="舊檔案階段（未細分）">
+              <option value="pre_nursery">學前班（未細分）</option>
+              <option value="kindergarten">幼稚園（未細分）</option>
+              <option value="primary">小學（未細分）</option>
+              <option value="secondary">中學（未細分）</option>
+            </optgroup>
           </select></div>
+        <div class="field"><label for="profile-birthdate">出生日期（選填，只存本地）</label>
+          <input type="text" id="profile-birthdate" placeholder="YYYY-MM-DD" inputmode="numeric">
+          <div class="source-note" id="grade-infer-note"></div></div>
         <div class="grade-grid">
           <div class="field"><label for="profile-district">所屬地區</label>
             <input type="text" id="profile-district" maxlength="20" placeholder="例如：沙田區"></div>
@@ -761,7 +805,7 @@ textarea.copy-edit{width:100%;min-height:150px;padding:12px;border:1.5px solid v
       </div>
 
       <div class="panel">
-        <h3>📈 算分記錄</h3>
+        <h3 id="score-panel-title">📈 成績趨勢</h3>
         <p class="source-note">在算分器按「存入孩子檔案」後，成績會保存在這部裝置，方便跟進呈分試與 DSE 模擬進步。</p>
         <div id="score-history-list"></div>
       </div>
@@ -848,6 +892,12 @@ textarea.copy-edit{width:100%;min-height:150px;padding:12px;border:1.5px solid v
       </div>
     </div>
   </section>
+  <section class="view" id="view-family-share">
+    <h2 class="section-title" style="margin-top:4px">👨‍👩‍👧‍👦 全家日程（唯讀分享）</h2>
+    <div class="share-banner">🔒 唯讀分享：以下日程由分享者裝置生成並編碼在連結內，沒有上傳到伺服器；你只可查看，不能修改。日程如有更新，請分享者重新發送連結。</div>
+    <div id="family-share-content"></div>
+    <p style="margin-top:16px"><button class="btn secondary" data-nav="home">去升學全週期首頁</button></p>
+  </section>
 </main>
 
 <footer class="site-footer">
@@ -869,7 +919,7 @@ textarea.copy-edit{width:100%;min-height:150px;padding:12px;border:1.5px solid v
     <p><b>算分器。</b>輸入的成績只在頁面計算；按「存入孩子檔案」才保存在本機。清除瀏覽器網站數據會一併刪除本地檔案，請定期匯出 .json 備份。</p>
     <p><b>升學履歷。</b>生成時只送出去識別化匿名資料（五維分數、記錄、追蹤學校、地區／校網），不含真實姓名、電話或照片；真實姓名與照片只在本地加入 PDF，絕不上傳。</p>
     <p><b>公開數據。</b>學校與補習社資料為教育局、家校會及學校官網的公開資料，每日整理更新；深度資料標示最後核實日期，未核實欄位標「待更新」。</p>
-    <p><b>分享連結。</b>分享按鈕只複製本頁網址，不包含任何孩子個人資料。</p>
+    <p><b>分享連結。</b>學校分享只複製學校網址。全家日程唯讀分享會把暱稱、年級、任務與倒數日期編碼在連結的 # 之後（fragment），瀏覽器不會把 fragment 傳送到伺服器；不含成績、獎項、出生日期。收到連結的人可看到該日程，請只分享給家人。</p>
   </div>
 </dialog>
 <button type="button" class="fab" id="compare-fab" hidden></button>
@@ -956,6 +1006,7 @@ function schoolTuitionHtml(s, e){
   return money(s.annualTuitionHkd) + "/年";
 }
 function stageMatchesSchool(childStage, schoolLevel){
+  childStage = typeof gradeStageOfValue === "function" ? gradeStageOfValue(childStage) : childStage;
   if (!childStage || !schoolLevel) return true;
   if (childStage === "pre_nursery") return schoolLevel === "pre_nursery" || schoolLevel === "kindergarten";
   if (childStage === "kindergarten") return schoolLevel === "kindergarten" || schoolLevel === "primary";
@@ -964,11 +1015,18 @@ function stageMatchesSchool(childStage, schoolLevel){
   return true;
 }
 function parseRoute(hash){
-  const h = String(hash || "").replace(/^#\/?/, "");
+  const raw = String(hash || "");
+  const q = raw.indexOf("?");
+  const query = q >= 0 ? raw.slice(q + 1) : "";
+  const h = (q >= 0 ? raw.slice(0, q) : raw).replace(/^#\/?/, "");
   const parts = h.split("/").filter(Boolean).map(x => { try { return decodeURIComponent(x); } catch(e){ return x; } });
   if (!parts.length) return {view:"home"};
   if (parts[0] === "school" && parts[1]) return {view:"schools", detail:{type:"school", id:parts[1]}};
   if (parts[0] === "tutoring" && parts[1]) return {view:"tutoring", detail:{type:"tutoring", id:parts[1]}};
+  if (parts[0] === "family-share"){
+    const m = /(?:^|&)d=([^&]+)/.exec(query);
+    return {view:"family-share", shareData: m ? decodeURIComponent(m[1]) : ""};
+  }
   const views = {home:"home", calculators:"calculators", calculator:"calculators",
     schools:"schools", tutoring:"tutoring", mine:"mine"};
   return {view: views[parts[0]] || "home"};
@@ -1751,6 +1809,7 @@ async function applyRoute(){
   routingFromPop = true;
   try {
     showView(route.view, {noPush:true});
+    if (route.view === "family-share") renderFamilyShare(route.shareData);
     if (route.detail){
       const list = route.detail.type === "school" ? DATA.schools : tutoringItems;
       let x = (list || []).find(v => v.id === route.detail.id);
@@ -2241,11 +2300,208 @@ const TASK_TEMPLATES = {
   primary:["整理心儀中學清單並加入追蹤","跟進三次呈分試成績與弱項","留意自行分配學位與統一派位時間表","累積體藝／STEM／服務獎項記錄"],
   secondary:["整理目標大學課程與 JUPAS 選科次序","跟進 DSE 模擬試成績與計分差距","準備學習歷程檔案與面試","留意 JUPAS 改選與放榜時間表"]
 };
+
+/* ---------- v2.4 年級系統＋全家管理 ---------- */
+const GRADES = [
+  {id:"n", label:"N 班", stage:"pre_nursery"},
+  {id:"k1", label:"幼稚園 K1", stage:"kindergarten"},
+  {id:"k2", label:"幼稚園 K2", stage:"kindergarten"},
+  {id:"k3", label:"幼稚園 K3", stage:"kindergarten"},
+  {id:"p1", label:"小一", stage:"primary"}, {id:"p2", label:"小二", stage:"primary"},
+  {id:"p3", label:"小三", stage:"primary"}, {id:"p4", label:"小四", stage:"primary"},
+  {id:"p5", label:"小五", stage:"primary"}, {id:"p6", label:"小六", stage:"primary"},
+  {id:"s1", label:"中一", stage:"secondary"}, {id:"s2", label:"中二", stage:"secondary"},
+  {id:"s3", label:"中三", stage:"secondary"}, {id:"s4", label:"中四", stage:"secondary"},
+  {id:"s5", label:"中五", stage:"secondary"}, {id:"s6", label:"中六", stage:"secondary"}
+];
+const GRADE_BY_ID = Object.fromEntries(GRADES.map(g => [g.id, g]));
+const LEGACY_STAGE_LABEL = {pre_nursery:"學前班（未細分）", kindergarten:"幼稚園（未細分）",
+  primary:"小學（未細分）", secondary:"中學（未細分）"};
+function gradeStageOfValue(v){
+  if (GRADE_BY_ID[v]) return GRADE_BY_ID[v].stage;
+  return LEGACY_STAGE_LABEL[v] ? v : v;
+}
+function stageOfChild(child){
+  const pr = child?.profile || {};
+  return GRADE_BY_ID[pr.grade]?.stage || pr.stage || "primary";
+}
+function gradeLabelOfChild(child){
+  const pr = child?.profile || {};
+  if (GRADE_BY_ID[pr.grade]) return GRADE_BY_ID[pr.grade].label;
+  return LEGACY_STAGE_LABEL[pr.stage] || pr.stage || "未設定";
+}
+/* 按出生日期推算年級：學年由 9 月 1 日起；K1 入學年用 k1EntryYear（2歲8個月規則） */
+function gradeFromBirthDate(birthStr, today){
+  const b = parseBirthDate(birthStr);
+  if (!b) return null;
+  const now = today || new Date();
+  const schoolYear = (now.getMonth() >= 8) ? now.getFullYear() : now.getFullYear() - 1;
+  const offset = schoolYear - k1EntryYear(b); /* 0=K1, -1=N班 */
+  const idx = offset + 1; /* GRADES[0]=N班 */
+  if (idx < 0) return {grade:null, label:"未入 N 班", schoolYear,
+    next:{grade:"n", label:"N 班", year:k1EntryYear(b) - 1}};
+  if (idx >= GRADES.length) return {grade:null, label:"已完成中六", schoolYear, next:null};
+  const g = GRADES[idx];
+  const next = idx + 1 < GRADES.length
+    ? {grade:GRADES[idx+1].id, label:GRADES[idx+1].label, year:schoolYear + 1} : null;
+  return {grade:g.id, label:g.label, schoolYear, next};
+}
+const GRADE_KEY_DATES = {
+  n:[["K1 報名（參考）",9,1,"edb"],["幼稚園註冊證申請（參考）",9,15,"edb"]],
+  k1:[["K2 註冊／留位（參考）",1,15,"edb"]],
+  k2:[["小一自行分配學位申請（參考）",9,22,"edb"],["小一統一派位選校（參考）",1,15,"edb"]],
+  k3:[["小一自行分配學位申請（參考）",9,22,"edb"],["小一統一派位選校（參考）",1,15,"edb"],
+      ["小一統一派位放榜（參考）",6,4,"edb"],["小一叩門（參考）",6,10,"edb"]],
+  p5:[["小五下學期呈分試（參考）",5,1,"edb"],["整理心儀中學清單",9,1,"edb"]],
+  p6:[["中一自行分配學位申請（參考）",1,2,"edb"],["小六呈分試（參考）",3,1,"edb"],
+      ["中一統一派位放榜（參考）",7,8,"edb"],["中一叩門（參考）",7,9,"edb"]],
+  s5:[["DSE 報考（參考）",9,15,"hkeaa"],["JUPAS 申請（參考）",10,1,"jupas"]],
+  s6:[["DSE 開考（參考）",4,1,"hkeaa"],["DSE 放榜（參考）",7,15,"hkeaa"],["JUPAS 改選截止（參考）",7,18,"jupas"]]
+};
+function keyDateEntriesForChild(child){
+  const grade = child?.profile?.grade;
+  if (grade && GRADE_KEY_DATES[grade]) return GRADE_KEY_DATES[grade];
+  return KEY_DATES[stageOfChild(child)] || [];
+}
+function nextKeyDatesForChild(child, today){
+  const now = today ? new Date(today) : new Date(); now.setHours(0,0,0,0);
+  return keyDateEntriesForChild(child).map(([title,month,day,src]) => {
+    let d = new Date(now.getFullYear(), month - 1, day);
+    if (d < now) d = new Date(now.getFullYear() + 1, month - 1, day);
+    const iso = d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
+    return {title, date:d, dateStr:iso, days:Math.round((d - now) / 86400000), src};
+  }).sort((a,b) => a.days - b.days);
+}
+function daysUntilFrom(dateStr, today){
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(dateStr || "")) return null;
+  const [y,m,d] = dateStr.split("-").map(Number);
+  const target = new Date(y, m-1, d);
+  if (target.getFullYear() !== y || target.getMonth() !== m-1 || target.getDate() !== d) return null;
+  const now = today ? new Date(today) : new Date(); now.setHours(0,0,0,0);
+  return Math.round((target - now) / 86400000);
+}
+/* 全家事件：任務（未完成、有到期日）＋自訂倒數＋目標日期＋關鍵日期 */
+function childEvents(child, today){
+  const alias = child?.profile?.alias || "";
+  const out = [];
+  for (const t of child?.tasks || []){
+    if (t.done || !t.dueDate) continue;
+    const days = daysUntilFrom(t.dueDate, today);
+    if (days !== null) out.push({childId:child.id, alias, title:t.title, date:t.dueDate, days, kind:"任務"});
+  }
+  for (const c of child?.customCountdowns || []){
+    const days = daysUntilFrom(c.date, today);
+    if (days !== null && days >= 0)
+      out.push({childId:child.id, alias, title:c.title, date:c.date, days, kind:"倒數"});
+  }
+  const td = child?.profile?.targetDate;
+  if (td){
+    const days = daysUntilFrom(td, today);
+    if (days !== null && days >= 0)
+      out.push({childId:child.id, alias, title:child.profile.targetLabel || "升學目標", date:td, days, kind:"目標"});
+  }
+  for (const k of nextKeyDatesForChild(child, today))
+    out.push({childId:child.id, alias, title:k.title, date:k.dateStr, days:k.days, kind:"關鍵日期"});
+  return out.sort((a,b) => a.days - b.days);
+}
+function familyWeekList(children, today){
+  return (children || []).flatMap(c => childEvents(c, today))
+    .filter(e => e.days >= 0 && e.days <= 7)
+    .sort((a,b) => a.days - b.days || a.alias.localeCompare(b.alias));
+}
+function detectConflicts(children, today, horizonDays = 30){
+  const byDate = new Map();
+  for (const e of (children || []).flatMap(c => childEvents(c, today))){
+    if (e.days < 0 || e.days > horizonDays) continue;
+    if (!byDate.has(e.date)) byDate.set(e.date, []);
+    byDate.get(e.date).push(e);
+  }
+  return [...byDate.entries()]
+    .filter(([,evs]) => new Set(evs.map(e => e.childId)).size >= 2)
+    .map(([date, events]) => ({date, days:events[0].days, events}))
+    .sort((a,b) => a.days - b.days);
+}
+function nextEventOfChild(child, today){
+  const evs = childEvents(child, today);
+  return evs.length ? evs[0] : null;
+}
+/* 唯讀分享：只含暱稱/年級/事件標題日期，編碼入 URL fragment，唔經伺服器 */
+function buildFamilySharePayload(children, today){
+  return {v:1, generated:new Date(today || Date.now()).toISOString().slice(0,10),
+    children:(children || []).map(c => ({
+      a:String(c.profile?.alias || "").slice(0,20),
+      g:gradeLabelOfChild(c),
+      e:childEvents(c, today).filter(e => e.days >= 0).slice(0,12)
+        .map(e => ({t:String(e.title).slice(0,60), d:e.date, k:e.kind}))
+    }))};
+}
+function encodeSharePayload(payload){
+  const bytes = new TextEncoder().encode(JSON.stringify(payload));
+  let bin = "";
+  bytes.forEach(b => bin += String.fromCharCode(b));
+  return btoa(bin).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+}
+function decodeSharePayload(str){
+  try {
+    const b64 = String(str || "").replace(/-/g,"+").replace(/_/g,"/");
+    const bin = atob(b64 + "=".repeat((4 - b64.length % 4) % 4));
+    const bytes = Uint8Array.from(bin, ch => ch.charCodeAt(0));
+    const obj = JSON.parse(new TextDecoder().decode(bytes));
+    if (!obj || obj.v !== 1 || !Array.isArray(obj.children)) return null;
+    obj.children = obj.children.slice(0,5).map(c => ({
+      a:String(c.a || "").slice(0,20), g:String(c.g || "").slice(0,30),
+      e:(Array.isArray(c.e) ? c.e : []).filter(e => e && /^\d{4}-\d{2}-\d{2}$/.test(e.d || ""))
+        .slice(0,20).map(e => ({t:String(e.t || "").slice(0,60), d:e.d, k:String(e.k || "").slice(0,10)}))
+    }));
+    return obj;
+  } catch(e){ return null; }
+}
+/* 成績趨勢 SVG 折線 */
+function trendChartSvg(points, opts = {}){
+  const pts = (points || []).filter(p => Number.isFinite(p.value));
+  if (pts.length < 2) return "";
+  const W = 320, H = 110, padL = 34, padR = 10, padT = 12, padB = 22;
+  let min = Math.min(...pts.map(p => p.value)), max = Math.max(...pts.map(p => p.value));
+  if (min === max){ min -= 1; max += 1; }
+  const span = max - min; min -= span * 0.12; max += span * 0.12;
+  const x = i => padL + i * (W - padL - padR) / (pts.length - 1);
+  const y = v => opts.invert
+    ? padT + (v - min) / (max - min) * (H - padT - padB)
+    : H - padB - (v - min) / (max - min) * (H - padT - padB);
+  const line = pts.map((p,i) => x(i).toFixed(1) + "," + y(p.value).toFixed(1)).join(" ");
+  const dots = pts.map((p,i) =>
+    `<circle cx="${x(i).toFixed(1)}" cy="${y(p.value).toFixed(1)}" r="3.5" fill="#0d7a55"/>
+     <text x="${x(i).toFixed(1)}" y="${(y(p.value) - 8).toFixed(1)}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0b3556">${esc(p.display ?? p.value)}</text>
+     <text x="${x(i).toFixed(1)}" y="${H - 6}" text-anchor="middle" font-size="9.5" fill="#5b7387">${esc(String(p.date || "").slice(5))}</text>`).join("");
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="max-width:420px;display:block" role="img" aria-label="${esc(opts.title || "成績趨勢圖")}">
+    <line x1="${padL}" y1="${H-padB}" x2="${W-padR}" y2="${H-padB}" stroke="#d7e6ee"/>
+    <polyline points="${line}" fill="none" stroke="#12507e" stroke-width="2.5" stroke-linejoin="round"/>${dots}</svg>`;
+}
+function trendDeltaText(points, opts = {}){
+  const pts = (points || []).filter(p => Number.isFinite(p.value));
+  if (pts.length < 2) return "";
+  const d = pts[pts.length-1].value - pts[pts.length-2].value;
+  const good = opts.lowerBetter ? d < 0 : d > 0;
+  const arrow = d === 0 ? "➖ 持平" : (good ? "▲ 進步" : "▼ 退步");
+  const cls = d === 0 ? "" : (good ? "trend-up" : "trend-down");
+  const unit = opts.unit || "";
+  return `<span class="${cls}">${arrow} ${Math.abs(d).toFixed(opts.decimals ?? 1)}${unit}</span>（與上次比較）`;
+}
+function taskTemplateForChild(child){
+  const grade = child?.profile?.grade;
+  const byGrade = {
+    n:["整理心儀 N 班／幼稚園清單","留意 K1 報名與註冊證申請時間","安排參觀校園"],
+    k3:TASK_TEMPLATES.kindergarten, p5:TASK_TEMPLATES.primary, p6:TASK_TEMPLATES.primary,
+    s6:TASK_TEMPLATES.secondary
+  };
+  return byGrade[grade] || TASK_TEMPLATES[stageOfChild(child)] || TASK_TEMPLATES.primary;
+}
+
 function defaultProfile(alias = "小孩 A"){
   return {
     id:"child-" + Date.now() + "-" + Math.random().toString(36).slice(2, 8),
     schemaVersion:2,
-    profile:{alias, stage:"primary", district:"", schoolNet:"", targetLabel:"升中派位", targetDate:"", birthDate:""},
+    profile:{alias, stage:"primary", grade:"p5", district:"", schoolNet:"", targetLabel:"升中派位", targetDate:"", birthDate:""},
     abilities:{academic:60, language:55, artsSports:50, stem:55, service:40},
     tracked:{schools:[], tutoring:[]},
     tasks:TASK_TEMPLATES.primary.map((title,i) => ({id:"task-" + (i+1), title, dueDate:"", done:false})),
@@ -2277,6 +2533,13 @@ function normalizeProfile(raw, fallbackAlias = "小孩 A"){
   const out = {...base, ...data};
   out.profile = {...base.profile, ...(data.profile || {})};
   if (!/^\d{4}-\d{2}-\d{2}$/.test(out.profile.birthDate || "")) out.profile.birthDate = "";
+  if (!data.profile || !("grade" in data.profile)) out.profile.grade = "";
+  if (!GRADE_BY_ID[out.profile.grade]){
+    const inferred = out.profile.birthDate ? gradeFromBirthDate(out.profile.birthDate) : null;
+    out.profile.grade = inferred?.grade || "";
+  }
+  if (GRADE_BY_ID[out.profile.grade]) out.profile.stage = GRADE_BY_ID[out.profile.grade].stage;
+  else if (!LEGACY_STAGE_LABEL[out.profile.stage]) out.profile.stage = "primary";
   out.abilities = {...base.abilities, ...(data.abilities || {})};
   for (const a of ABILITIES)
     out.abilities[a.id] = Math.min(100, Math.max(0, Number(out.abilities[a.id]) || 0));
@@ -2298,6 +2561,8 @@ function normalizeProfile(raw, fallbackAlias = "小孩 A"){
           standardized:Number.isFinite(Number(x.standardized)) ? Number(x.standardized) : null,
           band:[1,2,3].includes(x.band) ? x.band : null,
           label:String(x.label || "").slice(0,80),
+          rank:Number.isFinite(Number(x.rank)) && Number(x.rank) > 0 ? Number(x.rank) : null,
+          classSize:Number.isFinite(Number(x.classSize)) && Number(x.classSize) > 0 ? Number(x.classSize) : null,
           subjects:(x.subjects && typeof x.subjects === "object") ? x.subjects : {}}))
     : [];
   out.customCountdowns = Array.isArray(data.customCountdowns)
@@ -2402,14 +2667,14 @@ function isTracked(type, id){ return profileState.tracked[type].includes(id); }
 function toggleTracked(type, id){
   const list = profileState.tracked[type];
   const idx = list.indexOf(id);
-  if (idx >= 0){ list.splice(idx, 1); toast("已移除追蹤。"); }
+  if (idx >= 0){ list.splice(idx, 1); toast(`已由「${profileState.profile.alias}」追蹤清單移除。`); }
   else {
     list.push(id);
     let warn = "";
     if (type === "schools"){
       const sch = DATA.schools.find(x => x.id === id);
-      if (sch && !stageMatchesSchool(profileState.profile.stage, sch.level))
-        warn = `⚠️ 提提你：呢間係${LEVEL_LABEL[sch.level] || sch.level}，「${profileState.profile.alias}」現時階段係${STAGE_LABEL[profileState.profile.stage] || profileState.profile.stage}，階段未必相符，仍已加入追蹤。`;
+      if (sch && !stageMatchesSchool(profileState.profile.grade || profileState.profile.stage, sch.level))
+        warn = `⚠️ 提提你：呢間係${LEVEL_LABEL[sch.level] || sch.level}，「${profileState.profile.alias}」現時係${gradeLabelOfChild(profileState)}，階段未必相符，仍已加入「${profileState.profile.alias}」追蹤。`;
     }
     toast(warn || `已加入「${profileState.profile.alias}」的追蹤清單，可在「我的」查看。`);
   }
@@ -2461,13 +2726,11 @@ function renderChildTabs(){
   $("#child-tabs").innerHTML = workspaceState.children.map(c =>
     `<button class="child-tab ${c.id === workspaceState.activeChildId ? "active" : ""}"
       role="tab" aria-selected="${c.id === workspaceState.activeChildId}"
-      data-child-tab="${c.id}">${esc(c.profile.alias)}</button>`).join("")
+      data-child-tab="${c.id}">${esc(c.profile.alias)} · ${esc(gradeLabelOfChild(c))}</button>`).join("")
     + `<button class="child-tab add" id="add-child" ${workspaceState.children.length >= MAX_CHILDREN ? "disabled" : ""}>＋ 新增孩子</button>
-       <span class="active-child-note">目前：${esc(profileState.profile.alias)}（${workspaceState.children.length}/${MAX_CHILDREN}）· 學校／補習頁的「＋ 追蹤」會加入此孩子</span>`;
+       <span class="active-child-note">目前：${esc(profileState.profile.alias)}（${esc(gradeLabelOfChild(profileState))}，${workspaceState.children.length}/${MAX_CHILDREN}）· 追蹤／任務／算分存檔都會存入此孩子</span>`;
   $$("[data-child-tab]").forEach(btn => btn.addEventListener("click", () => {
-    setActiveChild(btn.dataset.childTab);
-    saveProfile(); renderSchools(); renderTutoring(); renderDashboard();
-    toast(`已切換到「${profileState.profile.alias}」。`);
+    if (btn.dataset.childTab !== workspaceState.activeChildId) switchChild(btn.dataset.childTab);
   }));
   const addBtn = $("#add-child");
   if (addBtn) addBtn.addEventListener("click", addChild);
@@ -2482,7 +2745,7 @@ function addChild(){
   workspaceState.children.push(child);
   setActiveChild(child.id);
   saveProfile(); renderSchools(); renderTutoring(); renderDashboard();
-  toast(`已建立「${child.profile.alias}」檔案，請設定階段與地區／校網。`);
+  toast(`已建立並切換到「${child.profile.alias}」檔案，請設定年級、出生日期與地區／校網。`); renderActiveChildPill(true);
 }
 const OFFICIAL_LINKS = {
   edb:["教育局", "https://www.edb.gov.hk"],
@@ -2505,8 +2768,7 @@ function nextKeyDates(stage){
 }
 function scrollToResume(){ showView("mine"); openResume(); }
 function renderKeyDates(){
-  const stage = profileState.profile.stage;
-  const items = nextKeyDates(stage).map(k => {
+  const items = nextKeyDatesForChild(profileState).map(k => {
     const [label, url] = OFFICIAL_LINKS[k.src] || OFFICIAL_LINKS.edb;
     return `<div class="key-date"><div>${esc(k.title)}</div><b>${k.days}</b> 天<div class="source-note">${k.date.toISOString().slice(0,10)} · 來源：${label}年度慣例推算 · <a href="${url}" target="_blank" rel="noopener noreferrer">官方核實 ↗</a></div></div>`;
   });
@@ -2520,7 +2782,7 @@ function renderKeyDates(){
     profileState.customCountdowns = profileState.customCountdowns.filter(x => x.id !== b.dataset.delCountdown);
     saveProfile(); renderDashboard();
   }));
-  const soon = [...nextKeyDates(stage).map(k => k.days),
+  const soon = [...nextKeyDatesForChild(profileState).map(k => k.days),
     ...(profileState.customCountdowns || []).map(c => daysUntil(c.date)).filter(d => d !== null && d >= 0)];
   const nearest = soon.length ? Math.min(...soon) : null;
   $("#portfolio-cta").innerHTML = nearest !== null && nearest <= 30
@@ -2530,15 +2792,111 @@ function renderKeyDates(){
 }
 function renderCalcChildNote(){
   const el = $("#calc-child-note"); if (!el) return;
-  el.textContent = `👧 正在為「${profileState.profile.alias}」（${STAGE_LABEL[profileState.profile.stage] || profileState.profile.stage}階段）計算；存入檔案會存到呢個孩子。`;
+  el.textContent = `👧 正在為「${profileState.profile.alias}」（${gradeLabelOfChild(profileState)}）計算；存入檔案會存到呢個孩子，切換孩子請去「我的」。`;
+  for (const id of ["#save-primary-score", "#save-dse-score"]){
+    const b = $(id);
+    if (b) b.textContent = `💾 存入「${profileState.profile.alias}」檔案（只存本地）`;
+  }
 }
+
+/* ---------- v2.4 全家總覽＋唯讀分享 ---------- */
+function eventDaysText(e){
+  if (e.days < 0) return `已逾期 ${Math.abs(e.days)} 日`;
+  if (e.days === 0) return "今日";
+  if (e.days === 1) return "明日";
+  return `尚餘 ${e.days} 日`;
+}
+function renderActiveChildPill(flash){
+  const pill = $("#active-child-pill"); if (!pill) return;
+  pill.textContent = `👧 目前：${profileState.profile.alias}（${gradeLabelOfChild(profileState)}）`;
+  if (flash){ pill.classList.remove("flash"); void pill.offsetWidth; pill.classList.add("flash"); }
+}
+function renderFamilyOverview(){
+  const box = $("#family-overview"); if (!box) return;
+  const children = workspaceState.children;
+  const cards = children.map(c => {
+    const next = nextEventOfChild(c);
+    return `<button type="button" class="family-card ${c.id === workspaceState.activeChildId ? "active" : ""}" data-family-child="${c.id}">
+      <div class="who">${esc(c.profile.alias)} <span class="tag">${esc(gradeLabelOfChild(c))}</span>${c.id === workspaceState.activeChildId ? ' <span class="tag orange">目前</span>' : ""}</div>
+      <div class="next">${next
+        ? `下一件大事：<b>${esc(next.title)}</b><br><span class="days">${eventDaysText(next)}</span> · ${esc(next.date)}（${esc(next.kind)}）`
+        : "暫無排定大事，可加任務或自訂倒數。"}</div>
+    </button>`;
+  }).join("");
+  const week = familyWeekList(children);
+  const weekHtml = week.length
+    ? `<h4 style="color:var(--deep);margin:14px 0 4px">📅 本週全家要處理（7 日內）</h4>
+       <ul class="week-list">${week.map(e =>
+         `<li><span class="tag">${esc(e.alias)}</span><b>${esc(e.title)}</b>
+          <span class="source-note">${esc(e.date)} · ${eventDaysText(e)} · ${esc(e.kind)}</span></li>`).join("")}</ul>`
+    : `<p class="source-note" style="margin-top:12px">📅 本週（7 日內）全家暫無到期任務或倒數。</p>`;
+  const conflicts = detectConflicts(children);
+  const conflictHtml = conflicts.length
+    ? `<div class="conflict-box">⚠️ 日期衝突提醒（未來 30 日同一日多個孩子有大事）：<br>${
+        conflicts.map(cf => `${esc(cf.date)}（${eventDaysText(cf)}）：` +
+          cf.events.map(e => `${esc(e.alias)}「${esc(e.title)}」`).join("、")).join("<br>")}</div>`
+    : "";
+  box.innerHTML = `<div class="family-grid">${cards}</div>${conflictHtml}${weekHtml}`;
+  $$("[data-family-child]").forEach(b => b.addEventListener("click", () => {
+    if (b.dataset.familyChild !== workspaceState.activeChildId) switchChild(b.dataset.familyChild);
+  }));
+}
+function switchChild(id){
+  const from = profileState.profile.alias;
+  setActiveChild(id);
+  saveProfile(); renderSchools(); renderTutoring(); renderDashboard();
+  renderActiveChildPill(true);
+  toast(`⚠️ 已由「${from}」切換到「${profileState.profile.alias}」（${gradeLabelOfChild(profileState)}）；之後追蹤、任務、算分存檔都會存入「${profileState.profile.alias}」。`);
+}
+async function shareFamilySchedule(){
+  const payload = buildFamilySharePayload(workspaceState.children);
+  const url = location.origin + location.pathname + "#/family-share?d=" + encodeSharePayload(payload);
+  const data = {title:"全家升學日程｜升學全週期",
+    text:"全家升學日程（唯讀，開啟即睇）：", url};
+  if (navigator.share){ try { await navigator.share(data); return; } catch(e){ if (e && e.name === "AbortError") return; } }
+  try { await navigator.clipboard.writeText(data.text + url); toast("已複製全家日程唯讀連結，貼俾配偶就睇到同一份日程。"); }
+  catch(e){ toast(url); }
+}
+function renderFamilyShare(encoded){
+  const box = $("#family-share-content"); if (!box) return;
+  const payload = decodeSharePayload(encoded);
+  if (!payload){
+    box.innerHTML = `<div class="empty">連結資料不完整或已損壞，請分享者重新發送全家日程連結。</div>`;
+    return;
+  }
+  const today = new Date(); today.setHours(0,0,0,0);
+  const all = [];
+  const cards = payload.children.map(c => {
+    const evs = c.e.map(e => ({...e, alias:c.a, days:daysUntilFrom(e.d, today)}))
+      .filter(e => e.days !== null && e.days >= 0).sort((a,b) => a.days - b.days);
+    evs.forEach(e => all.push(e));
+    const next = evs[0];
+    return `<div class="family-card"><div class="who">${esc(c.a)} <span class="tag">${esc(c.g)}</span></div>
+      <div class="next">${next ? `下一件大事：<b>${esc(next.t)}</b><br><span class="days">${eventDaysText(next)}</span> · ${esc(next.d)}（${esc(next.k)}）` : "暫無排定大事。"}</div>
+      ${evs.length ? `<ul class="week-list">${evs.map(e =>
+        `<li><b>${esc(e.t)}</b><span class="source-note">${esc(e.d)} · ${eventDaysText(e)} · ${esc(e.k)}</span></li>`).join("")}</ul>` : ""}
+    </div>`;
+  }).join("");
+  const week = all.filter(e => e.days <= 7).sort((a,b) => a.days - b.days);
+  box.innerHTML = `<p class="source-note">分享生成日期：${esc(payload.generated || "未標示")} · 共 ${payload.children.length} 個孩子</p>
+    <div class="family-grid">${cards}</div>
+    <div class="panel"><h3>📅 本週全家要處理（7 日內）</h3>${
+      week.length ? `<ul class="week-list">${week.map(e =>
+        `<li><span class="tag">${esc(e.alias)}</span><b>${esc(e.t)}</b><span class="source-note">${esc(e.d)} · ${eventDaysText(e)}</span></li>`).join("")}</ul>`
+      : `<p class="source-note">本週暫無到期事項。</p>`}</div>`;
+}
+
 function renderDashboard(){
   const p = profileState.profile;
   renderCalcChildNote();
+  renderActiveChildPill(false);
+  renderFamilyOverview();
   renderChildTabs();
   $("#dashboard-title").textContent = `${p.alias} 成長儀表板`;
   $("#profile-alias").value = p.alias;
-  $("#profile-stage").value = p.stage;
+  $("#profile-stage").value = p.grade || p.stage;
+  const bdInp = $("#profile-birthdate"); if (bdInp) bdInp.value = p.birthDate || "";
+  renderGradeInferNote();
   $("#profile-district").value = p.district || "";
   $("#profile-school-net").value = p.schoolNet || "";
   $("#target-label").value = p.targetLabel;
@@ -2617,20 +2975,34 @@ function renderDashboard(){
 }
 function renderScoreHistory(){
   const box = $("#score-history-list"); if (!box) return;
-  const list = [...(profileState.scoreHistory || [])].reverse();
+  const title = $("#score-panel-title");
+  if (title) title.textContent = `📈 成績趨勢（${profileState.profile.alias}）`;
+  const chrono = [...(profileState.scoreHistory || [])];
+  const list = [...chrono].reverse();
   if (!list.length){
-    box.innerHTML = `<div class="empty">尚未有算分記錄。去算分器計完，撳「存入孩子檔案」就會喺度睇到趨勢。</div>`;
+    box.innerHTML = `<div class="empty">「${esc(profileState.profile.alias)}」尚未有算分記錄。去算分器計完，撳「存入孩子檔案」就會喺度睇到趨勢；存呈分試時填埋校內名次，可一併睇排名走勢。</div>`;
     return;
   }
-  const primaries = list.filter(x => x.type === "primary" && x.standardized !== null);
-  let trend = "";
-  if (primaries.length >= 2){
-    const d = primaries[0].standardized - primaries[1].standardized;
-    trend = `<p class="source-note">呈分試標準化得分走勢：最近一次 ${d >= 0 ? "▲ 上升" : "▼ 下跌"} ${Math.abs(d).toFixed(1)} 個百分點（${primaries[1].standardized.toFixed(1)}% → ${primaries[0].standardized.toFixed(1)}%）。</p>`;
-  }
-  box.innerHTML = trend + list.slice(0,8).map(x => `<div class="score-history-item">
+  const series = [
+    {title:"🎒 呈分試標準化得分", unit:"個百分點", decimals:1,
+     points:chrono.filter(x => x.type === "primary" && x.standardized !== null)
+       .map(x => ({date:x.date, value:x.standardized, display:x.standardized.toFixed(1) + "%"}))},
+    {title:"🏅 校內排名（名次越細越好）", unit:"名", decimals:0, lowerBetter:true, invert:true,
+     points:chrono.filter(x => x.rank).map(x => ({date:x.date, value:x.rank,
+       display:"第" + x.rank + (x.classSize ? "/" + x.classSize : "") + "名"}))},
+    {title:"🎓 DSE 模擬總分", unit:"分", decimals:1,
+     points:chrono.filter(x => x.type === "dse")
+       .map(x => ({date:x.date, value:x.total, display:x.total.toFixed(1)}))}
+  ];
+  const charts = series.filter(x => x.points.length >= 2).map(x =>
+    `<div class="trend-box"><h4>${x.title}</h4>
+     <div class="source-note">${trendDeltaText(x.points, x)}</div>
+     ${trendChartSvg(x.points, x)}</div>`).join("");
+  const needMore = series.some(x => x.points.length === 1)
+    ? `<p class="source-note">再存多一次同類成績，就會畫出趨勢圖睇進步定退步。</p>` : "";
+  box.innerHTML = charts + needMore + list.slice(0,8).map(x => `<div class="score-history-item">
     <div><strong>${x.type === "primary" ? "🎒 呈分試" : "🎓 DSE/JUPAS"}</strong>
-      <div class="task-meta">${esc(x.date)}${x.label ? " · " + esc(x.label) : ""}${x.band ? ` · Band ${x.band} 傾向` : ""}</div></div>
+      <div class="task-meta">${esc(x.date)}${x.label ? " · " + esc(x.label) : ""}${x.band ? ` · Band ${x.band} 傾向` : ""}${x.rank ? ` · 校內第 ${x.rank}${x.classSize ? "/" + x.classSize : ""} 名` : ""}</div></div>
     <strong>${x.type === "primary" ? x.total.toLocaleString("zh-HK") + " / 3,800" : x.total.toFixed(1) + " 分"}${
       x.standardized !== null && x.type === "primary" ? `<div class="task-meta">標準化 ${x.standardized.toFixed(1)}%</div>` : ""}</strong>
   </div>`).join("");
@@ -2642,6 +3014,30 @@ function saveScoreToProfile(entry){
   toast(`已存入「${profileState.profile.alias}」檔案（只存本地），可在「我的」睇趨勢。`);
 }
 
+
+function renderGradeInferNote(){
+  const note = $("#grade-infer-note"); if (!note) return;
+  const p = profileState.profile;
+  if (!p.birthDate){
+    note.textContent = "填出生日期可自動推算年級與下一階段（只存本地）。";
+    return;
+  }
+  const inf = gradeFromBirthDate(p.birthDate);
+  if (!inf){ note.textContent = "出生日期格式應為 YYYY-MM-DD。"; return; }
+  const nextText = inf.next ? `，下一階段 ${inf.next.label}（${inf.next.year} 年 9 月）` : "";
+  const mismatch = inf.grade && p.grade && inf.grade !== p.grade
+    ? ` 你手動選咗「${gradeLabelOfChild(profileState)}」，會以手動選擇為準。` : "";
+  note.innerHTML = `按出生日期推算：${esc(inf.label)}${esc(nextText)}。${esc(mismatch)}` +
+    (inf.grade && inf.grade !== p.grade
+      ? ` <button type="button" class="btn small secondary" id="apply-inferred-grade">用推算年級</button>` : "");
+  const btn = $("#apply-inferred-grade");
+  if (btn) btn.addEventListener("click", () => {
+    profileState.profile.grade = inf.grade;
+    profileState.profile.stage = GRADE_BY_ID[inf.grade].stage;
+    saveProfile(); renderDashboard();
+    toast(`「${profileState.profile.alias}」年級已更新為${inf.label}，倒數與任務模板已按新年級匹配。`);
+  });
+}
 function bindDashboard(){
   const bind = (id, key) => $("#" + id).addEventListener("input", e => {
     profileState.profile[key] = e.target.value;
@@ -2656,9 +3052,24 @@ function bindDashboard(){
     renderChildTabs(); saveProfile();
   });
   $("#profile-stage").addEventListener("change", e => {
-    profileState.profile.stage = e.target.value; saveProfile(); renderDashboard();
-    toast("階段已更新，關鍵日期倒數已即時按新階段更新；如需更換任務清單，可按「套用此階段任務模板」。");
+    const v = e.target.value;
+    if (GRADE_BY_ID[v]){ profileState.profile.grade = v; profileState.profile.stage = GRADE_BY_ID[v].stage; }
+    else { profileState.profile.grade = ""; profileState.profile.stage = v; }
+    saveProfile(); renderDashboard();
+    toast(`「${profileState.profile.alias}」年級已更新為${gradeLabelOfChild(profileState)}，關鍵日期倒數已即時更新；如需更換任務清單，可按「套用此階段任務模板」。`);
   });
+  $("#profile-birthdate")?.addEventListener("change", e => {
+    const v = e.target.value.trim();
+    profileState.profile.birthDate = /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : "";
+    const inf = profileState.profile.birthDate ? gradeFromBirthDate(profileState.profile.birthDate) : null;
+    if (inf?.grade && !profileState.profile.grade){
+      profileState.profile.grade = inf.grade;
+      profileState.profile.stage = GRADE_BY_ID[inf.grade].stage;
+    }
+    saveProfile(); renderDashboard();
+  });
+  $("#share-family")?.addEventListener("click", shareFamilySchedule);
+  $("#active-child-pill")?.addEventListener("click", () => showView("mine"));
   $("#add-task").addEventListener("click", () => {
     const title = $("#new-task-title").value.trim();
     if (!title){ toast("請先輸入任務名稱。"); return; }
@@ -2666,6 +3077,7 @@ function bindDashboard(){
       dueDate:$("#new-task-date").value.trim(), done:false});
     $("#new-task-title").value = ""; $("#new-task-date").value = "";
     saveProfile(); renderDashboard();
+    toast(`任務已加入「${profileState.profile.alias}」清單。`);
   });
 
 /* ---------- v2.3 新手父母＋升小家長報名決策閉環 ---------- */
@@ -2771,7 +3183,7 @@ const items = tl.steps.filter(x => x.status!== "past").map(x => ({
 title:`${x.title}（${x.when}）`,
 dueDate:`${x.year}-${String(x.month).padStart(2, "0")}-01`}));
 const added = addTasksDedup(items);
-toast(added? `已加入 ${added} 個時間軸任務到「我的」。`: "時間軸任務已全部在清單中。");
+toast(added? `已加入 ${added} 個時間軸任務到「${profileState.profile.alias}」清單。`: "時間軸任務已全部在清單中。");
 });
 $("#timeline-save-birth").addEventListener("click", () => {
 profileState.profile.birthDate = val;
@@ -2976,7 +3388,7 @@ profileState.customCountdowns.push({id:"cd-" + Date.now(),
 title:`${s.nameZh} 開放日`.slice(0, 40), date:m[0]});
 saveProfile(); renderDashboard();
 }
-toast(added? "已加入任務／倒數到「我的」。": "呢個開放日已在任務清單中。");
+toast(added? `已加入任務／倒數到「${profileState.profile.alias}」清單。`: "呢個開放日已在任務清單中。");
 }
 });
 renderWizard();
@@ -3035,14 +3447,14 @@ function applyGuideTasks(g){
     }
   });
   saveProfile(); renderDashboard();
-  toast(added ? `已按「${g.title}」加入 ${added} 個引導任務到「我的」。` : "指南任務已全部在清單中。");
+  toast(added ? `已按「${g.title}」加入 ${added} 個引導任務到「${profileState.profile.alias}」清單。` : "指南任務已全部在清單中。");
   showView("mine");
 }
 
   $("#guide-dialog-close").addEventListener("click", () => $("#guide-dialog").close());
   $("#guide-dialog").addEventListener("click", e => { if (e.target === e.currentTarget) e.currentTarget.close(); });
   $("#apply-guide-tasks").addEventListener("click", () => {
-    const stage = profileState.profile.stage;
+    const stage = stageOfChild(profileState);
     const g = GUIDES.find(x => x.stage === stage) || GUIDES[2];
     applyGuideTasks(g);
   });
@@ -3059,8 +3471,7 @@ function applyGuideTasks(g){
   });
   $("#apply-task-template").addEventListener("click", () => {
     if (!confirm("套用模板會取代現有任務清單，確定嗎？")) return;
-    const stage = profileState.profile.stage;
-    profileState.tasks = (TASK_TEMPLATES[stage] || TASK_TEMPLATES.primary)
+    profileState.tasks = taskTemplateForChild(profileState)
       .map((title,i) => ({id:"task-" + Date.now() + "-" + i, title, dueDate:"", done:false}));
     saveProfile(); renderDashboard();
   });
@@ -3150,7 +3561,7 @@ function buildAnonymousPayload(child){
   // 去識別化：不含代號、真實姓名、電話、照片
   return {
     schemaVersion:1,
-    stage:child.profile.stage,
+    stage:stageOfChild(child),
     district:child.profile.district || null,
     schoolNet:child.profile.schoolNet || null,
     target:child.profile.targetLabel || null,
@@ -3256,7 +3667,7 @@ function updateSheet(){
   const phone = $("#contact-phone").value.trim();
   const copyZh = $("#copy-zh").value.trim();
   const copyEn = $("#copy-en").value.trim();
-  const meta = [STAGE_LABEL[p.stage], p.district, p.schoolNet ? p.schoolNet + " 校網" : "",
+  const meta = [gradeLabelOfChild(child), p.district, p.schoolNet ? p.schoolNet + " 校網" : "",
     p.targetLabel ? "目標：" + p.targetLabel : "", phone ? "聯絡電話：" + phone : ""]
     .filter(Boolean).join(" · ");
   $("#portfolio-sheet").innerHTML = `
@@ -3310,7 +3721,7 @@ function renderPortfolio(){
   }
   const child = profileState;
   $("#portfolio-input-summary").innerHTML =
-    `階段：${STAGE_LABEL[child.profile.stage]} · 地區／校網：${esc([child.profile.district, child.profile.schoolNet].filter(Boolean).join(" · ") || "未填")}<br>` +
+    `年級：${gradeLabelOfChild(child)} · 地區／校網：${esc([child.profile.district, child.profile.schoolNet].filter(Boolean).join(" · ") || "未填")}<br>` +
     `五維：${ABILITIES.map(a => `${a.label} ${child.abilities[a.id]}`).join(" · ")}<br>` +
     `成績獎項記錄：${child.records.length} 項 · 追蹤學校：${child.tracked.schools.length} 間`;
   $("#anonymous-payload").textContent = JSON.stringify(buildAnonymousPayload(child), null, 2);
@@ -3436,7 +3847,7 @@ async function init(){
     profileState.customCountdowns = profileState.customCountdowns || [];
     profileState.customCountdowns.push({id:"cd-" + Date.now(), title:title.slice(0,40), date});
     $("#custom-countdown-title").value = ""; $("#custom-countdown-date").value = "";
-    saveProfile(); renderDashboard(); toast("已新增自訂倒數（只存本地）");
+    saveProfile(); renderDashboard(); toast(`已為「${profileState.profile.alias}」新增自訂倒數（只存本地）`);
   });
   $("#scheme-pill").addEventListener("click", () => setSchemeOnly(!$("#scheme-only").checked));
   $("#scheme-only").addEventListener("change", () => {
@@ -3485,9 +3896,13 @@ async function init(){
   if (location.hash) applyRoute();
   $("#save-primary-score").addEventListener("click", () => {
     if (!lastPrimaryResult){ toast("請先輸入呈分成績。"); return; }
+    const rankVal = parseFloat($("#school-rank").value);
+    const sizeVal = parseFloat($("#class-size").value);
     saveScoreToProfile({type:"primary", total:lastPrimaryResult.total,
       standardized:Math.round(lastPrimaryResult.standardized * 10) / 10,
       band:lastPrimaryResult.band, label:lastPrimaryResult.schemeLabel,
+      rank:Number.isFinite(rankVal) && rankVal > 0 ? rankVal : null,
+      classSize:Number.isFinite(sizeVal) && sizeVal > 0 ? sizeVal : null,
       subjects:lastPrimaryResult.subjects});
   });
   $("#save-dse-score").addEventListener("click", () => {
