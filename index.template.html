@@ -401,7 +401,7 @@ textarea.copy-edit{width:100%;min-height:150px;padding:12px;border:1.5px solid v
 <header class="topbar">
   <div class="topbar-inner">
     <div class="logo"><span class="logo-mark">升</span>升學全週期</div>
-    <span class="sample-badge">全港官方公開數據 · v2.6.3</span>
+    <span class="sample-badge">全港官方公開數據 · v2.6.4</span>
     <button type="button" class="active-child-pill" id="active-child-pill" title="目前孩子，撳去「我的」切換">👧 目前：小孩 A</button>
     <nav class="topnav" aria-label="主導航">
       <button data-nav="home" class="active">首頁</button>
@@ -793,7 +793,7 @@ textarea.copy-edit{width:100%;min-height:150px;padding:12px;border:1.5px solid v
         <div style="display:flex;gap:9px;flex-wrap:wrap;margin-top:14px">
           <button class="btn secondary small" data-nav="schools">去學校庫加入</button>
           <button class="btn secondary small" data-nav="tutoring">去補習庫加入</button>
-          <button class="btn small" id="share-shortlist">📤 分享短名單俾配偶</button>
+          <button class="btn small" id="share-shortlist" data-share-shortlist="tracked">📤 分享短名單俾配偶</button>
         </div>
         <p class="source-note">分享內容包含追蹤學校名單、對比要點（地區／校網、學費）與各自報名截止日期及直達連結。</p>
       </div>
@@ -991,6 +991,12 @@ textarea.copy-edit{width:100%;min-height:150px;padding:12px;border:1.5px solid v
   <button type="button" class="btn small ghost" id="grade-change-close">取消 ✕</button></div>
   <div id="grade-change-body"></div>
 </dialog>
+<dialog id="share-manual-dialog" class="drawer-dialog" aria-labelledby="share-manual-title">
+  <div class="drawer-head"><h3 id="share-manual-title" style="margin:0">手動複製分享內容</h3>
+  <button type="button" class="btn small ghost" id="share-manual-close">關閉 ✕</button></div>
+  <p class="source-note" id="share-manual-note">自動複製失敗，請長按下面文字框全選複製，再貼俾對方。</p>
+  <textarea id="share-manual-text" readonly rows="6" style="width:100%;box-sizing:border-box;padding:10px;border:1.5px solid var(--border,#ccc);border-radius:10px;font:inherit"></textarea>
+</dialog>
 <div class="toast" id="toast" role="status"></div>
 
 <nav class="bottomnav" aria-label="手機導航">
@@ -1102,6 +1108,42 @@ function toast(msg){
   const t = $("#toast"); t.textContent = msg; t.classList.add("show");
   clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 2600);
 }
+
+/* P1-4 分享與操作確認：所有分享入口統一經 shareWithConfirm，
+   保證按下必有可見回饋（原生面板／toast／手動複製彈窗），唔靜默失敗 */
+function showManualCopy(text){
+  const dlg = document.getElementById("share-manual-dialog");
+  const box = document.getElementById("share-manual-text");
+  if (!dlg || !box){ toast("⚠️ 自動複製失敗，請手動複製網址列連結再分享。"); return; }
+  box.value = text;
+  if (typeof dlg.showModal === "function" && !dlg.open) dlg.showModal();
+  else dlg.setAttribute("open", "");
+  box.focus(); if (box.select) box.select();
+}
+async function shareWithConfirm(opts){
+  const copyText = opts.copyText || ((opts.text || "") + (opts.url || ""));
+  if (typeof navigator !== "undefined" && navigator.share){
+    try {
+      await navigator.share({title: opts.title, text: opts.text, url: opts.url});
+      toast(opts.sharedMsg || "✅ 已開啟分享，請揀要傳送俾邊個。");
+      return "shared";
+    } catch (e) {
+      if (e && e.name === "AbortError"){ toast("已取消分享。"); return "cancelled"; }
+      /* 原生分享出錯唔靜默：跌落複製路徑 */
+    }
+  }
+  try {
+    if (!navigator.clipboard || !navigator.clipboard.writeText) throw new Error("clipboard unavailable");
+    await navigator.clipboard.writeText(copyText);
+    toast(opts.copiedMsg || "✅ 已複製，貼俾對方就得。");
+    return "copied";
+  } catch (e) {
+    toast("⚠️ 自動複製失敗，已彈出內容俾你手動複製。");
+    showManualCopy(copyText);
+    return "manual";
+  }
+}
+/* /P1-4 share */
 
 /* ---------- 導航 ---------- */
 let routingFromPop = false;
@@ -2005,12 +2047,10 @@ document.addEventListener("click", async e => {
     const [type, id] = share.dataset.detailShare.split(/:(.+)/).filter(Boolean);
     const name = share.dataset.shareName || "";
     const url = location.origin + location.pathname + routeHash(type === "school" ? "schools" : "tutoring", {type, id});
-    const data = {title: name + "｜升學全週期", text: name + " 詳細資料（升學全週期）：", url};
-    if (navigator.share){ try { await navigator.share(data); } catch (err) {} }
-    else {
-      try { await navigator.clipboard.writeText(data.text + url); toast("已複製連結"); }
-      catch (err) { toast(url); }
-    }
+    await shareWithConfirm({title: name + "｜升學全週期",
+      text: name + " 詳細資料（升學全週期）：", url,
+      copiedMsg: "✅ 已複製「" + name + "」連結，貼俾對方就直達詳情頁。"});
+
   }
   if (detailState && $("#detail-dialog").open
       && e.target.closest("[data-track-school],[data-track-tutoring],[data-compare-school],[data-compare-tutoring]"))
@@ -2037,6 +2077,9 @@ function renderCompare(){
     box.innerHTML = `<div class="empty">對比籃是空的。去${isSchool ? "學校" : "補習"}頁加入最多 3 項再回來。</div>`;
     return;
   }
+  const shareBar = isSchool
+    ? `<div style="display:flex;justify-content:flex-end;margin:0 0 8px"><button type="button" class="btn small" data-share-shortlist="compare">📤 分享短名單俾配偶</button></div>`
+    : "";
   const rows = isSchool ? [
     ["級別", s => LEVEL_LABEL[s.level]],
     ["地區／校網", s => esc(s.district || "待更新") + (s.schoolNet ? ` · ${esc(s.schoolNet)} 校網` : "")],
@@ -2090,7 +2133,7 @@ function renderCompare(){
     const diff = new Set(vals.map(v => String(v).replace(/<[^>]+>/g, ""))).size > 1;
     return `<tr><td>${label}</td>${vals.map(v => `<td class="${diff ? "diff" : ""}">${v}</td>`).join("")}</tr>`;
   }).join("");
-  box.innerHTML = `<p class="scroll-hint">← 左右滑動查看全部對比 →（首欄固定）</p><div class="matrix-scroll"><div class="matrix-wrap"><table class="matrix">
+  box.innerHTML = shareBar + `<p class="scroll-hint">← 左右滑動查看全部對比 →（首欄固定）</p><div class="matrix-scroll"><div class="matrix-wrap"><table class="matrix">
     <thead><tr><th>比較項目</th>${head}</tr></thead><tbody>${body}</tbody></table></div></div>
     <p class="source-note">淡橙底色表示各項之間有差異，方便一眼比較。</p>`;
 }
@@ -3593,11 +3636,9 @@ function switchChild(id){
 async function shareFamilySchedule(){
   const payload = buildFamilySharePayload(workspaceState.children);
   const url = location.origin + location.pathname + "#/family-share?d=" + encodeSharePayload(payload);
-  const data = {title:"全家升學日程｜升學全週期",
-    text:"全家升學日程（唯讀，開啟即睇）：", url};
-  if (navigator.share){ try { await navigator.share(data); return; } catch(e){ if (e && e.name === "AbortError") return; } }
-  try { await navigator.clipboard.writeText(data.text + url); toast("已複製全家日程唯讀連結，貼俾配偶就睇到同一份日程。"); }
-  catch(e){ toast(url); }
+  await shareWithConfirm({title:"全家升學日程｜升學全週期",
+    text:"全家升學日程（唯讀，開啟即睇）：", url,
+    copiedMsg:"✅ 已複製全家日程唯讀連結，貼俾配偶就睇到同一份日程。"});
 }
 function renderFamilyShare(encoded){
   const box = $("#family-share-content"); if (!box) return;
@@ -4202,30 +4243,33 @@ schools.forEach((s, i) => {
 const e = s.enrichment || {};
 lines.push(`${i + 1}. ${s.nameZh}（${LEVEL_LABEL[s.level] || s.level} · ${s.district || ""}${s.schoolNet? " · " + s.schoolNet + "校網": ""}）`);
 lines.push(` 學費：${isFreeSchool(s)? "免學費（官立／資助）": (tuitionMin(s) === null || tuitionMin(s) === undefined? "待更新": money(tuitionMin(s)) + "/年起")}`);
-lines.push(` 報名截止：${e.admissionDeadline || "待更新（請向學校查詢）"}`);
+lines.push(` 報名截止：${e.admissionDeadline || "待核實（請向學校查詢）"}`);
 if (e.openDayDate) lines.push(` 開放日：${e.openDayDate}`);
 lines.push(` 詳情：${base}#/school/${encodeURIComponent(s.id)}`);
 });
 lines.push("資料來自教育局公開數據及本站深度整理，正式日期以學校公布為準。");
 return lines.join("\n");
 }
-async function shareShortlist(){
-const schools = profileState.tracked.schools
-.map(id => DATA.schools.find(s => s.id === id)).filter(Boolean);
-if (!schools.length){ toast("短名單係空嘅，先去學校庫追蹤幾間心儀學校。"); return;}
+async function shareShortlist(source){
+const ids = source === "compare" ? [...compare.school] : profileState.tracked.schools;
+const schools = ids.map(id => DATA.schools.find(s => s.id === id)).filter(Boolean);
+if (!schools.length){ toast(source === "compare"
+  ? "對比籃係空嘅，先加入學校再分享短名單。"
+  : "短名單係空嘅，先去學校庫追蹤幾間心儀學校。"); return;}
 const text = shortlistShareText(schools);
-if (navigator.share){
-try { await navigator.share({title:"學校短名單｜升學全週期", text}); return;} catch(e){}
+await shareWithConfirm({title:"學校短名單｜升學全週期", text, copyText:text,
+  copiedMsg:"✅ 已複製短名單（含截止日期與直達連結），貼俾配偶就得。"});
 }
-try { await navigator.clipboard.writeText(text); toast("已複製短名單，貼俾配偶就得。");}
-catch(e){ toast(text);}
-}
+document.addEventListener("click", e => {
+  const btn = e.target.closest("[data-share-shortlist]");
+  if (btn) shareShortlist(btn.dataset.shareShortlist);
+});
 /* ---------- v2.3 綁定 ---------- */
 $("#baby-timeline-btn")?.addEventListener("click", renderBabyTimeline);
 $("#baby-birthdate")?.addEventListener("change", renderBabyTimeline);
 $("#net-lookup-btn")?.addEventListener("click", renderNetLookup);
 $("#net-lookup-input")?.addEventListener("keydown", e => { if (e.key === "Enter") renderNetLookup();});
-$("#share-shortlist")?.addEventListener("click", shareShortlist);
+/* 短名單分享經 [data-share-shortlist] 統一委派（對比頁＋我的） */
 document.addEventListener("click", e => {
 if (e.target.closest("[data-scroll-p1]"))
 $("#p1-tools-title")?.scrollIntoView({behavior:"smooth"});
@@ -4330,11 +4374,8 @@ function applyGuideTasks(g){
     const shareData = {title:"升學全週期｜香港家長升學資訊與成長規劃",
       text:"全港學校官方數據、呈分試／JUPAS 計分、升學指南任務，免註冊即用：",
       url:location.origin + location.pathname};
-    if (navigator.share){ try { await navigator.share(shareData); } catch(e){} }
-    else {
-      try { await navigator.clipboard.writeText(shareData.text + shareData.url); toast("分享連結已複製，貼去 WhatsApp 家長群就得。"); }
-      catch(e){ toast(shareData.url); }
-    }
+    await shareWithConfirm({...shareData,
+      copiedMsg:"✅ 分享連結已複製，貼去 WhatsApp 家長群就得。"});
   });
   $("#apply-task-template").addEventListener("click", () => {
     const existing = new Set(profileState.tasks.map(t => t.title));
@@ -4752,6 +4793,8 @@ async function init(){
     if (e.target === e.currentTarget) e.currentTarget.close();
   });
   $("#compare-close").addEventListener("click", () => $("#compare-dialog").close());
+  $("#share-manual-close")?.addEventListener("click", () => $("#share-manual-dialog").close());
+  $("#share-manual-dialog")?.addEventListener("click", e => { if (e.target === e.currentTarget) e.currentTarget.close(); });
   $("#resume-close").addEventListener("click", () => $("#resume-dialog").close());
   $("#resume-fab").addEventListener("click", openResume);
   ["compare-dialog","resume-dialog","detail-dialog"].forEach(id => {
