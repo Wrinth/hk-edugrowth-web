@@ -405,7 +405,7 @@ textarea.copy-edit{width:100%;min-height:150px;padding:12px;border:1.5px solid v
 <header class="topbar">
   <div class="topbar-inner">
     <div class="logo"><span class="logo-mark">升</span>升學全週期</div>
-    <span class="sample-badge">全港官方公開數據 · v2.7.4</span>
+    <span class="sample-badge">全港官方公開數據 · v2.7.5</span>
     <button type="button" class="active-child-pill" id="active-child-pill" title="目前孩子，撳去「我的」切換">👧 目前：小孩 A</button>
     <nav class="topnav" aria-label="主導航">
       <button data-nav="home" class="active">首頁</button>
@@ -1049,6 +1049,38 @@ function pendingHtml(e, x){
   const basis = e && e.minedAt ? "" : "（官方數據同步）";
   return `<span class="pending-val">待核實</span> <span class="source-note">（最後核實：${esc(date)}${basis}；${sourceLinksHtml(x)}）</span>`;
 }
+
+/* ---------- v2.7.5 通用數據與校本數據分開標示 ---------- */
+const GENERIC_LABEL = {
+  admissionDeadline: "教育局通用日程，非校本截止",
+  admissionQuota: "容量／班數，非收生名額",
+  admissionRequirements: "教育局通用要求，非校本準則",
+  preNurseryAge: "通用年齡範圍，非校本收生年齡",
+  preNurseryQuota: "在讀人數／容量，非 N 班名額"
+};
+function isGenericField(e, field){ return !!(e && Array.isArray(e.genericFields) && e.genericFields.includes(field)); }
+function genericTagHtml(e, field){
+  return isGenericField(e, field)
+    ? ` <span class="tag orange">${GENERIC_LABEL[field] || "通用數據，非校本數據"}</span>` : "";
+}
+function schoolFieldHtml(s, field){
+  const e = s.enrichment || {};
+  return e[field] ? esc(e[field]) + genericTagHtml(e, field) : pendingHtml(e, s);
+}
+function coverageSplit(schools){
+  const fields = ["admissionDeadline","admissionQuota","admissionRequirements","openDayDate"];
+  const out = {};
+  for (const f of fields){
+    let generic = 0, schoolBased = 0;
+    for (const s of schools){
+      const e = s.enrichment || {};
+      if (!e[f]) continue;
+      if (isGenericField(e, f)) generic++; else schoolBased++;
+    }
+    out[f] = {generic, schoolBased, total: schools.length};
+  }
+  return out;
+}
 /* ---------- v2.7.0 資料完整度 ---------- */
 function isDeepSchool(s){ return s.deepData === true || !!(s.enrichment && s.enrichment.minedAt); }
 function completenessOf(s){
@@ -1056,14 +1088,16 @@ function completenessOf(s){
   const keys = ["phone","email","admissionDeadline","admissionQuota","admissionRequirements","openDayDate","tuitionYear"];
   if (s.level === "primary") keys.push("throughTrainInfo");
   if (hasPreNursery(s)) keys.push("preNurseryAge","preNurseryQuota");
-  const done = keys.filter(k => e[k] !== null && e[k] !== undefined && e[k] !== "").length;
-  return {done, total: keys.length, complete: done === keys.length};
+  const present = keys.filter(k => e[k] !== null && e[k] !== undefined && e[k] !== "");
+  const generic = present.filter(k => isGenericField(e, k)).length;
+  return {done: present.length, total: keys.length, complete: present.length === keys.length,
+    generic, schoolBased: present.length - generic};
 }
 function completenessTag(s){
   const c = completenessOf(s);
   return c.complete
-    ? `<span class="tag green">資料完整 ${c.done}/${c.total}</span>`
-    : `<span class="tag orange">部分資料 ${c.done}/${c.total}</span>`;
+    ? `<span class="tag green">資料完整 ${c.done}/${c.total}（校本 ${c.schoolBased}・通用 ${c.generic}）</span>`
+    : `<span class="tag orange">部分資料 ${c.done}/${c.total}（校本 ${c.schoolBased}・通用 ${c.generic}）</span>`;
 }
 function isSpecialSchool(s){
   return /特殊學校|特殊教育/.test(String(s?.category || "")) || /特殊學校/.test(String(s?.nameZh || ""));
@@ -2138,13 +2172,13 @@ function schoolDetailHtml(s){
     ["幼稚園教育計劃", ec ? (ec.joinsKindergartenEducationScheme ? "✅ 參加（券校）" : "未參加") : ""],
     ["年齡／班級", ec ? esc(ec.ageRange) + " · " + ec.classesOffered.join("、") : ""],
     ["報名／面試安排", e.admissionInfo ? esc(e.admissionInfo) : pendingHtml(e, s)],
-    ["截止日期", e.admissionDeadline ? esc(e.admissionDeadline) : pendingHtml(e, s)],
-    ["收生名額", e.admissionQuota ? esc(e.admissionQuota) : pendingHtml(e, s)],
-    ["收生要求", e.admissionRequirements ? esc(e.admissionRequirements) : pendingHtml(e, s)],
+    ["截止日期", schoolFieldHtml(s, "admissionDeadline")],
+    ["收生名額", schoolFieldHtml(s, "admissionQuota")],
+    ["收生要求", schoolFieldHtml(s, "admissionRequirements")],
     ["開放日／簡介會", e.openDayDate ? esc(e.openDayDate)
       + ` <button type="button" class="btn small secondary" data-open-day="${esc(s.id)}">＋ 加入任務／倒數</button>` : pendingHtml(e, s)],
     ...(s.level === "primary" ? [
-      ["小一學額", e.admissionQuota ? esc(e.admissionQuota) : pendingHtml(e, s)],
+      ["小一學額", schoolFieldHtml(s, "admissionQuota")],
       ["直屬／一條龍中學", e.throughTrainInfo ? esc(e.throughTrainInfo) : pendingHtml(e, s)]
     ] : [])
   ]);
@@ -2165,9 +2199,9 @@ function schoolDetailHtml(s){
   ]);
   const preNursery = hasPreNursery(s) ? detailKv([
     ["是否設 N 班", "✅ 設 N 班（依據：教育局類別「幼稚園暨幼兒中心」；實際開班以學校公布為準）"],
-    ["N 班收生年齡", e.preNurseryAge ? esc(e.preNurseryAge) : pendingHtml(e, s)],
+    ["N 班收生年齡", schoolFieldHtml(s, "preNurseryAge")],
     ["N 班學費（與 K1–K3 分開）", pnTuitionText(e) || pendingHtml(e, s)],
-    ["N 班名額", e.preNurseryQuota ? esc(e.preNurseryQuota) : pendingHtml(e, s)],
+    ["N 班名額", schoolFieldHtml(s, "preNurseryQuota")],
     ["N 班報名日期", e.preNurseryAdmissionDate ? esc(e.preNurseryAdmissionDate) : pendingHtml(e, s)],
     ...(e.preNurseryInfo ? [["N 班補充資料", esc(e.preNurseryInfo)]] : []),
     ["與 K1 分別", "N 班不屬幼稚園教育計劃資助範圍，須自費；K1 須年滿 2 歲 8 個月並持註冊證入讀。"]
@@ -2354,13 +2388,13 @@ function renderCompare(){
     ["學費年份", s => s.enrichment?.tuitionYear ? esc(String(s.enrichment.tuitionYear).replace(/學年$/, "")) + " 學年" : pendingHtml(s.enrichment, s)],
     ["電話", s => s.enrichment?.phone ? `<a href="tel:${esc(s.enrichment.phone.replace(/[^0-9+]/g, ""))}">${esc(s.enrichment.phone)}</a>` : pendingHtml(s.enrichment, s)],
     ["電郵", s => s.enrichment?.email ? `<a href="mailto:${esc(s.enrichment.email)}">${esc(s.enrichment.email)}</a>` : pendingHtml(s.enrichment, s)],
-    ["報名／截止日期", s => s.enrichment?.admissionDeadline ? esc(s.enrichment.admissionDeadline) : pendingHtml(s.enrichment, s)],
-    ["收生名額", s => s.enrichment?.admissionQuota ? esc(s.enrichment.admissionQuota) : pendingHtml(s.enrichment, s)],
-    ["收生要求", s => s.enrichment?.admissionRequirements ? esc(s.enrichment.admissionRequirements) : pendingHtml(s.enrichment, s)],
+    ["報名／截止日期", s => schoolFieldHtml(s, "admissionDeadline")],
+    ["收生名額", s => schoolFieldHtml(s, "admissionQuota")],
+    ["收生要求", s => schoolFieldHtml(s, "admissionRequirements")],
     ["開放日／簡介會", s => s.enrichment?.openDayDate ? esc(s.enrichment.openDayDate) : pendingHtml(s.enrichment, s)],
     ["直屬／一條龍中學", s => s.level === "primary"
       ? (s.enrichment?.throughTrainInfo ? esc(s.enrichment.throughTrainInfo) : pendingHtml(s.enrichment, s)) : "不適用"],
-    ["🍼 N 班收生年齡", s => hasPreNursery(s) ? (s.enrichment?.preNurseryAge ? esc(s.enrichment.preNurseryAge) : pendingHtml(s.enrichment, s)) : "不適用"],
+    ["🍼 N 班收生年齡", s => hasPreNursery(s) ? schoolFieldHtml(s, "preNurseryAge") : "不適用"],
     ["🍼 N 班學費", s => hasPreNursery(s) ? (pnTuitionText(s.enrichment) || pendingHtml(s.enrichment, s)) : "不適用"],
     ["🍼 N 班名額／報名", s => hasPreNursery(s)
       ? ([s.enrichment?.preNurseryQuota, s.enrichment?.preNurseryAdmissionDate].filter(Boolean).map(esc).join("；") || pendingHtml(s.enrichment, s)) : "不適用"],
@@ -2375,7 +2409,7 @@ function renderCompare(){
     ["校舍面積", s => s.enrichment?.campusArea ? esc(s.enrichment.campusArea) : pendingHtml(s.enrichment, s)],
     ["辦學團體", s => s.enrichment?.sponsoringBody ? esc(s.enrichment.sponsoringBody) : pendingHtml(s.enrichment, s)],
     ["校長", s => s.enrichment?.principalName ? esc(s.enrichment.principalName) : pendingHtml(s.enrichment, s)],
-    ["資料完整度", s => { const c = completenessOf(s); return (c.complete ? "資料完整 " : "部分資料 ") + c.done + "/" + c.total; }],
+    ["資料完整度", s => { const c = completenessOf(s); return (c.complete ? "資料完整 " : "部分資料 ") + c.done + "/" + c.total + "（校本 " + c.schoolBased + "・通用 " + c.generic + "）"; }],
     ["師資亮點", s => s.enrichment?.teacherQualificationSummary ? esc(s.enrichment.teacherQualificationSummary) : pendingHtml(s.enrichment, s)],
     ["升學去向／戰績", s => s.enrichment?.feederSchoolsOrAchievements ? esc(s.enrichment.feederSchoolsOrAchievements) : pendingHtml(s.enrichment, s)],
     ["去向", s => {
@@ -2893,7 +2927,7 @@ function hasAnyDseGrade(grades){
   return !!(grades && (grades.chinese || grades.english || grades.maths ||
     (grades.electives || []).some(e => e.grade)));
 }
-const JUPAS_DATES = /*__JUPAS_DATES__*/null;
+const JUPAS_DATES = {"cycle": "2027 JUPAS（2027 年入學）", "application": "2026 年 10 月 7 日上午 9 時至 12 月 2 日下午 5 時（逾期申請至 2027 年 1 月 13 日下午 5 時，連附加費）", "modification": "放榜前更新選擇至 2027 年 5 月 26 日下午 5 時；放榜後改選 2027 年 7 月 14 日下午 3 時至 7 月 16 日下午 3 時（暫定）", "results": "2027 年 8 月 4 日上午 9 時（暫定）；覆核後重新審核申請 8 月 12 日、結果 8 月 19 日（暫定）", "sourceUrl": "https://www.jupas.edu.hk/en/application-procedures/application-other-submission-deadline/application-period-and-fee", "verifiedAt": "2026-12-19"};
 function jupasDatesText(){
   if (!JUPAS_DATES) return "JUPAS 申請／改選確切日期待核實，以 JUPAS 官方網站公布為準。";
   return `${JUPAS_DATES.cycle} JUPAS 重要日期：申請 ${JUPAS_DATES.application}；改選 ${JUPAS_DATES.modification}；正式遴選結果 ${JUPAS_DATES.results}。正式日期以 JUPAS 官方公布為準。`;
@@ -4756,7 +4790,7 @@ schools.forEach((s, i) => {
 const e = s.enrichment || {};
 lines.push(`${i + 1}. ${s.nameZh}（${LEVEL_LABEL[s.level] || s.level} · ${s.district || ""}${s.schoolNet? " · " + s.schoolNet + "校網": ""}）`);
 lines.push(` 學費：${isFreeSchool(s)? "免學費（官立／資助）": (tuitionMin(s) === null || tuitionMin(s) === undefined? "待更新": money(tuitionMin(s)) + "/年起")}`);
-lines.push(` 報名截止：${e.admissionDeadline || "待核實（請向學校查詢）"}`);
+lines.push(` 報名截止：${e.admissionDeadline ? e.admissionDeadline + (isGenericField(e, "admissionDeadline") ? "（教育局通用日程，非校本截止）" : "") : "待核實（請向學校查詢）"}`);
 if (e.openDayDate) lines.push(` 開放日：${e.openDayDate}`);
 lines.push(` 詳情：${base}#/school/${encodeURIComponent(s.id)}`);
 });
@@ -5241,8 +5275,14 @@ async function loadSchools(){
     if (covEl){
       const deep = DATA.schools.filter(isDeepSchool).length;
       const full = DATA.schools.filter(x => completenessOf(x).complete).length;
+      const cov = coverageSplit(DATA.schools);
+      const pct = n => Math.round(n / DATA.schools.length * 100) + "%";
       covEl.textContent = `資料覆蓋：全港 ${DATA.schools.length} 間學校中，已深度覆蓋 ${deep} 間`
-        + `（人工挖掘官網收生資料），關鍵欄位齊全 ${full} 間；其餘學校以教育局／家校會官方概覽資料為底，每日同步，缺欄位標「待核實」連核實日期與來源連結。`;
+        + `（人工挖掘官網收生資料），關鍵欄位齊全 ${full} 間。通用與校本分開計：`
+        + `截止日期校本 ${cov.admissionDeadline.schoolBased} 間（${pct(cov.admissionDeadline.schoolBased)}）、教育局通用日程 ${cov.admissionDeadline.generic} 間；`
+        + `收生名額校本 ${cov.admissionQuota.schoolBased} 間（${pct(cov.admissionQuota.schoolBased)}）、容量／班數 ${cov.admissionQuota.generic} 間；`
+        + `開放日校本 ${cov.openDayDate.schoolBased} 間（${pct(cov.openDayDate.schoolBased)}）。`
+        + `通用數據會逐欄標明，唔當校本數據計；缺欄位標「待核實」連核實日期與來源連結。`;
     }
     renderSchools(); renderCompare(); updateTray(); renderDashboard(); renderMatchResults(); renderWizard();
     if (pendingRouteDetail && pendingRouteDetail.type === "school"){
