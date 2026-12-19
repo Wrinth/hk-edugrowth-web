@@ -62,7 +62,7 @@ main{max-width:1280px;margin:auto;padding:26px 20px 110px}
 .btn.ghost{background:transparent;color:var(--deep-2);border:1.5px solid var(--line)}
 .btn:disabled{opacity:.45;cursor:not-allowed}
 .layout-3{display:grid;grid-template-columns:280px 1fr 280px;gap:18px;align-items:start}
-.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow);min-width:0;overflow-wrap:anywhere}
 .panel h3{margin:0 0 14px;color:var(--deep)}
 .field{margin-bottom:14px}
 .field label{display:block;font-weight:700;color:var(--deep);font-size:14px;margin-bottom:6px}
@@ -85,12 +85,12 @@ main{max-width:1280px;margin:auto;padding:26px 20px 110px}
 .kv dt{color:var(--muted);font-weight:600}
 .kv dd{margin:0;font-weight:650;text-align:right;overflow-wrap:anywhere;line-height:1.5}
 .card .foot{margin-top:auto;display:flex;gap:9px;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding-top:13px}
-.source-note{font-size:12.5px;color:var(--muted)}
+.source-note{font-size:12.5px;color:var(--muted);overflow-wrap:anywhere;word-break:break-word;line-height:1.6}
 .empty{background:#fff;border:1.5px dashed var(--line);border-radius:var(--radius);padding:36px;text-align:center;color:var(--muted)}
 .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
 .tabs button{border:1.5px solid var(--line);background:#fff;color:var(--muted);border-radius:999px;padding:10px 20px;font-weight:750}
 .tabs button.active{background:var(--deep);color:#fff;border-color:var(--deep)}
-.calc-grid{display:grid;grid-template-columns:1.25fr .85fr;gap:18px;align-items:start}
+.calc-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.85fr);gap:18px;align-items:start}
 .score-table{width:100%;border-collapse:collapse;font-size:14.5px}
 .score-table th,.score-table td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
 .score-table th{color:var(--muted);font-size:13px}
@@ -239,7 +239,9 @@ textarea.copy-edit{width:100%;min-height:150px;padding:12px;border:1.5px solid v
 .score-bar .tick{position:absolute;top:-4px;width:2px;height:22px;background:#7a8a82}
 .score-bar .tick span{position:absolute;top:-18px;left:50%;transform:translateX(-50%);font-size:.72rem;color:var(--muted);white-space:nowrap}
 .score-bar .me{position:absolute;top:-9px;transform:translateX(-50%);font-size:1rem}
-.prog-card{border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 0;background:#fff}
+.prog-card{border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 0;background:#fff;min-width:0;overflow-wrap:anywhere;word-break:break-word}
+.prog-card .source-note{display:block;margin-top:4px}
+.coverage-lines span{display:block}
 .key-dates{display:flex;gap:10px;overflow-x:auto;padding:6px 0}
 .key-date{flex:0 0 auto;border:1px solid var(--line);border-radius:14px;padding:12px 16px;background:#f4faf7;min-width:170px}
 .key-date b{font-size:26px;color:var(--deep)}
@@ -422,7 +424,7 @@ textarea.copy-edit{width:100%;min-height:150px;padding:12px;border:1.5px solid v
 <header class="topbar">
   <div class="topbar-inner">
     <div class="logo"><span class="logo-mark">升</span>升學全週期</div>
-    <span class="sample-badge">全港官方公開數據 · v2.7.8</span>
+    <span class="sample-badge">全港官方公開數據 · v2.7.9</span>
     <button type="button" class="active-child-pill" id="active-child-pill" title="目前孩子，撳去「我的」切換">👧 目前：小孩 A</button>
     <nav class="topnav" aria-label="主導航">
       <button data-nav="home" class="active">首頁</button>
@@ -1137,8 +1139,8 @@ function addressIncomplete(addr){
 function addressHtml(x, e){
   if (!x.addressZh) return pendingHtml(e, x);
   const warn = addressIncomplete(x.addressZh)
-    ? ` <span class="pending-val">地址待核實</span> <span class="source-note">${pendingMetaHtml(e, x)}</span>` : "";
-  return esc(x.addressZh) + warn + " " + mapsLink(x.nameZh, x.addressZh);
+    ? ` · <span class="pending-val">地址待核實</span> <span class="source-note">${pendingMetaHtml(e, x)}</span>` : "";
+  return esc(x.addressZh) + warn + " · " + mapsLink(x.nameZh, x.addressZh);
 }
 function tuitionAnomaly(ec){
   if (!ec || !Array.isArray(ec.tuitionBySession)) return false;
@@ -3047,6 +3049,9 @@ function progQuotaText(prog){
   return prog.quota != null ? `學額：${prog.quota}（${prog.quotaYear || ""} First Year Intake${prog.quotaNote ? "；" + prog.quotaNote : ""}）`
     : `學額：待核實${prog.quotaNote ? "（" + prog.quotaNote + "）" : "（院校未逐課程公布或未核實，唔估算）"}（最後核實：${prog.verifiedAt || "2026-12-19"}；來源：${prog.url || "JUPAS 官方課程資料"}）`;
 }
+/* v2.7.9 S2：專屬要求與公式加權分行，長文字唔截斷 */
+function progFormulaHtml(prog){ return esc(progFormulaText(prog)).replace(" · 科目加權：","<br>科目加權：").replace(" · 有科目加權","<br>有科目加權").replace(" · 無科目加權","<br>無科目加權"); }
+function progReqDetailHtml(prog){ return esc(progReqDetailText(prog)).replace(" · 課程專屬要求：","<br>課程專屬要求：").replace(" · 指定科目：","<br>指定科目："); }
 function progReqDetailText(prog){
   const d = prog.requirementsDetail, req = prog.requirements || {};
   if (!d) return `要求：中${req.chinese || "待核實"} 英${req.english || "待核實"} 數${req.maths || "待核實"} · ${req.electives || "選修要求待核實"}（最後核實：${prog.verifiedAt || "2026-12-19"}；來源：${prog.url || "JUPAS 官方課程資料"}）`;
@@ -3208,7 +3213,7 @@ function progCardHtml(prog, grades){
         <span class="me" style="left:${pos(gap.total)}%" title="你的位置">📍</span>
       </div>
       <div class="source-note">${hasAnyDseGrade(grades) ? `📍 你的分數：${gap.total.toFixed(1)}（${unit} · ${esc(prog.scoreYear || "")} 收生 LQ／Median 同一計分制）· ` : ""}${verdict}</div>
-      <div class="source-note">${esc(progFormulaText(prog))}</div>`;
+      <div class="source-note">${progFormulaHtml(prog)}</div>`;
   }
   const req = prog.requirements || {};
   return `<div class="prog-card">
@@ -3216,7 +3221,7 @@ function progCardHtml(prog, grades){
     <span class="source-note">（${esc(prog.jupasCode)} · ${esc(prog.field || "")}）</span>
     <button type="button" class="btn small ${fav ? "" : "secondary"}" data-fav-prog="${esc(prog.jupasCode)}" style="float:right">${fav ? "⭐ 已收藏" : "☆ 收藏"}</button>
     ${bar}
-    <div class="source-note">${esc(progReqDetailText(prog))}</div>
+    <div class="source-note">${progReqDetailHtml(prog)}</div>
     <div class="source-note">${esc(progQuotaText(prog))}${prog.quota == null && prog.url ? ` · <a href="${esc(prog.url)}" target="_blank" rel="noopener noreferrer">官方課程資料查學額 ↗</a>` : ""}</div>
     <div class="source-note">${esc(jupasDatesText())}</div>
     ${prog.intro ? `<div class="source-note">${esc(prog.intro)}${prog.careers ? " 就業：" + esc(prog.careers) : ""}</div>` : ""}
@@ -3355,7 +3360,7 @@ function calcDse(saveGrades = true){
   $("#dse-minreq").innerHTML = `<div class="band-box"><strong>${
     !hasGrades ? "待輸入等級後判斷基本入學要求" : esc(verdict.text)}</strong>
     <div class="source-note">${checks.map(c => `${c.ok ? "✓" : c.unjudgeable ? "⚠" : "✗"} ${esc(c.label)}`).join("　")}</div>
-    <div class="source-note">${esc(progReqDetailText(prog))}</div></div>`;
+    <div class="source-note">${progReqDetailHtml(prog)}</div></div>`;
   const countedIds = new Set(result.counted.map(e => e.id + e.grade));
   $("#dse-detail").innerHTML = result.entries.sort((a,b) => b.weighted - a.weighted).map(e => {
     const counted = result.counted.includes(e);
@@ -5410,12 +5415,16 @@ async function loadSchools(){
       const full = DATA.schools.filter(x => completenessOf(x).complete).length;
       const cov = coverageSplit(DATA.schools);
       const pct = n => Math.round(n / DATA.schools.length * 100) + "%";
-      covEl.textContent = `資料覆蓋：全港 ${DATA.schools.length} 間學校中，已深度覆蓋 ${deep} 間`
-        + `（人工挖掘官網收生資料），關鍵欄位齊全 ${full} 間。通用與校本分開計：`
-        + `截止日期校本 ${cov.admissionDeadline.schoolBased} 間（${pct(cov.admissionDeadline.schoolBased)}）、教育局通用日程 ${cov.admissionDeadline.generic} 間；`
-        + `收生名額校本 ${cov.admissionQuota.schoolBased} 間（${pct(cov.admissionQuota.schoolBased)}）、容量／班數 ${cov.admissionQuota.generic} 間；`
-        + `開放日校本 ${cov.openDayDate.schoolBased} 間（${pct(cov.openDayDate.schoolBased)}）。`
-        + `通用數據會逐欄標明，唔當校本數據計；缺欄位標「待核實」連核實日期與來源連結。`;
+      covEl.className = "coverage-lines";
+      covEl.innerHTML = [
+        `資料覆蓋：全港 ${DATA.schools.length} 間學校中，已深度覆蓋 ${deep} 間（人工挖掘官網收生資料）`,
+        `關鍵欄位齊全 ${full} 間`,
+        `通用與校本分開計：`,
+        `截止日期：校本 ${cov.admissionDeadline.schoolBased} 間（${pct(cov.admissionDeadline.schoolBased)}）、教育局通用日程 ${cov.admissionDeadline.generic} 間`,
+        `收生名額：校本 ${cov.admissionQuota.schoolBased} 間（${pct(cov.admissionQuota.schoolBased)}）、容量／班數 ${cov.admissionQuota.generic} 間`,
+        `開放日：校本 ${cov.openDayDate.schoolBased} 間（${pct(cov.openDayDate.schoolBased)}）`,
+        `通用數據會逐欄標明，唔當校本數據計；缺欄位標「待核實」連核實日期與來源連結。`
+      ].map(x => `<span>${esc(x)}</span>`).join("");
     }
     renderSchools(); renderCompare(); updateTray(); renderDashboard(); renderMatchResults(); renderWizard();
     if (pendingRouteDetail && pendingRouteDetail.type === "school"){
