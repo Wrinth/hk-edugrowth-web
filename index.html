@@ -291,13 +291,38 @@ textarea.copy-edit{width:100%;min-height:150px;padding:12px;border:1.5px solid v
   .detail-hero{padding:20px 18px 16px}
   .detail-kv{grid-template-columns:88px 1fr}
 }
+
+/* v2.0 算分器說明與學校配對 */
+.help-btn{display:inline-grid;place-items:center;width:19px;height:19px;border-radius:50%;border:1.5px solid var(--mint-2);background:#fff;color:var(--deep-2);font-size:12px;font-weight:800;line-height:1;padding:0;margin-left:6px;vertical-align:middle;flex:none}
+.help-btn:hover,.help-btn[aria-expanded="true"]{background:var(--mint);border-color:var(--deep-2)}
+.tabs .help-btn{align-self:center}
+.help-pop{position:fixed;z-index:200;max-width:min(320px,calc(100vw - 24px));background:var(--deep);color:#fff;border-radius:14px;padding:13px 15px;font-size:13.5px;line-height:1.6;box-shadow:0 12px 34px rgba(11,53,86,.35)}
+.help-pop b{display:block;margin-bottom:3px;font-size:14px}
+.primary-summary{font-size:17px;font-weight:750;color:var(--deep);background:#fff7ee;border:1px solid #ffd3ae;border-radius:14px;padding:13px 15px;margin:12px 0}
+.band-scale{margin:14px 0 4px}
+.band-scale-track{position:relative;display:flex;height:26px;border-radius:999px;overflow:visible}
+.band-scale-track .seg{display:grid;place-items:center;font-size:12px;font-weight:800;color:#fff}
+.band-scale-track .seg1{flex:0 0 33.333%;background:#1d9e75;border-radius:999px 0 0 999px}
+.band-scale-track .seg2{flex:0 0 33.333%;background:#e8a13a}
+.band-scale-track .seg3{flex:1;background:#c65b4e;border-radius:0 999px 999px 0}
+.band-scale .pin{position:absolute;top:-24px;transform:translateX(-50%);font-size:17px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.3))}
+.band-scale-labels{display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);margin-top:5px}
+.match-panel{margin-top:18px}
+.match-tier{margin-top:16px}
+.match-tier h4{margin:0 0 8px;color:var(--deep);font-size:16px}
+.match-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
+.match-card{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:#fff}
+.match-card .meta{font-size:12.5px;color:var(--muted);margin:3px 0 9px}
+.match-card .actions{display:flex;gap:7px;flex-wrap:wrap}
+.score-history-item{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px dashed var(--line)}
+.score-history-item:last-child{border-bottom:0}
 </style>
 </head>
 <body>
 <header class="topbar">
   <div class="topbar-inner">
     <div class="logo"><span class="logo-mark">升</span>升學全週期</div>
-    <span class="sample-badge">全港官方公開數據 · v1.9</span>
+    <span class="sample-badge">全港官方公開數據 · v2.0</span>
     <nav class="topnav" aria-label="主導航">
       <button data-nav="home" class="active">首頁</button>
       <button data-nav="calculators">算分器</button>
@@ -362,11 +387,11 @@ textarea.copy-edit{width:100%;min-height:150px;padding:12px;border:1.5px solid v
 
   <!-- 算分器 -->
   <section class="view" id="view-calculators">
-    <h2 class="section-title" style="margin-top:4px">升學算分器</h2>
+    <h2 class="section-title" style="margin-top:4px">升學算分器<button type="button" class="help-btn" data-help="calculator" aria-label="算分器說明">?</button></h2>
     <p class="section-sub">免建檔直查。輸入不會上傳，亦不會儲存。</p>
     <div class="tabs" role="tablist">
-      <button id="tab-primary" class="active">小學呈分試</button>
-      <button id="tab-dse">DSE / JUPAS</button>
+      <button id="tab-primary" class="active">小學呈分試</button><button type="button" class="help-btn" data-help="primary" aria-label="呈分試說明">?</button>
+      <button id="tab-dse">DSE / JUPAS</button><button type="button" class="help-btn" data-help="dse" aria-label="DSE JUPAS 說明">?</button>
     </div>
 
     <div id="calc-primary">
@@ -381,39 +406,50 @@ textarea.copy-edit{width:100%;min-height:150px;padding:12px;border:1.5px solid v
             </select>
           </div>
           <table class="score-table" aria-label="呈分試各科成績">
-            <thead><tr><th>科目</th><th>比重</th><th>小五下</th><th>小六上</th><th>小六下</th></tr></thead>
+            <thead><tr><th>科目</th><th>比重<button type="button" class="help-btn" data-help="weight" aria-label="科目比重說明">?</button></th><th>小五下</th><th>小六上</th><th>小六下</th></tr></thead>
             <tbody id="primary-subjects"></tbody>
           </table>
           <p class="source-note">未考的評估留空即可，不會當作 0 分；系統以已填次數的平均計算。</p>
           <div class="grade-grid">
-            <div class="field"><label for="school-rank">校內名次（選填）</label><input type="number" id="school-rank" min="1" placeholder="例如 18"></div>
+            <div class="field"><label for="school-rank">校內名次（選填）<button type="button" class="help-btn" data-help="rank" aria-label="校內名次說明">?</button></label><input type="number" id="school-rank" min="1" placeholder="例如 18"></div>
             <div class="field"><label for="class-size">全級人數（選填）</label><input type="number" id="class-size" min="1" placeholder="例如 120"></div>
           </div>
           <div class="field">
-            <label for="percentile">情景假設：孩子約在全港前 <span id="percentile-label">30</span>%</label>
+            <label for="percentile">情景假設<button type="button" class="help-btn" data-help="scenario" aria-label="情景假設說明">?</button>：孩子約在全港前 <span id="percentile-label">30</span>%</label>
             <input type="range" id="percentile" min="1" max="99" value="30">
             <div class="source-note">填了校內名次會自動以名次百分位取代此滑桿。</div>
           </div>
         </div>
         <div class="panel" aria-live="polite">
-          <h3>模擬結果</h3>
-          <div class="result-big"><span id="primary-total">—</span> <small>/ 3,800 加權分</small></div>
+          <h3>模擬結果<button type="button" class="help-btn" data-help="simulation" aria-label="模擬結果說明">?</button></h3>
+          <div id="primary-summary" class="primary-summary"></div>
+          <div class="result-big"><span id="primary-total">—</span> <small>/ 3,800 加權分</small><button type="button" class="help-btn" data-help="weighted" aria-label="加權分說明">?</button></div>
           <div id="primary-percent" class="source-note"></div>
+          <div class="band-scale" id="band-scale" aria-label="Band 區間位置圖"></div>
           <div class="band-box">
-            <strong id="band-tendency">—</strong>
+            <strong id="band-tendency">—</strong><button type="button" class="help-btn" data-help="band" aria-label="Band 傾向說明">?</button>
             <div id="band-confidence" class="source-note"></div>
           </div>
           <h3 style="font-size:16px">各科貢獻</h3>
           <div id="primary-bars"></div><div id="primary-leverage" class="band-box" style="margin-top:12px"></div>
+          <div id="primary-target" class="source-note" style="margin-top:8px"></div>
+          <div style="margin-top:12px"><button type="button" class="btn small secondary" id="save-primary-score">💾 存入孩子檔案（只存本地）</button></div>
           <div class="disclaimer">派位組別取決於教育局以中一入學前學科測驗作校本調整後的相對排名，原始分不能直接換算 Band。以上只作規劃情景估算，不代表教育局派位結果。</div>
         </div>
+      </div>
+      <div class="panel match-panel" aria-live="polite">
+        <h3>🏫 可以考慮邊啲中學？<button type="button" class="help-btn" data-help="matching" aria-label="學校配對說明">?</button></h3>
+        <p class="source-note">揀心儀地區，按孩子目前 Band 傾向同學校 Band 參考（非官方）分「進取／匹配／穩陣」三層，方便部署選校策略。</p>
+        <div class="field"><label>地區（可多選）</label><div class="district-chips" id="match-districts"></div></div>
+        <div id="match-results"></div>
+        <div class="disclaimer">策略提醒：中一自行分配學位約佔三成學額，不受校網限制、要面試；統一派位甲部可選任何地區學校、乙部選本區學校。Band 參考為非官方分類、每日挖掘逐步補齊，不保證錄取，正式安排以教育局及學校公布為準。</div>
       </div>
     </div>
 
     <div id="calc-dse" hidden>
       <div class="calc-grid">
         <div class="panel">
-          <h3>輸入 DSE 等級</h3>
+          <h3>輸入 DSE 等級<button type="button" class="help-btn" data-help="scale85" aria-label="8.5 分制說明">?</button></h3>
           <div class="field">
             <label for="programme">目標課程（樣本）</label>
             <select id="programme"></select>
@@ -425,7 +461,7 @@ textarea.copy-edit{width:100%;min-height:150px;padding:12px;border:1.5px solid v
           </div>
         </div>
         <div class="panel" aria-live="polite">
-          <h3>課程計分結果</h3>
+          <h3>課程計分結果<button type="button" class="help-btn" data-help="lq" aria-label="LQ Median UQ 說明">?</button></h3>
           <div class="result-big"><span id="dse-total">—</span> <small id="dse-scale-label"></small></div>
           <div id="dse-gap" class="source-note"></div>
           <div id="dse-minreq"></div>
@@ -433,6 +469,7 @@ textarea.copy-edit{width:100%;min-height:150px;padding:12px;border:1.5px solid v
             <thead><tr><th>科目</th><th>等級</th><th>換算</th><th>加權後</th></tr></thead>
             <tbody id="dse-detail"></tbody>
           </table>
+          <div style="margin-top:12px"><button type="button" class="btn small secondary" id="save-dse-score">💾 存入孩子檔案（只存本地）</button></div>
           <div class="field" style="margin-top:12px"><label class="checkline"><input type="checkbox" id="dse-qualified-only"> 只看分數達標（≥ LQ）的課程</label></div>
           <div id="programme-cards"></div>
           <div class="disclaimer">各院校／課程的換算表、科目組合與加權各有不同，不同公式的分數不可直接橫向比較。正式申請請以院校最新公布為準。</div>
@@ -613,6 +650,12 @@ textarea.copy-edit{width:100%;min-height:150px;padding:12px;border:1.5px solid v
           <button class="btn small" id="add-record">加入記錄</button>
           <button class="btn secondary small" data-scroll-resume="1">用這些記錄生成升學履歷</button>
         </div>
+      </div>
+
+      <div class="panel">
+        <h3>📈 算分記錄</h3>
+        <p class="source-note">在算分器按「存入孩子檔案」後，成績會保存在這部裝置，方便跟進呈分試與 DSE 模擬進步。</p>
+        <div id="score-history-list"></div>
       </div>
 
       <div class="panel">
@@ -1382,6 +1425,167 @@ function renderCompare(){
     <p class="source-note">淡橙底色表示各項之間有差異，方便一眼比較。</p>`;
 }
 
+
+/* ---------- v2.0 「?」說明圖示 ---------- */
+const HELP_TEXTS = {
+  calculator:["升學算分器係乜？","幫你即刻計呈分試加權分同 DSE/JUPAS 課程分數，提早知孩子大概落邊個 Band、邊科最值得補，部署選校策略。輸入只留喺呢部裝置，唔會上傳。"],
+  primary:["小學呈分試","升中派位會用小五下、小六上、小六下三次校內成績呈交教育局。填入各科分數，系統即刻計加權總分同 Band 傾向。"],
+  weight:["科目比重","唔同科目份量唔同：新制中英數各佔 8 份、人文科學各 4 份、體藝音各 2 份。比重愈高，該科一分對總分影響愈大。"],
+  rank:["校內名次","填孩子全級名次同全級人數，系統會用名次百分位估算 Band 傾向，比自己估情景更貼近實際。唔填亦可，改用下面滑桿。"],
+  scenario:["情景假設","教育局唔公開派位調整公式，原始分唔可以直接換 Band。呢度假設孩子約喺全港前幾多 %，推算 Band 傾向，俾你做規劃情景。"],
+  simulation:["模擬結果","按你輸入嘅成績同情景假設即時推算，唔係教育局正式結果。用途係提早知大概位置、邊科要補、選校點部署。"],
+  weighted:["加權分","各科平均分乘比重再相加，滿分 3,800。標準化得分即加權分除以 38，方便同 100 分制感覺對照。"],
+  band:["Band 傾向","全港學生按派位排名分三組：前三分一 Band 1、中間 Band 2、後三分一 Band 3。呢度係情景估計，唔係官方組別。"],
+  leverage:["提分槓桿","比重高嘅主科提升一分，總分升得最多。呢度指出目前最低分主科，幫你決定補習同溫習資源放邊科最划算。"],
+  matching:["學校配對","按孩子 Band 傾向將同區中學分進取、匹配、穩陣三層，幫你部署自行分配同統一派位選校。Band 參考非官方，唔保證錄取。"],
+  dse:["DSE / JUPAS","唔同大學課程計分公式唔同。輸入 DSE 等級，即知每個課程計幾多分、達唔達歷年收生水平。"],
+  scale85:["8.5 分制 / 7 分制","院校將 DSE 等級換成分數：8.5 分制 5**=8.5、5*=7、5=5.5；7 分制 5**=7、5*=6、5=5。課程用邊種，結果會標明。"],
+  lq:["LQ / Median / UQ","歷年取錄學生分數：LQ 係下四分位（約四分一取錄者低過呢個分）、Median 中位數、UQ 上四分位。高於 LQ 代表有機會，高於 Median 較穩陣。"]
+};
+function helpBtn(key){ return `<button type="button" class="help-btn" data-help="${key}" aria-label="說明">?</button>`; }
+let helpPopEl = null, helpOpenKey = null;
+function closeHelp(){
+  if (helpPopEl) helpPopEl.remove();
+  helpPopEl = null; helpOpenKey = null;
+  $$(".help-btn[aria-expanded='true']").forEach(b => b.setAttribute("aria-expanded","false"));
+}
+function showHelp(btn){
+  const key = btn.dataset.help, info = HELP_TEXTS[key];
+  if (!info) return;
+  if (helpOpenKey === key){ closeHelp(); return; }
+  closeHelp();
+  helpOpenKey = key;
+  btn.setAttribute("aria-expanded","true");
+  helpPopEl = document.createElement("div");
+  helpPopEl.className = "help-pop"; helpPopEl.setAttribute("role","tooltip");
+  helpPopEl.innerHTML = `<b>${esc(info[0])}</b>${esc(info[1])}`;
+  document.body.appendChild(helpPopEl);
+  const r = btn.getBoundingClientRect(), w = helpPopEl.offsetWidth, h = helpPopEl.offsetHeight;
+  let left = Math.min(Math.max(12, r.left + r.width/2 - w/2), window.innerWidth - w - 12);
+  let top = r.bottom + 8;
+  if (top + h > window.innerHeight - 12) top = Math.max(12, r.top - h - 8);
+  helpPopEl.style.left = left + "px"; helpPopEl.style.top = top + "px";
+}
+document.addEventListener("click", e => {
+  const btn = e.target.closest("[data-help]");
+  if (btn){ e.preventDefault(); e.stopPropagation(); showHelp(btn); return; }
+  if (helpPopEl && !e.target.closest(".help-pop")) closeHelp();
+});
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeHelp(); });
+if (window.matchMedia && window.matchMedia("(hover:hover)").matches){
+  document.addEventListener("mouseover", e => {
+    const btn = e.target.closest("[data-help]");
+    if (btn && helpOpenKey !== btn.dataset.help) showHelp(btn);
+  });
+  document.addEventListener("mouseout", e => {
+    if (e.target.closest("[data-help]") && !e.relatedTarget?.closest?.(".help-pop")) closeHelp();
+  });
+}
+
+/* ---------- v2.0 Band 解讀與學校配對 ---------- */
+function bandOfPct(pct){ return pct <= 100/3 ? 1 : pct <= 200/3 ? 2 : 3; }
+function bandSummary(pct){
+  const band = bandOfPct(pct), dist = Math.min(Math.abs(pct - 100/3), Math.abs(pct - 200/3));
+  const edge = dist <= 5;
+  if (band === 1) return edge ? "以目前成績，孩子較大機會落入 Band 1 邊緣，要守住主科表現。"
+    : pct <= 15 ? "以目前成績，孩子穩居 Band 1 前列，選校可以進取啲。"
+    : "以目前成績，孩子較大機會落入 Band 1。";
+  if (band === 2) return edge && pct < 50 ? "以目前成績，孩子喺 Band 2 前段、接近 Band 1 邊緣，主科再推一推有機會跨組。"
+    : "以目前成績，孩子較大機會落入 Band 2，選校宜以匹配加穩陣為主。";
+  return "以目前成績，孩子較大機會落入 Band 3，建議先鞏固主科基礎，選校以穩陣為先。";
+}
+function bandGapText(pct){
+  const band = bandOfPct(pct);
+  if (band === 1){
+    if (pct <= 100/6) return `已喺 Band 1 前半（約全港前 ${pct.toFixed(0)}%），距離 Band 1 邊緣有 ${(100/3 - pct).toFixed(0)} 個百分位緩衝。`;
+    return `距離 Band 1 中段（約全港前 17%）仲差 ${(pct - 100/6).toFixed(0)} 個百分位；守住唔跌出 Band 1 邊緣（前 33%）最重要。`;
+  }
+  const boundary = band === 2 ? 100/3 : 200/3;
+  return `距離穩入 Band ${band - 1}（約全港前 ${boundary.toFixed(0)}% 以內）仲差 ${(pct - boundary).toFixed(0)} 個百分位。`;
+}
+function targetEstimate(total, scheme){
+  const curStd = total / 38;
+  const targetStd = Math.min(100, Math.ceil((curStd + 0.1) / 5) * 5);
+  if (targetStd <= curStd) return "";
+  const mainWeight = scheme.subjects.filter(x => x.weight >= 4).reduce((a,x) => a + x.weight, 0);
+  const needAvg = (targetStd - curStd) * 38 / mainWeight;
+  return `🎯 反推目標（線性估算）：若以標準化得分 ${targetStd}% 為下一目標，主科平均約需提升 ${needAvg.toFixed(1)} 分。實際派位排名仲受校本調整影響，只作溫習目標參考。`;
+}
+function parseBandRef(ref){
+  if (!ref) return null;
+  const t = String(ref);
+  let m = t.match(/(?:band|組別)\s*([123])/i) || t.match(/^\s*([123])\s*[abc]\b/i) || t.match(/^\s*([123])\s*$/);
+  return m ? Number(m[1]) : null;
+}
+function matchSchools(schools, districts, childBand){
+  const tiers = {reach:[], match:[], safe:[], unknown:[]};
+  for (const s of schools || []){
+    if (s.level !== "secondary" || !districts.has(s.district)) continue;
+    if (s.enrichment?.status === "closed") continue;
+    const b = parseBandRef(s.enrichment?.bandReference);
+    if (!b) tiers.unknown.push(s);
+    else if (b < childBand) tiers.reach.push(s);
+    else if (b === childBand) tiers.match.push(s);
+    else tiers.safe.push(s);
+  }
+  for (const k in tiers) tiers[k].sort((a,b) => a.nameZh.localeCompare(b.nameZh, "zh-HK"));
+  return tiers;
+}
+const matchDistricts = new Set();
+let matchInitDone = false, lastPrimaryResult = null, lastDseResult = null;
+function renderMatchChips(){
+  const el = $("#match-districts"); if (!el) return;
+  el.innerHTML = Object.entries(DISTRICT_NETS).map(([d,nets]) =>
+    `<button type="button" data-match-district="${d}" class="${matchDistricts.has(d) ? "active" : ""}">${d} (${nets}校網)</button>`).join("");
+  el.querySelectorAll("[data-match-district]").forEach(b => b.addEventListener("click", () => {
+    const d = b.dataset.matchDistrict;
+    matchDistricts.has(d) ? matchDistricts.delete(d) : matchDistricts.add(d);
+    renderMatchChips(); renderMatchResults();
+  }));
+}
+function matchCard(s){
+  const e = s.enrichment || {};
+  const moi = e.mediumOfInstruction || (s.mediumOfInstruction || []).join("、");
+  const meta = [s.district, FUNDING_LABEL[s.fundingType] || s.fundingType, moi,
+    e.bandReference ? "Band 參考：" + e.bandReference : ""].filter(Boolean).join(" · ");
+  return `<div class="match-card"><strong>${esc(s.nameZh)}</strong>
+    <div class="meta">${esc(meta)}</div>
+    <div class="actions">
+      <button class="btn small secondary" data-detail-school="${s.id}">查看</button>
+      <button class="btn small ${isTracked("schools", s.id) ? "secondary" : "ghost"}" data-track-school="${s.id}">${isTracked("schools", s.id) ? "已追蹤 ✓" : "＋ 追蹤"}</button>
+    </div></div>`;
+}
+function renderMatchResults(){
+  const box = $("#match-results"); if (!box) return;
+  if (!matchDistricts.size){
+    box.innerHTML = `<div class="empty">👆 先揀一個或多個心儀地區，即刻按孩子 Band 傾向配對中學。</div>`;
+    return;
+  }
+  if (!schoolsLoaded){
+    box.innerHTML = `<div class="empty">${schoolsLoadError ? "學校數據載入失敗，請稍後重新整理再試。" : "正在載入全港學校數據…"}</div>`;
+    return;
+  }
+  const childBand = lastPrimaryResult ? lastPrimaryResult.band : 2;
+  const tiers = matchSchools(DATA.schools, matchDistricts, childBand);
+  const section = (title, list, note) => list.length ? `<div class="match-tier"><h4>${title}（${list.length} 間${list.length > 6 ? "，顯示首 6 間" : ""}）</h4>
+    ${note ? `<p class="source-note">${note}</p>` : ""}
+    <div class="match-list">${list.slice(0,6).map(matchCard).join("")}</div></div>` : "";
+  box.innerHTML =
+    section("🚀 進取（Band 高一級）", tiers.reach, "自行分配或統一派位甲部可以搏一搏，記得同時留穩陣選擇。") +
+    section("🎯 匹配（同 Band）", tiers.match, "同孩子目前傾向最接近，係選校主力。") +
+    section("🛡️ 穩陣（Band 低一級）", tiers.safe, "入讀機會較高，乙部選校建議至少留一至兩間。") +
+    section("📚 Band 參考整理中", tiers.unknown, "呢啲學校嘅 Band 參考仲整理緊（每日更新），可以先撳「查看」睇詳情同深度資料。") ||
+    `<div class="empty">所選地區暫時未有中學數據。</div>`;
+}
+function initMatch(){
+  if (!matchInitDone){
+    matchInitDone = true;
+    const d = profileState?.profile?.district;
+    if (d && DISTRICT_NETS[d]) matchDistricts.add(d);
+  }
+  renderMatchChips(); renderMatchResults();
+}
+
 /* ---------- 呈分試計算機 ---------- */
 const SAMPLE_SCORES = {chinese:[86,88,""], english:[82,85,""], maths:[90,87,""],
   humanities:[84,"",""], science:[88,"",""], physicalEducation:[92,"",""],
@@ -1441,11 +1645,22 @@ function calcPrimary(){
   if (filledAssessments.size < 3) confidence += `；只填了 ${filledAssessments.size}/3 次呈分，之後成績仍可改變結果`;
   $("#band-tendency").textContent = `${band}（約全港前 ${pct.toFixed(0)}% 情景）`;
   $("#band-confidence").textContent = `${source} · ${confidence}`;
+  lastPrimaryResult = {total:Math.round(total), standardized:total / 38, pct,
+    band:bandOfPct(pct), schemeLabel:scheme.label,
+    subjects:Object.fromEntries(bars.map(b => [b.label, Math.round(b.avg * 10) / 10]))};
+  $("#primary-summary").textContent = bandSummary(pct);
+  $("#band-scale").innerHTML = `<div class="band-scale-track">
+      <span class="seg seg1">Band 1</span><span class="seg seg2">Band 2</span><span class="seg seg3">Band 3</span>
+      <span class="pin" style="left:${Math.min(98, Math.max(2, pct))}%" title="孩子位置">📍</span></div>
+    <div class="band-scale-labels"><span>全港前 0%</span><span>33%</span><span>66%</span><span>100%</span></div>
+    <div class="source-note" style="margin-top:6px">${bandGapText(pct)}</div>`;
+  $("#primary-target").textContent = targetEstimate(total, scheme);
+  if (typeof renderMatchResults === "function") renderMatchResults();
   const mains = bars.filter((b,i) => scheme.subjects[i].weight >= 4 && b.avg > 0);
   if (mains.length){
     const weakest = mains.reduce((a,b) => b.avg < a.avg ? b : a);
     const w = scheme.subjects[bars.indexOf(weakest)].weight;
-    $("#primary-leverage").innerHTML = `💡 <strong>提分槓桿提示</strong>：目前最低分主科是「${esc(weakest.label)}」（平均 ${weakest.avg.toFixed(0)} 分，比重 ×${w}）。若該科提升 5 分，加權總分約 +${5 * w} 分（標準化 +${(5 * w / 38).toFixed(2)}%）。`;
+    $("#primary-leverage").innerHTML = `💡 <strong>提分槓桿提示</strong>${helpBtn("leverage")}：目前最低分主科是「${esc(weakest.label)}」（平均 ${weakest.avg.toFixed(0)} 分，比重 ×${w}）。若該科提升 5 分，加權總分約 +${5 * w} 分（標準化 +${(5 * w / 38).toFixed(2)}%）。`;
   } else $("#primary-leverage").textContent = "";
 }
 $("#cohort").addEventListener("change", renderPrimaryInputs);
@@ -1495,9 +1710,9 @@ function renderProgrammeCards(){
     const lo = Math.min(adm.lowerQuartile, score) - 3, hi = Math.max(adm.upperQuartile, score) + 3;
     const pos = v => Math.min(100, Math.max(0, (v - lo) / (hi - lo) * 100));
     const diff = score - adm.median, lqDiff = score - adm.lowerQuartile;
-    const verdict = diff >= 0 ? `高於 Median ${diff.toFixed(1)} 分`
-      : lqDiff >= 0 ? `高於 LQ ${lqDiff.toFixed(1)} 分，距離 Median 差 ${Math.abs(diff).toFixed(1)} 分`
-      : `距離 LQ 差 ${Math.abs(lqDiff).toFixed(1)} 分`;
+    const verdict = diff >= 0 ? `✅ 已高於 Median ${diff.toFixed(1)} 分，較穩陣`
+      : lqDiff >= 0 ? `✅ 已高於 LQ ${lqDiff.toFixed(1)} 分，距離 Median 仲差 ${Math.abs(diff).toFixed(1)} 分`
+      : `⚠️ 距離 LQ 仲差 ${Math.abs(lqDiff).toFixed(1)} 分`;
     return `<div class="prog-card"><strong>${esc(prog.institutionZh)} · ${esc(prog.nameZh)}</strong>
       <span class="source-note">（${esc(prog.jupasCode)} · ${adm.year} 收生分數樣本）</span>
       <div class="score-bar">
@@ -1538,6 +1753,8 @@ function calcDse(){
     total += bonus;
   }
   $("#dse-total").textContent = total.toFixed(1);
+  lastDseResult = {total:Math.round(total * 10) / 10, programme:`${prog.institutionZh} · ${prog.nameZh}`,
+    scaleLabel:profile.label};
 
   const adm = prog.admissionScores[0];
   const gap = total - adm.median;
@@ -1593,6 +1810,7 @@ function defaultProfile(alias = "小孩 A"){
     tracked:{schools:[], tutoring:[]},
     tasks:TASK_TEMPLATES.primary.map((title,i) => ({id:"task-" + (i+1), title, dueDate:"", done:false})),
     records:[],
+    scoreHistory:[],
     customCountdowns:[],
     updatedAt:new Date().toISOString()
   };
@@ -1632,6 +1850,15 @@ function normalizeProfile(raw, fallbackAlias = "小孩 A"){
     .map((x,i) => ({id:String(x.id || "record-" + Date.now() + "-" + i), title:String(x.title).slice(0,80),
       category:ABILITIES.some(a => a.id === x.category) ? x.category : "academic",
       date:String(x.date || "")})) : [];
+  out.scoreHistory = Array.isArray(data.scoreHistory)
+    ? data.scoreHistory.filter(x => x && (x.type === "primary" || x.type === "dse") && Number.isFinite(Number(x.total)))
+        .slice(-60).map((x,i) => ({id:String(x.id || "score-" + i), type:x.type,
+          date:String(x.date || ""), total:Number(x.total),
+          standardized:Number.isFinite(Number(x.standardized)) ? Number(x.standardized) : null,
+          band:[1,2,3].includes(x.band) ? x.band : null,
+          label:String(x.label || "").slice(0,80),
+          subjects:(x.subjects && typeof x.subjects === "object") ? x.subjects : {}}))
+    : [];
   out.customCountdowns = Array.isArray(data.customCountdowns)
     ? data.customCountdowns.filter(x => x && x.title && x.date)
         .map((x,i) => ({id:String(x.id || "cd-" + i), title:String(x.title).slice(0,40), date:String(x.date)}))
@@ -1737,6 +1964,7 @@ function toggleTracked(type, id){
   if (idx >= 0){ list.splice(idx, 1); toast("已移除追蹤。"); }
   else { list.push(id); toast(`已加入「${profileState.profile.alias}」的追蹤清單，可在「我的」查看。`); }
   saveProfile(); renderSchools(); renderTutoring(); renderDashboard();
+  if (typeof renderMatchResults === "function") renderMatchResults();
 }
 document.addEventListener("click", e => {
   const ts = e.target.closest("[data-track-school]");
@@ -1921,6 +2149,33 @@ function renderDashboard(){
     profileState.records = profileState.records.filter(x => x.id !== btn.dataset.recordDelete);
     saveProfile(); renderDashboard();
   }));
+  renderScoreHistory();
+}
+function renderScoreHistory(){
+  const box = $("#score-history-list"); if (!box) return;
+  const list = [...(profileState.scoreHistory || [])].reverse();
+  if (!list.length){
+    box.innerHTML = `<div class="empty">尚未有算分記錄。去算分器計完，撳「存入孩子檔案」就會喺度睇到趨勢。</div>`;
+    return;
+  }
+  const primaries = list.filter(x => x.type === "primary" && x.standardized !== null);
+  let trend = "";
+  if (primaries.length >= 2){
+    const d = primaries[0].standardized - primaries[1].standardized;
+    trend = `<p class="source-note">呈分試標準化得分走勢：最近一次 ${d >= 0 ? "▲ 上升" : "▼ 下跌"} ${Math.abs(d).toFixed(1)} 個百分點（${primaries[1].standardized.toFixed(1)}% → ${primaries[0].standardized.toFixed(1)}%）。</p>`;
+  }
+  box.innerHTML = trend + list.slice(0,8).map(x => `<div class="score-history-item">
+    <div><strong>${x.type === "primary" ? "🎒 呈分試" : "🎓 DSE/JUPAS"}</strong>
+      <div class="task-meta">${esc(x.date)}${x.label ? " · " + esc(x.label) : ""}${x.band ? ` · Band ${x.band} 傾向` : ""}</div></div>
+    <strong>${x.type === "primary" ? x.total.toLocaleString("zh-HK") + " / 3,800" : x.total.toFixed(1) + " 分"}${
+      x.standardized !== null && x.type === "primary" ? `<div class="task-meta">標準化 ${x.standardized.toFixed(1)}%</div>` : ""}</strong>
+  </div>`).join("");
+}
+function saveScoreToProfile(entry){
+  profileState.scoreHistory = profileState.scoreHistory || [];
+  profileState.scoreHistory.push({id:"score-" + Date.now(), date:new Date().toISOString().slice(0,10), ...entry});
+  saveProfile(); renderDashboard();
+  toast(`已存入「${profileState.profile.alias}」檔案（只存本地），可在「我的」睇趨勢。`);
 }
 
 function bindDashboard(){
@@ -2349,9 +2604,9 @@ async function loadSchools(){
     if (!Array.isArray(list) || !list.length) throw new Error("schools empty");
     DATA.schools = list.map(mapSchool);
     schoolsLoaded = true;
-    renderSchools(); renderCompare(); updateTray(); renderDashboard();
+    renderSchools(); renderCompare(); updateTray(); renderDashboard(); renderMatchResults();
   } catch(e){
-    schoolsLoadError = true; renderSchools();
+    schoolsLoadError = true; renderSchools(); renderMatchResults();
   }
 }
 
@@ -2406,7 +2661,19 @@ async function init(){
   });
   renderSchools(); renderTutoring(); renderCompare(); updateTray(); renderDashboard();
   $("#storage-status").textContent = `本地檔案已載入（${storageMode}），修改會自動儲存於此裝置。`;
-  renderPrimaryInputs(); renderDseInputs();
+  renderPrimaryInputs(); renderDseInputs(); initMatch();
+  $("#save-primary-score").addEventListener("click", () => {
+    if (!lastPrimaryResult){ toast("請先輸入呈分成績。"); return; }
+    saveScoreToProfile({type:"primary", total:lastPrimaryResult.total,
+      standardized:Math.round(lastPrimaryResult.standardized * 10) / 10,
+      band:lastPrimaryResult.band, label:lastPrimaryResult.schemeLabel,
+      subjects:lastPrimaryResult.subjects});
+  });
+  $("#save-dse-score").addEventListener("click", () => {
+    if (!lastDseResult){ toast("請先輸入 DSE 等級。"); return; }
+    saveScoreToProfile({type:"dse", total:lastDseResult.total, standardized:null,
+      band:null, label:`${lastDseResult.programme}（${lastDseResult.scaleLabel}）`, subjects:{}});
+  });
 }
 init();
 </script>
