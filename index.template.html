@@ -395,7 +395,7 @@ textarea.copy-edit{width:100%;min-height:150px;padding:12px;border:1.5px solid v
 <header class="topbar">
   <div class="topbar-inner">
     <div class="logo"><span class="logo-mark">升</span>升學全週期</div>
-    <span class="sample-badge">全港官方公開數據 · v2.4</span>
+    <span class="sample-badge">全港官方公開數據 · v2.5</span>
     <button type="button" class="active-child-pill" id="active-child-pill" title="目前孩子，撳去「我的」切換">👧 目前：小孩 A</button>
     <nav class="topnav" aria-label="主導航">
       <button data-nav="home" class="active">首頁</button>
@@ -572,30 +572,47 @@ textarea.copy-edit{width:100%;min-height:150px;padding:12px;border:1.5px solid v
     <div id="calc-dse" hidden>
       <div class="calc-grid">
         <div class="panel">
-          <h3>輸入 DSE 等級<button type="button" class="help-btn" data-help="scale85" aria-label="8.5 分制說明">?</button></h3>
-          <div class="field">
-            <label for="programme">目標課程（樣本）</label>
-            <select id="programme"></select>
-            <div class="source-note" id="programme-formula-note"></div>
-          </div>
-          <div class="grade-grid" id="dse-grades"></div>
+          <h3>輸入 DSE 預計等級<button type="button" class="help-btn" data-help="scale85" aria-label="8.5 分制說明">?</button></h3>
+          <p class="source-note" id="dse-child-note"></p>
+          <div class="grade-grid" id="dse-core-grades"></div>
           <div class="field" style="margin-top:6px">
             <label class="checkline"><input type="checkbox" id="citizenship" checked> 公民與社會發展科達標</label>
           </div>
+          <h4 style="margin:14px 0 6px">選修科（自選，最多 4 科）</h4>
+          <div id="dse-electives"></div>
+          <button type="button" class="btn small secondary" id="add-elective">＋ 加選修科</button>
+          <p class="source-note">支援 M1／M2、應用學習、其他語言等。等級只存本機，收藏課程與差距會同步到「我的」。</p>
+          <h4 style="margin:16px 0 6px">篩選課程</h4>
+          <div class="grade-grid">
+            <div class="field"><label for="prog-institution">院校</label><select id="prog-institution"><option value="">全部院校</option></select></div>
+            <div class="field"><label for="prog-field">興趣範疇</label><select id="prog-field"><option value="">全部範疇</option></select></div>
+            <div class="field"><label for="prog-subject">科目要求／加權</label><select id="prog-subject"><option value="">不限科目</option></select></div>
+            <div class="field"><label for="prog-keyword">關鍵字</label><input type="text" id="prog-keyword" placeholder="課程名／JS 編號"></div>
+          </div>
+          <label class="checkline"><input type="checkbox" id="dse-qualified-only"> 只看已達 LQ 的課程</label>
+          <label class="checkline"><input type="checkbox" id="dse-near-only"> 只看接近（距 Median ≤ 3 分）</label>
+          <p class="source-note">JUPAS 重要日期（參考）：申請一般約 10–12 月、改選於 DSE 放榜後、正式派位約 8 月初。正式日期以 <a href="https://www.jupas.edu.hk" target="_blank" rel="noopener noreferrer">JUPAS 官方網站</a>公布為準。</p>
         </div>
         <div class="panel" aria-live="polite">
           <h3>課程計分結果<button type="button" class="help-btn" data-help="lq" aria-label="LQ Median UQ 說明">?</button></h3>
+          <div class="field"><label for="programme">目標課程</label><select id="programme"></select>
+          <div class="source-note" id="programme-formula-note"></div></div>
           <div class="result-big"><span id="dse-total">—</span> <small id="dse-scale-label"></small></div>
           <div id="dse-gap" class="source-note"></div>
+          <div id="dse-leverage" class="source-note"></div>
           <div id="dse-minreq"></div>
           <table class="detail-table" aria-label="逐科計分明細">
             <thead><tr><th>科目</th><th>等級</th><th>換算</th><th>加權後</th></tr></thead>
             <tbody id="dse-detail"></tbody>
           </table>
-          <div style="margin-top:12px"><button type="button" class="btn small secondary" id="save-dse-score">💾 存入孩子檔案（只存本地）</button></div>
-          <div class="field" style="margin-top:12px"><label class="checkline"><input type="checkbox" id="dse-qualified-only"> 只看分數達標（≥ LQ）的課程</label></div>
+          <div style="margin-top:12px;display:flex;gap:9px;flex-wrap:wrap">
+            <button type="button" class="btn small secondary" id="save-dse-score">💾 存入孩子檔案（只存本地）</button>
+            <button type="button" class="btn small" id="fav-programme">⭐ 收藏目標課程</button>
+          </div>
+          <h4 style="margin:18px 0 6px">真實課程（按差距排序）</h4>
+          <div class="source-note" id="programme-count"></div>
           <div id="programme-cards"></div>
-          <div class="disclaimer">各院校／課程的換算表、科目組合與加權各有不同，不同公式的分數不可直接橫向比較。正式申請請以院校最新公布為準。</div>
+          <div class="disclaimer">課程與收生分數來自 JUPAS／院校官方公開資料，核實日期見每課程；各課程公式不同，分數不可直接橫向比較。未有官方分數的課程標「待更新」，不作估算。正式申請以院校最新公布為準。</div>
         </div>
       </div>
     </div>
@@ -802,6 +819,13 @@ textarea.copy-edit{width:100%;min-height:150px;padding:12px;border:1.5px solid v
           <button class="btn small" id="add-record">加入記錄</button>
           <button class="btn secondary small" data-scroll-resume="1">用這些記錄生成升學履歷</button>
         </div>
+      </div>
+
+      <div class="panel">
+        <h3>🎓 目標課程（JUPAS）</h3>
+        <div id="target-programmes"></div>
+        <p class="source-note">在算分器收藏課程後，這裡會按你輸入的預計等級顯示每門差距。只存本地。</p>
+        <button class="btn secondary small" data-nav="calculators">去 DSE 算分器</button>
       </div>
 
       <div class="panel">
@@ -2165,125 +2189,295 @@ function calcPrimary(){
 $("#cohort").addEventListener("change", renderPrimaryInputs);
 ["school-rank","class-size","percentile"].forEach(id => $("#" + id).addEventListener("input", calcPrimary));
 
-/* ---------- DSE / JUPAS 計算機 ---------- */
-const DSE_SUBJECTS = [
+/* ---------- DSE / JUPAS 真實課程計算機 v2.5 ---------- */
+const DSE_CORE = [
   {id:"chinese", label:"中文", grade:"5"},
   {id:"english", label:"英文", grade:"5*"},
-  {id:"maths", label:"數學", grade:"5"},
-  {id:"elective1", label:"選修一（物理）", grade:"5"},
-  {id:"elective2", label:"選修二（化學）", grade:"4"},
-  {id:"elective3", label:"選修三（生物）", grade:"4"}
+  {id:"maths", label:"數學", grade:"5"}
 ];
-function renderDseInputs(){
-  $("#programme").innerHTML = DATA.programmes.map(p =>
-    `<option value="${p.id}">${esc(p.institutionZh)} · ${esc(p.nameZh)}（${esc(p.jupasCode)}）</option>`).join("");
-  const gradeOptions = sel => ["", "5**","5*","5","4","3","2","1"].map(g =>
-    `<option value="${g}" ${g === sel ? "selected" : ""}>${g || "未修讀"}</option>`).join("");
-  $("#dse-grades").innerHTML = DSE_SUBJECTS.map(s => `<div class="field">
-    <label for="grade-${s.id}">${esc(s.label)}</label>
-    <select id="grade-${s.id}" data-dse-subject="${s.id}">${gradeOptions(s.grade)}</select></div>`).join("");
-  $("#programme").addEventListener("change", calcDse);
-  $("#citizenship").addEventListener("change", calcDse);
-  $$("[data-dse-subject]").forEach(sel => sel.addEventListener("change", calcDse));
-  calcDse();
+const ELECTIVE_SUBJECTS = [
+  ["physics","物理"],["chemistry","化學"],["biology","生物"],["economics","經濟"],
+  ["geography","地理"],["history","歷史"],["chineseHistory","中國歷史"],
+  ["bafs","企業、會計與財務概論"],["ict","資訊及通訊科技"],
+  ["m1","數學延伸 M1"],["m2","數學延伸 M2"],
+  ["appliedLearning","應用學習"],["otherLanguage","其他語言"],
+  ["visualArts","視覺藝術"],["music","音樂"],["pe","體育"],
+  ["dt","設計與應用科技"],["ths","旅遊與款待"],["litChinese","中國文學"],["litEnglish","英語文學"]
+];
+const SUBJECT_LABEL = Object.fromEntries([...DSE_CORE.map(s=>[s.id,s.label]), ...ELECTIVE_SUBJECTS, ["elective","選修科"]]);
+const SCALE_GRADES = {
+  "8.5":{"5**":8.5,"5*":7,"5":5.5,"4":4,"3":3,"2":2,"1":1},
+  "7":{"5**":7,"5*":6,"5":5,"4":4,"3":3,"2":2,"1":1}
+};
+const GRADE_ORDER = ["1","2","3","4","5","5*","5**"];
+function progScale(prog){ return SCALE_GRADES[String(prog.scale)] ? String(prog.scale) : "8.5"; }
+function currentDseGrades(){
+  const electives = $$("#dse-electives .elective-row").map(row => ({
+    subject:row.querySelector(".elective-subject").value,
+    grade:row.querySelector(".elective-grade").value
+  })).filter(x => x.subject && x.grade);
+  return {
+    chinese:$("#grade-chinese")?.value || "", english:$("#grade-english")?.value || "",
+    maths:$("#grade-maths")?.value || "", citizenship:$("#citizenship")?.checked !== false,
+    electives
+  };
 }
-function programmeScore(prog){
-  const profile = DATA.calculatorConfigs.dseJupas.gradeConversionProfiles
-    .find(x => x.id === prog.conversionProfileId);
-  const weights = prog.formula.subjectWeights || {};
-  const entries = DSE_SUBJECTS.map(s => {
-    const grade = $("#grade-" + s.id)?.value;
-    if (!grade) return null;
-    return profile.grades[grade] * (weights[s.id] || 1);
-  }).filter(v => v !== null).sort((a,b) => b - a);
-  let total = entries.slice(0,5).reduce((a,v) => a + v, 0);
-  if (entries.length > 5 && prog.formula.sixthSubjectBonus)
-    total += Math.min(entries[5] * 0.1, total * prog.formula.sixthSubjectBonus.maxPercentOfBest5 / 100);
-  return total;
+function gradeEntries(grades, prog){
+  const table = SCALE_GRADES[progScale(prog)];
+  const weights = prog.formula?.weights || {};
+  const mk = (id, grade, isElective) => {
+    if (!grade || table[grade] === undefined) return null;
+    const weight = weights[id] ?? (isElective ? (weights.elective ?? 1) : 1);
+    return {id, label:SUBJECT_LABEL[id] || id, grade, converted:table[grade],
+      weight, weighted:table[grade] * weight, isElective:!!isElective};
+  };
+  return [
+    mk("chinese", grades.chinese), mk("english", grades.english), mk("maths", grades.maths),
+    ...grades.electives.map(e => mk(e.subject, e.grade, true))
+  ].filter(Boolean);
 }
-function renderProgrammeCards(){
-  const qualifiedOnly = $("#dse-qualified-only")?.checked;
-  const cards = DATA.programmes.map(prog => {
-    const adm = prog.admissionScores[0], score = programmeScore(prog);
-    if (qualifiedOnly && score < adm.lowerQuartile) return "";
-    const lo = Math.min(adm.lowerQuartile, score) - 3, hi = Math.max(adm.upperQuartile, score) + 3;
-    const pos = v => Math.min(100, Math.max(0, (v - lo) / (hi - lo) * 100));
-    const diff = score - adm.median, lqDiff = score - adm.lowerQuartile;
-    const verdict = diff >= 0 ? `✅ 已高於 Median ${diff.toFixed(1)} 分，較穩陣`
-      : lqDiff >= 0 ? `✅ 已高於 LQ ${lqDiff.toFixed(1)} 分，距離 Median 仲差 ${Math.abs(diff).toFixed(1)} 分`
-      : `⚠️ 距離 LQ 仲差 ${Math.abs(lqDiff).toFixed(1)} 分`;
-    return `<div class="prog-card"><strong>${esc(prog.institutionZh)} · ${esc(prog.nameZh)}</strong>
-      <span class="source-note">（${esc(prog.jupasCode)} · ${adm.year} 收生分數樣本）</span>
-      <div class="score-bar">
-        <span class="tick" style="left:${pos(adm.lowerQuartile)}%"><span>LQ ${adm.lowerQuartile}</span></span>
-        <span class="tick" style="left:${pos(adm.median)}%"><span>Median ${adm.median}</span></span>
-        <span class="tick" style="left:${pos(adm.upperQuartile)}%"><span>UQ ${adm.upperQuartile}</span></span>
-        <span class="me" style="left:${pos(score)}%" title="你的位置">📍</span>
-      </div>
-      <div class="source-note">📍 你的位置：${score.toFixed(1)} 分 · ${verdict}</div></div>`;
-  }).join("");
-  $("#programme-cards").innerHTML = cards || `<div class="empty">未有達 LQ 的課程，試下提升成績或取消過濾。</div>`;
-}
-function calcDse(){
-  const prog = DATA.programmes.find(p => p.id === $("#programme").value) || DATA.programmes[0];
-  const profile = DATA.calculatorConfigs.dseJupas.gradeConversionProfiles
-    .find(x => x.id === prog.conversionProfileId);
-  const weights = prog.formula.subjectWeights || {};
-  $("#programme-formula-note").textContent =
-    `公式：Best 5 · ${profile.label}` +
-    (Object.keys(weights).length ? ` · 加權：${Object.entries(weights).map(([k,v]) => `${k} ×${v}`).join("、")}` : " · 無科目加權") +
-    (prog.formula.sixthSubjectBonus ? ` · 第 6 科加分上限 ${prog.formula.sixthSubjectBonus.maxPercentOfBest5}%（樣本公式）` : "");
-  $("#dse-scale-label").textContent = `分（${profile.label} · Best 5）`;
-
-  const entries = DSE_SUBJECTS.map(s => {
-    const grade = $("#grade-" + s.id).value;
-    if (!grade) return null;
-    const converted = profile.grades[grade];
-    const weight = weights[s.id] || 1;
-    return {...s, grade, converted, weight, weighted: converted * weight};
-  }).filter(Boolean).sort((a,b) => b.weighted - a.weighted);
-
-  const best5 = entries.slice(0,5);
-  let total = best5.reduce((a,e) => a + e.weighted, 0);
+function programmeScore(prog, grades){
+  const entries = gradeEntries(grades, prog).sort((a,b) => b.weighted - a.weighted);
+  const type = prog.formula?.type || "best5";
+  let counted, rest;
+  if (type === "best6"){ counted = entries.slice(0,6); rest = entries.slice(6); }
+  else if (type === "best4"){ counted = entries.slice(0,4); rest = entries.slice(4); }
+  else if (type === "chinese+english+best3"){
+    const fixed = entries.filter(e => e.id === "chinese" || e.id === "english");
+    const others = entries.filter(e => e.id !== "chinese" && e.id !== "english")
+      .sort((a,b) => b.weighted - a.weighted);
+    counted = [...fixed, ...others.slice(0,3)]; rest = others.slice(3);
+  }
+  else if (type === "4C+2X" || type === "3C+2X" || type === "corePlusElectives"){
+    const core = entries.filter(e => !e.isElective);
+    const ele = entries.filter(e => e.isElective).sort((a,b) => b.weighted - a.weighted);
+    counted = [...core, ...ele.slice(0,2)]; rest = ele.slice(2);
+  } else { counted = entries.slice(0,5); rest = entries.slice(5); }
+  let total = counted.reduce((a,e) => a + e.weighted, 0);
   let bonus = 0;
-  if (entries.length > 5 && prog.formula.sixthSubjectBonus){
-    bonus = Math.min(entries[5].converted * 0.1,
-      total * prog.formula.sixthSubjectBonus.maxPercentOfBest5 / 100);
+  if (prog.formula?.bonusSixth && rest.length && type !== "best6"){
+    bonus = Math.round(rest[0].converted * 0.1 * 100) / 100;
     total += bonus;
   }
-  $("#dse-total").textContent = total.toFixed(1);
-  lastDseResult = {total:Math.round(total * 10) / 10, programme:`${prog.institutionZh} · ${prog.nameZh}`,
-    scaleLabel:profile.label};
-
-  const adm = prog.admissionScores[0];
-  const gap = total - adm.median;
-  $("#dse-gap").textContent =
-    `${adm.year} 年收生分數（樣本）：中位數 ${adm.median} · 下四分位 ${adm.lowerQuartile} · 上四分位 ${adm.upperQuartile}。` +
-    `你的分數${gap >= 0 ? "高於" : "低於"}中位數 ${Math.abs(gap).toFixed(1)} 分。`;
-
-  const req = prog.minimumRequirements;
-  const gradeOf = id => $("#grade-" + id).value;
-  const meets = (id, min) => GRADE_RANK[gradeOf(id)] >= GRADE_RANK[min];
-  const electivesOk = DSE_SUBJECTS.filter(s => s.id.startsWith("elective"))
-    .filter(s => GRADE_RANK[gradeOf(s.id)] >= 3).length >= req.electivesAtLevel3;
+  const factor = prog.formula?.scoreFactor || 1;
+  return {total:Math.round(total*factor*100)/100, counted, rest,
+    bonus:Math.round(bonus*factor*100)/100, entries};
+}
+function progGap(prog, grades){
+  const {total} = programmeScore(prog, grades);
+  return {total,
+    toLq: prog.lq == null ? null : Math.round((total - prog.lq)*100)/100,
+    toMedian: prog.median == null ? null : Math.round((total - prog.median)*100)/100};
+}
+function leverageHint(prog, grades){
+  const base = programmeScore(prog, grades).total;
+  const candidates = [];
+  const tryUp = (label, mutate) => {
+    const g = JSON.parse(JSON.stringify(grades)); mutate(g);
+    const gain = Math.round((programmeScore(prog, g).total - base)*100)/100;
+    if (gain > 0) candidates.push({label, gain});
+  };
+  for (const core of DSE_CORE){
+    const idx = GRADE_ORDER.indexOf(grades[core.id]);
+    if (idx >= 0 && idx < GRADE_ORDER.length - 1)
+      tryUp(`${core.label} ${grades[core.id]}→${GRADE_ORDER[idx+1]}`, g => g[core.id] = GRADE_ORDER[idx+1]);
+  }
+  grades.electives.forEach((e,i) => {
+    const idx = GRADE_ORDER.indexOf(e.grade);
+    if (idx >= 0 && idx < GRADE_ORDER.length - 1)
+      tryUp(`${SUBJECT_LABEL[e.subject] || e.subject} ${e.grade}→${GRADE_ORDER[idx+1]}`,
+        g => g.electives[i].grade = GRADE_ORDER[idx+1]);
+  });
+  candidates.sort((a,b) => b.gain - a.gain);
+  return candidates[0] || null;
+}
+function filteredProgrammes(grades){
+  const inst = $("#prog-institution")?.value || "", field = $("#prog-field")?.value || "";
+  const subj = $("#prog-subject")?.value || "", kw = ($("#prog-keyword")?.value || "").trim().toLowerCase();
+  const qualifiedOnly = $("#dse-qualified-only")?.checked, nearOnly = $("#dse-near-only")?.checked;
+  return DATA.programmes.filter(prog => {
+    if (inst && prog.institution !== inst) return false;
+    if (field && prog.field !== field) return false;
+    if (subj && !(prog.formula?.weights?.[subj] || (prog.requirements?.electives || "").includes(SUBJECT_LABEL[subj] || subj))) return false;
+    if (kw && !(`${prog.nameZh} ${prog.nameEn || ""} ${prog.jupasCode} ${prog.institutionZh}`.toLowerCase().includes(kw))) return false;
+    const gap = progGap(prog, grades);
+    if (qualifiedOnly && !(gap.toLq !== null && gap.toLq >= 0)) return false;
+    if (nearOnly && !(gap.toMedian !== null && gap.toMedian >= -3)) return false;
+    return true;
+  }).sort((a,b) => {
+    const ga = progGap(a, grades).toMedian, gb = progGap(b, grades).toMedian;
+    if (ga === null && gb === null) return 0;
+    if (ga === null) return 1; if (gb === null) return -1;
+    return Math.abs(ga) - Math.abs(gb);
+  });
+}
+function isFavProgramme(code){ return (profileState.targetProgrammes || []).includes(code); }
+function toggleFavProgramme(code){
+  profileState.targetProgrammes = profileState.targetProgrammes || [];
+  const i = profileState.targetProgrammes.indexOf(code);
+  if (i >= 0) profileState.targetProgrammes.splice(i,1);
+  else profileState.targetProgrammes.push(code);
+  saveProfile(); renderTargetProgrammes(); calcDse(false);
+  toast(i >= 0 ? `已取消收藏（${profileState.profile.alias}）` : `已收藏到「${profileState.profile.alias}」目標課程`);
+}
+function progCardHtml(prog, grades){
+  const gap = progGap(prog, grades), fav = isFavProgramme(prog.jupasCode);
+  let bar = `<div class="source-note">收生分數：待更新（未有官方 LQ／Median，不作估算）</div>`;
+  if (prog.lq != null && prog.median != null){
+    const hiRef = prog.uq ?? prog.median + 3;
+    const lo = Math.min(prog.lq, gap.total) - 3, hi = Math.max(hiRef, gap.total) + 3;
+    const pos = v => Math.min(100, Math.max(0, (v - lo) / (hi - lo) * 100));
+    const verdict = gap.toMedian >= 0 ? `✅ 已高於 Median ${gap.toMedian.toFixed(1)} 分，較穩陣`
+      : gap.toLq >= 0 ? `✅ 已高於 LQ ${gap.toLq.toFixed(1)} 分，距離 Median 仲差 ${Math.abs(gap.toMedian).toFixed(1)} 分`
+      : `⚠️ 距離 LQ 仲差 ${Math.abs(gap.toLq).toFixed(1)} 分`;
+    bar = `<div class="score-bar">
+        <span class="tick" style="left:${pos(prog.lq)}%"><span>LQ ${prog.lq}</span></span>
+        <span class="tick" style="left:${pos(prog.median)}%"><span>Median ${prog.median}</span></span>
+        ${prog.uq != null ? `<span class="tick" style="left:${pos(prog.uq)}%"><span>UQ ${prog.uq}</span></span>` : ""}
+        <span class="me" style="left:${pos(gap.total)}%" title="你的位置">📍</span>
+      </div>
+      <div class="source-note">📍 你的分數：${gap.total.toFixed(1)}（${progScale(prog)} 分制 · ${esc(prog.scoreYear || "")} 收生）· ${verdict}</div>`;
+  }
+  const req = prog.requirements || {};
+  return `<div class="prog-card">
+    <strong>${esc(prog.institutionZh)} · ${esc(prog.nameZh)}</strong>
+    <span class="source-note">（${esc(prog.jupasCode)} · ${esc(prog.field || "")}）</span>
+    <button type="button" class="btn small ${fav ? "" : "secondary"}" data-fav-prog="${esc(prog.jupasCode)}" style="float:right">${fav ? "⭐ 已收藏" : "☆ 收藏"}</button>
+    ${bar}
+    <div class="source-note">要求：中${esc(req.chinese || "待更新")} 英${esc(req.english || "待更新")} 數${esc(req.maths || "待更新")} · ${esc(req.electives || "選修要求待更新")} · 學額：${prog.quota ?? "待更新"}</div>
+    ${prog.intro ? `<div class="source-note">${esc(prog.intro)}${prog.careers ? " 就業：" + esc(prog.careers) : ""}</div>` : ""}
+    <div class="source-note">${prog.url ? `<a href="${esc(prog.url)}" target="_blank" rel="noopener noreferrer">官方資料 ↗</a> · ` : ""}核實：${esc(prog.verifiedAt || "待更新")}</div>
+  </div>`;
+}
+function renderProgrammeCards(grades){
+  const list = filteredProgrammes(grades);
+  $("#programme-count").textContent = `共 ${list.length} 門真實課程（全庫 ${DATA.programmes.length} 門 · 9 間 JUPAS 院校），顯示首 ${Math.min(60, list.length)} 門，按距離 Median 排序。`;
+  $("#programme-cards").innerHTML = list.slice(0,60).map(p => progCardHtml(p, grades)).join("")
+    || `<div class="empty">未有符合篩選的課程，試下放寬條件。</div>`;
+  $$("#programme-cards [data-fav-prog]").forEach(b =>
+    b.addEventListener("click", () => toggleFavProgramme(b.dataset.favProg)));
+}
+function electiveRowHtml(selSubject, selGrade){
+  const gradeOptions = ["5**","5*","5","4","3","2","1"].map(g =>
+    `<option value="${g}" ${g === selGrade ? "selected" : ""}>${g}</option>`).join("");
+  return `<div class="elective-row grade-grid" style="margin-bottom:8px">
+    <div class="field"><label>選修科</label><select class="elective-subject">
+      ${ELECTIVE_SUBJECTS.map(([id,label]) => `<option value="${id}" ${id === selSubject ? "selected" : ""}>${label}</option>`).join("")}
+    </select></div>
+    <div class="field"><label>預計等級</label><select class="elective-grade">${gradeOptions}</select></div>
+    <button type="button" class="btn small ghost remove-elective" aria-label="移除選修科">✕</button>
+  </div>`;
+}
+function bindElectiveRows(){
+  $$("#dse-electives .elective-row").forEach(row => {
+    row.querySelectorAll("select").forEach(sel => sel.addEventListener("change", () => calcDse()));
+    row.querySelector(".remove-elective").addEventListener("click", () => { row.remove(); calcDse(); });
+  });
+}
+function renderDseInputs(){
+  const saved = profileState.dseGrades;
+  const coreGrades = saved || {chinese:"5", english:"5*", maths:"5", citizenship:true,
+    electives:[{subject:"physics",grade:"5"},{subject:"chemistry",grade:"4"},{subject:"biology",grade:"4"}]};
+  const gradeOptions = sel => ["", "5**","5*","5","4","3","2","1"].map(g =>
+    `<option value="${g}" ${g === sel ? "selected" : ""}>${g || "未修讀"}</option>`).join("");
+  $("#dse-core-grades").innerHTML = DSE_CORE.map(s => `<div class="field">
+    <label for="grade-${s.id}">${esc(s.label)}</label>
+    <select id="grade-${s.id}" data-dse-subject="${s.id}">${gradeOptions(coreGrades[s.id])}</select></div>`).join("");
+  $("#citizenship").checked = coreGrades.citizenship !== false;
+  $("#dse-electives").innerHTML = (coreGrades.electives?.length ? coreGrades.electives
+    : [{subject:"physics",grade:"5"}]).map(e => electiveRowHtml(e.subject, e.grade)).join("");
+  bindElectiveRows();
+  const insts = [...new Map(DATA.programmes.map(p => [p.institution, p.institutionZh])).entries()];
+  $("#prog-institution").innerHTML = `<option value="">全部院校</option>` +
+    insts.map(([id,zh]) => `<option value="${esc(id)}">${esc(zh)}</option>`).join("");
+  const fields = [...new Set(DATA.programmes.map(p => p.field).filter(Boolean))];
+  $("#prog-field").innerHTML = `<option value="">全部範疇</option>` +
+    fields.map(f => `<option value="${esc(f)}">${esc(f)}</option>`).join("");
+  $("#prog-subject").innerHTML = `<option value="">不限科目</option>` +
+    ELECTIVE_SUBJECTS.map(([id,label]) => `<option value="${id}">${label}</option>`).join("");
+  $("#programme").innerHTML = DATA.programmes.map(p =>
+    `<option value="${esc(p.jupasCode)}">${esc(p.institutionZh)} · ${esc(p.nameZh)}（${esc(p.jupasCode)}）</option>`).join("");
+  ["#programme","#prog-institution","#prog-field","#prog-subject"].forEach(sel =>
+    $(sel).addEventListener("change", () => calcDse()));
+  $("#prog-keyword").addEventListener("input", () => calcDse(false));
+  ["#citizenship","#dse-qualified-only","#dse-near-only"].forEach(sel =>
+    $(sel).addEventListener("change", () => calcDse()));
+  $$("[data-dse-subject]").forEach(sel => sel.addEventListener("change", () => calcDse()));
+  $("#add-elective").addEventListener("click", () => {
+    if ($$("#dse-electives .elective-row").length >= 4){ toast("最多 4 科選修。"); return; }
+    $("#dse-electives").insertAdjacentHTML("beforeend", electiveRowHtml("economics","4"));
+    bindElectiveRows(); calcDse();
+  });
+  $("#fav-programme").addEventListener("click", () => {
+    const code = $("#programme").value; if (code) toggleFavProgramme(code);
+  });
+  calcDse(false);
+}
+function calcDse(saveGrades = true){
+  if (!DATA.programmes.length) return;
+  const grades = currentDseGrades();
+  if (saveGrades){ profileState.dseGrades = grades; saveProfile(); }
+  const note = $("#dse-child-note");
+  if (note) note.textContent = `👧 正在為「${profileState.profile.alias}」計算，收藏與等級存入此檔案。`;
+  const prog = DATA.programmes.find(p => p.jupasCode === $("#programme").value) || DATA.programmes[0];
+  const result = programmeScore(prog, grades);
+  const weights = prog.formula?.weights || {};
+  $("#programme-formula-note").textContent =
+    `公式：${prog.formula?.type || "best5"} · ${progScale(prog)} 分制` +
+    (Object.keys(weights).length ? ` · 加權：${Object.entries(weights).map(([k,v]) => `${SUBJECT_LABEL[k] || k} ×${v}`).join("、")}` : " · 無科目加權") +
+    (prog.formula?.bonusSixth ? " · 第六科加分（約第 6 科換算分 10%）" : "") +
+    (prog.formula?.note ? ` · ${prog.formula.note}` : "");
+  $("#dse-scale-label").textContent = `分（${progScale(prog)} 分制）`;
+  $("#dse-total").textContent = result.total.toFixed(1);
+  lastDseResult = {total:Math.round(result.total*10)/10,
+    programme:`${prog.institutionZh} · ${prog.nameZh}`, scaleLabel:`${progScale(prog)} 分制`};
+  const gap = progGap(prog, grades);
+  $("#dse-gap").textContent = prog.median != null
+    ? `${prog.scoreYear || ""} 收生：Median ${prog.median} · LQ ${prog.lq ?? "待更新"}${prog.uq != null ? " · UQ " + prog.uq : ""}。你${gap.toMedian >= 0 ? "高於" : "低於"} Median ${Math.abs(gap.toMedian).toFixed(1)} 分。申請一般約 10–12 月，改選於放榜後，以 JUPAS 官方公布為準。`
+    : "此課程收生分數待更新（未有官方 LQ／Median，不作估算）。";
+  const lev = leverageHint(prog, grades);
+  $("#dse-leverage").innerHTML = lev
+    ? `💡 提分槓桿：<strong>${esc(lev.label)}</strong> 對此課程最有效，約 +${lev.gain.toFixed(1)} 分。` : "";
+  const req = prog.requirements || {};
+  const meets = (grade, min) => min && GRADE_RANK[grade] >= GRADE_RANK[min];
+  const electivesOk = grades.electives.filter(e => GRADE_RANK[e.grade] >= 3).length >= 2;
   const checks = [
-    ["中文達 " + req.chinese + " 級", meets("chinese", req.chinese)],
-    ["英文達 " + req.english + " 級", meets("english", req.english)],
-    ["數學達 " + req.maths + " 級", meets("maths", req.maths)],
-    ["公民科達標", $("#citizenship").checked],
-    [`${req.electivesAtLevel3} 科選修達 3 級`, electivesOk]
+    [`中文達 ${req.chinese || "?"} 級`, meets(grades.chinese, req.chinese)],
+    [`英文達 ${req.english || "?"} 級`, meets(grades.english, req.english)],
+    [`數學達 ${req.maths || "?"} 級`, meets(grades.maths, req.maths)],
+    ["公民科達標", grades.citizenship],
+    ["2 科選修達 3 級", electivesOk]
   ];
   $("#dse-minreq").innerHTML = `<div class="band-box"><strong>${
-    checks.every(c => c[1]) ? "已符合最低入學要求（樣本）" : "未符合最低入學要求（樣本）"}</strong>
-    <div class="source-note">${checks.map(c => `${c[1] ? "✓" : "✗"} ${esc(c[0])}`).join("　")}</div></div>`;
-
-  $("#dse-detail").innerHTML = entries.map((e,i) => `<tr>
-    <td>${esc(e.label)}${e.weight !== 1 ? ` <span class="weight-pill">×${e.weight}</span>` : ""}</td>
-    <td>${esc(e.grade)}</td><td>${e.converted}</td>
-    <td class="${i < 5 ? "counted" : "not-counted"}">${e.weighted.toFixed(1)}${i < 5 ? " ✓" : "（第 6 科）"}</td></tr>`).join("")
-    + (bonus ? `<tr><td colspan="3">第 6 科加分（樣本公式）</td><td class="counted">+${bonus.toFixed(1)}</td></tr>` : "");
-  renderProgrammeCards();
+    checks.every(c => c[1]) ? "已符合基本入學要求" : "未符合基本入學要求"}</strong>
+    <div class="source-note">${checks.map(c => `${c[1] ? "✓" : "✗"} ${esc(c[0])}`).join("　")}${req.electives ? " · " + esc(req.electives) : ""}</div></div>`;
+  const countedIds = new Set(result.counted.map(e => e.id + e.grade));
+  $("#dse-detail").innerHTML = result.entries.sort((a,b) => b.weighted - a.weighted).map(e => {
+    const counted = result.counted.includes(e);
+    return `<tr><td>${esc(e.label)}${e.weight !== 1 ? ` <span class="weight-pill">×${e.weight}</span>` : ""}</td>
+      <td>${esc(e.grade)}</td><td>${e.converted}</td>
+      <td class="${counted ? "counted" : "not-counted"}">${e.weighted.toFixed(1)}${counted ? " ✓" : "（未計入）"}</td></tr>`;
+  }).join("") + (result.bonus ? `<tr><td colspan="3">第六科加分</td><td class="counted">+${result.bonus.toFixed(1)}</td></tr>` : "");
+  $("#fav-programme").textContent = isFavProgramme(prog.jupasCode) ? "⭐ 已收藏目標課程" : "⭐ 收藏目標課程";
+  renderProgrammeCards(grades);
 }
+function renderTargetProgrammes(){
+  const box = $("#target-programmes"); if (!box) return;
+  const codes = profileState.targetProgrammes || [];
+  if (!codes.length){
+    box.innerHTML = `<div class="empty">「${esc(profileState.profile.alias)}」未收藏目標課程。去算分器揀課程撳「收藏」。</div>`;
+    return;
+  }
+  const grades = profileState.dseGrades || {chinese:"",english:"",maths:"",citizenship:true,electives:[]};
+  box.innerHTML = codes.map(code => {
+    const prog = DATA.programmes.find(p => p.jupasCode === code);
+    if (!prog) return `<div class="prog-card">${esc(code)}（課程資料待更新）</div>`;
+    return progCardHtml(prog, grades);
+  }).join("");
+  $$("#target-programmes [data-fav-prog]").forEach(b =>
+    b.addEventListener("click", () => toggleFavProgramme(b.dataset.favProg)));
+}
+
 
 /* ---------- 模組 B：小孩 A 本地檔案（IndexedDB + LocalStorage 後備） ---------- */
 const PROFILE_KEY = "child-profiles-v2";
@@ -2492,7 +2686,9 @@ function taskTemplateForChild(child){
   const byGrade = {
     n:["整理心儀 N 班／幼稚園清單","留意 K1 報名與註冊證申請時間","安排參觀校園"],
     k3:TASK_TEMPLATES.kindergarten, p5:TASK_TEMPLATES.primary, p6:TASK_TEMPLATES.primary,
-    s6:TASK_TEMPLATES.secondary
+    s4:["確認選修科組合與目標課程科目要求","建立校本評核（SBA）時間表","用 DSE 算分器收藏 5–10 門目標課程","參加大學資訊日了解課程"],
+    s5:["跟進校本評核進度與模擬試成績","用算分器更新預計等級與目標課程差距","準備學習歷程檔案與活動記錄","留意 JUPAS 申請時間表（中六約 10–12 月）","了解非 JUPAS／副學位／職專後備方案"],
+    s6:["完成 JUPAS 申請與課程排位（約 10–12 月）","確認 DSE 報考科目與校本評核呈交","DSE 模擬試後更新目標課程差距","DSE 開考（約 4–5 月）","放榜後按成績改選課程（約 7 月）","查 JUPAS 正式派位並確認學位（約 8 月）","如需覆核成績，留意考評局覆核申請限期"]
   };
   return byGrade[grade] || TASK_TEMPLATES[stageOfChild(child)] || TASK_TEMPLATES.primary;
 }
@@ -2507,6 +2703,8 @@ function defaultProfile(alias = "小孩 A"){
     tasks:TASK_TEMPLATES.primary.map((title,i) => ({id:"task-" + (i+1), title, dueDate:"", done:false})),
     records:[],
     scoreHistory:[],
+    targetProgrammes:[],
+    dseGrades:null,
     customCountdowns:[],
     updatedAt:new Date().toISOString()
   };
@@ -2565,6 +2763,15 @@ function normalizeProfile(raw, fallbackAlias = "小孩 A"){
           classSize:Number.isFinite(Number(x.classSize)) && Number(x.classSize) > 0 ? Number(x.classSize) : null,
           subjects:(x.subjects && typeof x.subjects === "object") ? x.subjects : {}}))
     : [];
+  out.targetProgrammes = Array.isArray(data.targetProgrammes)
+    ? [...new Set(data.targetProgrammes.filter(x => typeof x === "string"))].slice(0, 30) : [];
+  out.dseGrades = (data.dseGrades && typeof data.dseGrades === "object") ? {
+    chinese:String(data.dseGrades.chinese || ""), english:String(data.dseGrades.english || ""),
+    maths:String(data.dseGrades.maths || ""), citizenship:data.dseGrades.citizenship !== false,
+    electives:Array.isArray(data.dseGrades.electives)
+      ? data.dseGrades.electives.filter(x => x && x.subject).slice(0,4)
+          .map(x => ({subject:String(x.subject), grade:String(x.grade || "")})) : []
+  } : null;
   out.customCountdowns = Array.isArray(data.customCountdowns)
     ? data.customCountdowns.filter(x => x && x.title && x.date)
         .map((x,i) => ({id:String(x.id || "cd-" + i), title:String(x.title).slice(0,40), date:String(x.date)}))
@@ -2750,7 +2957,10 @@ function addChild(){
 const OFFICIAL_LINKS = {
   edb:["教育局", "https://www.edb.gov.hk"],
   hkeaa:["考評局", "https://www.hkeaa.edu.hk"],
-  jupas:["JUPAS", "https://www.jupas.edu.hk"]
+  jupas:["JUPAS", "https://www.jupas.edu.hk"],
+  eapp:["E-APP 專上課程電子預先報名平台", "https://www.eapp.gov.hk"],
+  vtc:["職業訓練局 VTC", "https://www.vtc.edu.hk"],
+  ipas:["教育局國際及專業教育", "https://www.edb.gov.hk"]
 };
 const KEY_DATES = {
   pre_nursery:[["K1 報名（參考）",9,1,"edb"],["幼稚園註冊證申請（參考）",9,15,"edb"]],
@@ -2910,7 +3120,7 @@ function renderDashboard(){
     ? "在左邊填入目標日期（YYYY-MM-DD）開始倒數。"
     : days >= 0 ? `距離「${p.targetLabel}」（${p.targetDate}）` : `「${p.targetLabel}」日期已過，請更新目標。`;
 
-  renderKeyDates(); renderPortfolio();
+  renderKeyDates(); renderPortfolio(); renderTargetProgrammes();
   const done = profileState.tasks.filter(x => x.done).length;
   const pct = profileState.tasks.length ? Math.round(done / profileState.tasks.length * 100) : 0;
   $("#task-progress-fill").style.width = pct + "%";
@@ -3416,7 +3626,19 @@ const GUIDES = [
   tasks:["列出接送範圍內 3–5 間幼稚園並加入追蹤","逐間查校車路線、車程與收費","比較師生比、半日／全日學費","參加開放日觀察教學理念是否合適","按預算與時段收窄短名單"]},
  {id:"dse", src:"jupas", stage:"secondary", icon:"🎓", title:"DSE / JUPAS 升大學指南", sub:"選科、計分、排位策略",
   body:`<p><b>1. JUPAS 申請</b>：中六學生經大學聯合招生辦法申請 9 間院校課程，按課程計分公式（8.5 分制／7 分制、加權、最佳五科等）排序。</p><p><b>2. 計分</b>：用本網站 DSE/JUPAS 計分器對比目標課程歷年 LQ／Median／UQ，留意最低入學要求。</p><p><b>3. 排位</b>：Band A 填最心儀課程，兼顧穩陣選擇；放榜後可改選。</p><p><b>4. 其他出路</b>：自資學位、副學位、職業專才教育、海外升學同樣值得了解。</p><p class="source-note">課程要求與日期以 JUPAS 及各院校公布為準。</p>`,
-  tasks:["用 DSE/JUPAS 計分器對比目標課程收生分數","列出心儀課程並查最低入學要求","完成 JUPAS 申請與課程排位","準備個人陳述與比賽／活動記錄","DSE 放榜後按成績改選課程","查 JUPAS 放榜結果並確認學位"]}
+  tasks:["用 DSE/JUPAS 計分器對比目標課程收生分數","列出心儀課程並查最低入學要求","完成 JUPAS 申請與課程排位","準備個人陳述與比賽／活動記錄","DSE 放榜後按成績改選課程","查 JUPAS 放榜結果並確認學位"]},
+ {id:"nonjupas", src:"eapp", stage:"secondary", icon:"🏛️", title:"非 JUPAS 自資學位資料頁", sub:"自資院校、E-APP 預先報名",
+  body:`<p><b>適合邊類學生</b>：想讀特定專業（如護理、設計、商科）、預計分數接近但未必入到 JUPAS 課程，或想多一個後備選擇的學生。</p><p><b>途徑</b>：經 E-APP 專上課程電子預先報名平台一次過報多間自資院校課程，或直接向院校申請；部分課程有面試。</p><p><b>重要日期（參考）</b>：E-APP 一般約 12 月至翌年 5 月接受預先報名，DSE 放榜後有補錄；正式日期以 E-APP 及院校公布為準。</p><p><b>留意</b>：學費一般高於資助課程，查清總學費、資助計劃（如 NMTSS 免入息審查資助）與課程認證。</p><p class="source-note">課程與日期以 E-APP 及各院校公布為準。</p>`,
+  tasks:["列出 3–5 門自資學位後備課程","查每門總學費與資助計劃","經 E-APP 遞交預先報名","準備面試與個人陳述","放榜後確認取錄與繳費限期"]},
+ {id:"subdegree", src:"eapp", stage:"secondary", icon:"🪜", title:"副學位資料頁：副學士與高級文憑", sub:"銜接學位、升學階梯",
+  body:`<p><b>適合邊類學生</b>：DSE 成績未達學位門檻，但想繼續升學並保留銜接大學機會的學生；副學士偏通識銜接，高級文憑偏專業實務。</p><p><b>途徑</b>：經 E-APP 或院校直接申請，一般要求五科達 2 級（包括中英文，個別課程不同）。畢業後可申請大學高年級學額銜接。</p><p><b>重要日期（參考）</b>：預先報名約 12 月至 5 月，放榜後補錄；正式日期以 E-APP 及院校公布為準。</p><p><b>留意</b>：查清銜接率、認可課程名單與學費，唔好只睇宣傳。</p><p class="source-note">課程與日期以 E-APP 及各院校公布為準。</p>`,
+  tasks:["比較副學士與高級文憑邊樣啱自己","查心儀課程銜接學位安排","經 E-APP 遞交預先報名","放榜後確認取錄"]},
+ {id:"vocational", src:"vtc", stage:"secondary", icon:"🛠️", title:"職專教育資料頁：VTC 與應用學位", sub:"技能為本、行業銜接",
+  body:`<p><b>適合邊類學生</b>：鍾意動手實作、想早啲入行，或對工程、資訊科技、設計、酒店、健康護理等行業有興趣的學生。</p><p><b>途徑</b>：VTC 轄下 IVE／HKDI／THEi 高科院等提供高級文憑、應用學位課程；亦有職專文憑等不同程度課程。</p><p><b>重要日期（參考）</b>：一般約 11 月起接受申請，放榜後有統一收生；正式日期以 VTC 公布為準。</p><p><b>留意</b>：查清課程認證、實習安排與畢業出路，應用學位同樣係學位資格。</p><p class="source-note">課程與日期以 VTC 公布為準。</p>`,
+  tasks:["列出有興趣行業與對應職專課程","查課程認證與實習安排","遞交 VTC 課程申請","參加課程資訊日／面試"]},
+ {id:"overseas", src:"edb", stage:"secondary", icon:"✈️", title:"海外升學資料頁", sub:"英澳加美、基礎課程與銜接",
+  body:`<p><b>適合邊類學生</b>：想體驗海外學習、目標專業本地學額有限，或家庭已有移民／海外發展計劃的學生。</p><p><b>途徑</b>：以 DSE 成績直接申請海外大學（多國承認 DSE）、或先讀基礎／銜接課程；要預備英文試（如 IELTS）、成績單與推薦信。</p><p><b>重要日期（參考）</b>：英國 UCAS 一般約 9 月至翌年 1 月（醫科等較早），澳洲／加拿大多數分批截止；正式日期以各大學及官方招生系統公布為準。</p><p><b>留意</b>：計清全期學費生活費、簽證要求、畢業後回港專業認證；慎選中介，核實院校資格。</p><p class="source-note">申請要求與日期以各海外大學公布為準。</p>`,
+  tasks:["定目標國家與課程清單","查 DSE 成績要求與英文試要求","準備成績單、推薦信與個人陳述","按各國截止日期遞交申請","辦簽證與住宿安排"]}
 ];
 function renderGuides(){
   const box = $("#guide-cards"); if (!box) return;
