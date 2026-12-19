@@ -266,13 +266,38 @@ textarea.copy-edit{width:100%;min-height:150px;padding:12px;border:1.5px solid v
 .enrich{border-top:1px dashed var(--line);margin-top:10px;padding-top:10px}
 .enrich .links{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
 .enrich a{font-size:13px;font-weight:700;color:var(--deep);background:var(--mint);border-radius:999px;padding:4px 10px;text-decoration:none}
+.detail-dialog{width:min(920px,96vw);padding:0;max-height:92vh}
+.detail-hero{position:relative;background:linear-gradient(120deg,var(--mint) 0%,#eef9f4 55%,#e3f0fa 100%);padding:24px 26px 18px;border-bottom:1px solid var(--mint-2)}
+.detail-hero h3{margin:10px 0 2px;color:var(--deep);font-size:clamp(22px,3.4vw,30px);line-height:1.25;padding-right:52px}
+.detail-hero .en{color:var(--muted);letter-spacing:.02em}
+.detail-close{position:absolute;top:16px;right:16px}
+.detail-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.detail-body{padding:18px 22px 24px;display:grid;grid-template-columns:1fr 1fr;gap:14px;background:var(--bg)}
+.detail-section{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px 18px;box-shadow:0 4px 14px rgba(11,53,86,.05)}
+.detail-section h4{margin:0 0 10px;color:var(--deep);font-size:16.5px}
+.detail-kv{display:grid;grid-template-columns:104px 1fr;gap:7px 12px;margin:0;font-size:14.5px}
+.detail-kv dt{color:var(--muted);font-weight:700}
+.detail-kv dd{margin:0;color:var(--ink);line-height:1.55;word-break:break-word}
+.detail-text{margin:6px 0 0;line-height:1.7;color:var(--ink)}
+.detail-motto{margin:0 0 8px;font-size:18px;font-weight:800;color:var(--deep-2)}
+.detail-section .links{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.detail-section .links a{font-size:13px;font-weight:700;color:var(--deep);background:var(--mint);border-radius:999px;padding:4px 10px;text-decoration:none}
+.detail-pct{margin-top:6px}
+.detail-foot,.detail-pending{grid-column:1/-1;text-align:center;margin:2px 0 0}
+.detail-pending{background:#fff3e6;border:1.5px dashed #f0a35e;color:#9a5a12;border-radius:12px;padding:10px;font-weight:700}
+@media (max-width:640px){
+  .detail-dialog{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;border-radius:18px 18px 0 0;margin:auto auto 0}
+  .detail-body{grid-template-columns:1fr;padding:14px 14px 28px}
+  .detail-hero{padding:20px 18px 16px}
+  .detail-kv{grid-template-columns:88px 1fr}
+}
 </style>
 </head>
 <body>
 <header class="topbar">
   <div class="topbar-inner">
     <div class="logo"><span class="logo-mark">升</span>升學全週期</div>
-    <span class="sample-badge">全港官方公開數據 · v1.8</span>
+    <span class="sample-badge">全港官方公開數據 · v1.9</span>
     <nav class="topnav" aria-label="主導航">
       <button data-nav="home" class="active">首頁</button>
       <button data-nav="calculators">算分器</button>
@@ -691,6 +716,9 @@ textarea.copy-edit{width:100%;min-height:150px;padding:12px;border:1.5px solid v
   <button type="button" class="btn small ghost" id="resume-close">關閉 ✕</button></div>
   <div id="resume-dialog-body"></div>
 </dialog>
+<dialog id="detail-dialog" class="drawer-dialog detail-dialog">
+  <div id="detail-content"></div>
+</dialog>
 <div class="toast" id="toast" role="status"></div>
 
 <nav class="bottomnav" aria-label="手機導航">
@@ -886,35 +914,12 @@ function enrichLinks(e){
   });
   return links.length ? `<div class="links">${links.join("")}</div>` : "";
 }
-function schoolEnrichHtml(s){
-  const e = s.enrichment; if (!e) return "";
-  const rows = [];
-  if (e.annualTuitionFee) rows.push(`<dt>學費參考</dt><dd>${esc(e.annualTuitionFee)}</dd>`);
-  if (e.teachingLanguage) rows.push(`<dt>教學語言</dt><dd>${esc(e.teachingLanguage)}</dd>`);
-  if (e.teacherQualificationSummary) rows.push(`<dt>師資亮點</dt><dd>${esc(e.teacherQualificationSummary)}</dd>`);
-  if (e.feederSchoolsOrAchievements) rows.push(`<dt>升學去向</dt><dd>${esc(e.feederSchoolsOrAchievements)}</dd>`);
-  const tags = (e.parentReviewTags || []).map(x => `<span class="tag">${esc(x)}</span>`).join("");
-  const review = e.parentReviewSummary ? `<p class="source-note">${esc(e.parentReviewSummary)}</p>` : "";
-  if (!rows.length && !tags && !review && !enrichLinks(e)) return "";
-  return `<div class="enrich">${enrichLinks(e)}${rows.length ? `<dl class="kv">${rows.join("")}</dl>` : ""}${tags ? `<div class="tags">${tags}</div>` : ""}${review}</div>`;
-}
-function tutoringEnrichHtml(x){
-  const e = x.enrichment; if (!e) return "";
-  const rows = [];
-  if (e.coreSubjects?.length) rows.push(`<dt>主打科目</dt><dd>${e.coreSubjects.map(esc).join("、")}</dd>`);
-  if (e.classFormat) rows.push(`<dt>授課模式</dt><dd>${esc(e.classFormat)}</dd>`);
-  if (e.tutorBackgroundSummary) rows.push(`<dt>師資簡介</dt><dd>${esc(e.tutorBackgroundSummary)}</dd>`);
-  if (e.referenceFeeRange) rows.push(`<dt>參考收費</dt><dd>${esc(e.referenceFeeRange)}</dd>`);
-  const tags = (e.studentReviewTags || []).map(v => `<span class="tag">${esc(v)}</span>`).join("");
-  const review = e.studentReviewSummary ? `<p class="source-note">${esc(e.studentReviewSummary)}</p>` : "";
-  if (!rows.length && !tags && !review && !enrichLinks(e)) return "";
-  return `<div class="enrich">${enrichLinks(e)}${rows.length ? `<dl class="kv">${rows.join("")}</dl>` : ""}${tags ? `<div class="tags">${tags}</div>` : ""}${review}</div>`;
-}
 function schoolCard(s){
   const ec = s.earlyChildhood;
   const tags = [`<span class="tag">${LEVEL_LABEL[s.level]}</span>`, `<span class="tag grey">${esc(s.district)}</span>`];
   if (s.schoolNet) tags.push(`<span class="tag grey">${esc(s.schoolNet)} 校網</span>`);
   if (s.enrichment?.status === "closed") tags.push(`<span class="tag orange">⚠️ 已停辦</span>`);
+  if (s.enrichment) tags.push(`<span class="tag green">深度資料</span>`);
   if (ec) tags.push(ec.joinsKindergartenEducationScheme
     ? `<span class="tag green">✅ 券校・參加幼稚園教育計劃</span>`
     : `<span class="tag orange">未參加幼稚園教育計劃</span>`);
@@ -940,9 +945,10 @@ function schoolCard(s){
   return `<article class="card">
     <div class="tags">${tags.join("")}</div>
     <h3>${esc(s.nameZh)}</h3><div class="en">${esc(s.nameEn || "")}</div><p class="source-note">地址：${esc(s.addressZh || "未公開")} ${mapsLink(s.nameZh, s.addressZh)}${s.website ? ` · <a href="${esc(s.website.startsWith("http") ? s.website : "http://" + s.website)}" target="_blank" rel="noopener noreferrer">🌐 學校網頁</a>` : ""}</p>
-    <dl class="kv">${rows}</dl>${schoolEnrichHtml(s)}
-    <div class="foot"><span class="source-note">${s.enrichment?.minedAt ? "深度資料更新 " + esc(s.enrichment.minedAt) : "官方公開數據"}</span>
+    <dl class="kv">${rows}</dl>
+    <div class="foot"><span class="source-note">官方公開數據</span>
     <span class="foot-actions">
+      <button class="btn small secondary" data-detail-school="${s.id}">查看</button>
       <button class="btn small ${isTracked("schools", s.id) ? "secondary" : "ghost"}" data-track-school="${s.id}">${isTracked("schools", s.id) ? "已追蹤 ✓" : "＋ 追蹤"}</button>
       <button class="btn small ${inCompare ? "secondary" : ""}" data-compare-school="${s.id}">${inCompare ? "移除對比" : "加入對比"}</button>
     </span></div>
@@ -1024,17 +1030,17 @@ function tutoringCard(t){
   return `<article class="card">
     <div class="tags"><span class="tag orange">✅ 教育局持牌註冊</span>
     ${t.district ? `<span class="tag grey">${esc(t.district)}</span>` : ""}
-    ${(t.courseCategories || []).map(c => `<span class="tag">${esc(c)}</span>`).join("")}${t.enrichment?.status === "closed" ? `<span class="tag orange">⚠️ 已結業</span>` : ""}</div>
+    ${(t.courseCategories || []).map(c => `<span class="tag">${esc(c)}</span>`).join("")}${t.enrichment?.status === "closed" ? `<span class="tag orange">⚠️ 已結業</span>` : ""}${t.enrichment ? `<span class="tag green">深度資料</span>` : ""}</div>
     <h3>${esc(t.nameZh)}</h3>
     <dl class="kv">
       ${t.nameEn ? `<dt>英文名</dt><dd>${esc(t.nameEn)}</dd>` : ""}
       <dt>地址</dt><dd>${esc(t.addressZh || "未公開")} ${mapsLink(t.nameZh, t.addressZh)}</dd>
       <dt>註冊編號</dt><dd>${esc(t.registrationNo || "未公開")}</dd>
       ${t.session ? `<dt>授課時間</dt><dd>${esc(t.session)}</dd>` : ""}
-      <dt>參考學費</dt><dd>${t.enrichment?.referenceFeeRange ? esc(t.enrichment.referenceFeeRange) : "未公開"}</dd>
-    </dl>${tutoringEnrichHtml(t)}
-    <div class="foot"><span class="source-note">${t.enrichment?.minedAt ? "深度資料更新 " + esc(t.enrichment.minedAt) : "教育局持牌名單"}</span>
+    </dl>
+    <div class="foot"><span class="source-note">教育局持牌名單</span>
     <span class="foot-actions">
+      <button class="btn small secondary" data-detail-tutoring="${t.id}">查看</button>
       <button class="btn small ${isTracked("tutoring", t.id) ? "secondary" : "ghost"}" data-track-tutoring="${t.id}">${isTracked("tutoring", t.id) ? "已追蹤 ✓" : "＋ 追蹤"}</button>
       <button class="btn small ${inCompare ? "secondary" : ""}" data-compare-tutoring="${t.id}">${inCompare ? "移除對比" : "加入對比"}</button>
     </span></div>
@@ -1089,6 +1095,224 @@ document.addEventListener("click", e => {
   if (cs) toggleCompare("school", cs.dataset.compareSchool);
   const ct = e.target.closest("[data-compare-tutoring]");
   if (ct) toggleCompare("tutoring", ct.dataset.compareTutoring);
+});
+
+
+/* ---------- v1.9 學校／補習詳情面板 ---------- */
+let detailState = null;
+function detailSection(icon, title, inner){
+  return inner ? `<section class="detail-section"><h4>${icon} ${title}</h4>${inner}</section>` : "";
+}
+function detailKv(pairs){
+  const rows = pairs.filter(([, v]) => v !== null && v !== undefined && v !== "")
+    .map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("");
+  return rows ? `<dl class="detail-kv">${rows}</dl>` : "";
+}
+function detailText(v){ return v ? `<p class="detail-text">${esc(v)}</p>` : ""; }
+function detailTags(tags){
+  return tags?.length ? `<div class="tags">${tags.map(x => `<span class="tag">${esc(x)}</span>`).join("")}</div>` : "";
+}
+function detailHero(nameZh, nameEn, tags, actions){
+  return `<div class="detail-hero">
+    <button type="button" class="btn small ghost detail-close" id="detail-close" aria-label="關閉">✕</button>
+    <div class="tags">${tags.join("")}</div>
+    <h3>${esc(nameZh)}</h3>${nameEn ? `<div class="en">${esc(nameEn)}</div>` : ""}
+    <div class="detail-actions">${actions}</div></div>`;
+}
+function detailActions(type, x){
+  const trackAttr = type === "school" ? "data-track-school" : "data-track-tutoring";
+  const compareAttr = type === "school" ? "data-compare-school" : "data-compare-tutoring";
+  const tracked = isTracked(type === "school" ? "schools" : "tutoring", x.id);
+  const inCompare = compare[type].has(x.id);
+  return `<button class="btn small ${tracked ? "secondary" : "ghost"}" ${trackAttr}="${x.id}">${tracked ? "已追蹤 ✓" : "＋ 追蹤"}</button>
+    <button class="btn small ${inCompare ? "secondary" : ""}" ${compareAttr}="${x.id}">${inCompare ? "移除對比" : "加入對比"}</button>
+    <button class="btn small ghost" data-detail-share="${esc(x.nameZh)}">📤 分享</button>`;
+}
+function tuitionPercentileHtml(s){
+  const mine = tuitionMin(s);
+  if (mine === null || mine === undefined || !Array.isArray(DATA.schools)) return "";
+  const peers = DATA.schools.filter(x => x.level === s.level)
+    .map(tuitionMin).filter(v => v !== null && v !== undefined);
+  if (peers.length < 10) return "";
+  const pct = Math.round(peers.filter(v => v <= mine).length / peers.length * 100);
+  return `<div class="detail-pct"><div class="score-bar"><span class="me" style="left:${pct}%">📍</span></div>
+    <p class="source-note">學費高於全港 ${pct}% 同學段學校（共 ${peers.length} 間有公開學費，官方數據計算）</p></div>`;
+}
+function schoolDetailHtml(s){
+  const e = s.enrichment || {};
+  const ec = s.earlyChildhood;
+  const tags = [`<span class="tag">${LEVEL_LABEL[s.level] || esc(s.level)}</span>`,
+    `<span class="tag grey">${esc(s.district || "")}</span>`];
+  if (s.schoolNet) tags.push(`<span class="tag grey">${esc(s.schoolNet)} 校網</span>`);
+  if (s.fundingType) tags.push(`<span class="tag grey">${FUNDING_LABEL[s.fundingType] || esc(s.fundingType)}</span>`);
+  if (s.gender) tags.push(`<span class="tag grey">${esc(s.gender)}</span>`);
+  if (s.religion) tags.push(`<span class="tag grey">${esc(s.religion)}</span>`);
+  if (e.status === "closed") tags.push(`<span class="tag orange">⚠️ 已停辦</span>`);
+  if (s.enrichment) tags.push(`<span class="tag green">深度資料</span>`);
+  const website = e.officialWebsite || (s.website
+    ? (s.website.startsWith("http") ? s.website : "http://" + s.website) : "");
+  const basic = detailKv([
+    ["地址", s.addressZh ? esc(s.addressZh) + " " + mapsLink(s.nameZh, s.addressZh) : ""],
+    ["電話", e.phone ? `<a href="tel:${esc(e.phone.replace(/[^0-9+]/g, ""))}">${esc(e.phone)}</a>` : ""],
+    ["電郵", e.email ? `<a href="mailto:${esc(e.email)}">${esc(e.email)}</a>` : ""],
+    ["學校網頁", website ? `<a href="${esc(website)}" target="_blank" rel="noopener noreferrer">🌐 官網</a>` : ""],
+    ["授課時間", esc(s.session || "")],
+    ["學校類別", esc(s.category || "")],
+    ["資助種類", s.fundingType ? (FUNDING_LABEL[s.fundingType] || esc(s.fundingType)) : ""],
+    ["學生性別", esc(s.gender || "")],
+    ["宗教背景", esc(s.religion || "")]
+  ]) + enrichLinks({socialLinks: e.socialLinks});
+  const mission = (e.motto ? `<p class="detail-motto">「${esc(e.motto)}」</p>` : "") + detailText(e.mission);
+  const history = detailKv([
+    ["創校年份", esc(e.foundedYear || "")],
+    ["辦學團體", esc(e.sponsoringBody || "")],
+    ["校長", esc(e.principalName || "")]
+  ]);
+  const teaching = detailKv([
+    ["教師人數", esc(e.teacherCount || "")],
+    ["班級結構", esc(e.classStructure || "")],
+    ["學生人數", esc(e.studentCount || "")],
+    ["師生比例", s.studentTeacherRatio ? "1 : " + s.studentTeacherRatio : ""],
+    ["師資亮點", esc(e.teacherQualificationSummary || "")]
+  ]);
+  const language = detailKv([
+    ["授課語言", esc(e.mediumOfInstruction || (s.mediumOfInstruction || []).join("、"))],
+    ["教學語言", esc(e.teachingLanguage || "")],
+    ["語文政策", esc(e.languagePolicy || "")],
+    ["Band 參考", e.bandReference
+      ? esc(e.bandReference) + `<br><span class="source-note">Band 為非官方參考分類，教育局並無公布學校組別，請以學校公布資料為準。</span>` : ""]
+  ]);
+  const feeRows = [];
+  if (ec) for (const t of ec.tuitionBySession)
+    feeRows.push([esc(t.label) + "學費（年）", money(t.annualTuitionHkd)]);
+  else if (s.annualTuitionHkd !== null && s.annualTuitionHkd !== undefined)
+    feeRows.push(["每年學費（官方）", money(s.annualTuitionHkd)]);
+  if (e.annualTuitionFee) feeRows.push(["學費參考（深度資料）", esc(e.annualTuitionFee)]);
+  const fees = detailKv(feeRows) + tuitionPercentileHtml(s);
+  const admission = detailKv([
+    ["幼稚園教育計劃", ec ? (ec.joinsKindergartenEducationScheme ? "✅ 參加（券校）" : "未參加") : ""],
+    ["年齡／班級", ec ? esc(ec.ageRange) + " · " + ec.classesOffered.join("、") : ""],
+    ["收生安排", esc(e.admissionInfo || "")]
+  ]);
+  const destinations = detailKv([
+    ["升學去向／戰績", esc(e.feederSchoolsOrAchievements || "")],
+    ["結龍／直屬關係", esc(e.throughTrainInfo || "")],
+    ["主要升讀小學", ec?.primarySchoolDestinations?.length
+      ? ec.primarySchoolDestinations.map(d => `${esc(d.schoolNameZh)} ${d.sharePercent}%（${d.year}）`).join("<br>") : ""],
+    ["畢業生去向", s.graduateDestinations?.length
+      ? s.graduateDestinations.map(d => `${esc(d.label)} ${d.valuePercent}%（${d.year}）`).join("<br>") : ""]
+  ]);
+  const campus = detailKv([
+    ["校舍設施", esc(e.facilities || "")],
+    ["課外活動", esc(e.extracurricularActivities || "")],
+    ["校車", esc(e.schoolBusInfo || "")],
+    ["午膳", esc(e.lunchInfo || "")]
+  ]);
+  const reputation = detailTags(e.parentReviewTags) + detailText(e.parentReviewSummary);
+  const sections = [
+    detailSection("📌", "基本資料", basic),
+    detailSection("🎯", "辦學宗旨與校訓", mission),
+    detailSection("🏛️", "創校歷史", history),
+    detailSection("👩‍🏫", "教學情況", teaching),
+    detailSection("🗣️", "教學語言", language),
+    detailSection("💰", "學費", fees),
+    detailSection("📝", "收生安排", admission),
+    detailSection("🎓", "升學去向", destinations),
+    detailSection("🏫", "校園生活", campus),
+    detailSection("💬", "校風與口碑", reputation)
+  ].join("");
+  const footer = e.minedAt
+    ? `<p class="source-note detail-foot">深度資料更新 ${esc(e.minedAt)} · 官方數據來自教育局公開資料</p>`
+    : `<p class="detail-pending">深度資料整理中，每日更新</p>`;
+  return detailHero(s.nameZh, s.nameEn, tags, detailActions("school", s))
+    + `<div class="detail-body">${sections}${footer}</div>`;
+}
+function tutoringDetailHtml(t){
+  const e = t.enrichment || {};
+  const tags = [`<span class="tag orange">✅ 教育局持牌註冊</span>`];
+  if (t.district) tags.push(`<span class="tag grey">${esc(t.district)}</span>`);
+  (t.courseCategories || []).forEach(c => tags.push(`<span class="tag">${esc(c)}</span>`));
+  if (e.status === "closed") tags.push(`<span class="tag orange">⚠️ 已結業</span>`);
+  if (t.enrichment) tags.push(`<span class="tag green">深度資料</span>`);
+  const basic = detailKv([
+    ["地址", t.addressZh ? esc(t.addressZh) + " " + mapsLink(t.nameZh, t.addressZh) : ""],
+    ["電話", e.phone ? `<a href="tel:${esc(e.phone.replace(/[^0-9+]/g, ""))}">${esc(e.phone)}</a>` : ""],
+    ["電郵", e.email ? `<a href="mailto:${esc(e.email)}">${esc(e.email)}</a>` : ""],
+    ["官方網頁", e.officialWebsite
+      ? `<a href="${esc(e.officialWebsite)}" target="_blank" rel="noopener noreferrer">🌐 官網</a>` : ""],
+    ["註冊編號", esc(t.registrationNo || "")],
+    ["授課時間", esc(t.session || "")],
+    ["創辦年份", esc(e.foundedYear || "")]
+  ]) + enrichLinks({socialLinks: e.socialLinks});
+  const courses = detailKv([
+    ["課程類別", (t.courseCategories || []).map(esc).join("、")],
+    ["主打科目", (e.coreSubjects || []).map(esc).join("、")],
+    ["課程詳情", esc(e.courseDetails || "")],
+    ["授課模式", esc(e.classFormat || "")],
+    ["班級人數", esc(e.classSize || "")]
+  ]);
+  const teachers = detailText(e.tutorBackgroundSummary);
+  const fees = detailKv([["參考收費", esc(e.referenceFeeRange || "")]]);
+  const enrol = detailKv([
+    ["試堂安排", esc(e.trialLessonInfo || "")],
+    ["報名安排", esc(e.admissionInfo || "")]
+  ]);
+  const branches = detailKv([
+    ["分校資訊", esc(e.branchInfo || "")],
+    ["中心設施", esc(e.facilities || "")]
+  ]);
+  const reputation = detailTags(e.studentReviewTags) + detailText(e.studentReviewSummary);
+  const sections = [
+    detailSection("📌", "基本資料", basic),
+    detailSection("📚", "課程詳情", courses),
+    detailSection("👩‍🏫", "師資", teachers),
+    detailSection("💰", "收費", fees),
+    detailSection("📝", "試堂與報名", enrol),
+    detailSection("🏢", "分校與設施", branches),
+    detailSection("💬", "教學風格與口碑", reputation)
+  ].join("");
+  const footer = e.minedAt
+    ? `<p class="source-note detail-foot">深度資料更新 ${esc(e.minedAt)} · 持牌資料來自教育局名單</p>`
+    : `<p class="detail-pending">深度資料整理中，每日更新</p>`;
+  return detailHero(t.nameZh, t.nameEn, tags, detailActions("tutoring", t))
+    + `<div class="detail-body">${sections}${footer}</div>`;
+}
+function renderDetail(){
+  if (!detailState) return;
+  const list = detailState.type === "school" ? DATA.schools : tutoringItems;
+  const x = (list || []).find(v => v.id === detailState.id);
+  if (!x) return;
+  $("#detail-content").innerHTML =
+    detailState.type === "school" ? schoolDetailHtml(x) : tutoringDetailHtml(x);
+}
+function openDetail(type, id){
+  detailState = {type, id};
+  renderDetail();
+  const dlg = $("#detail-dialog");
+  if (!dlg.open) dlg.showModal();
+  document.body.style.overflow = "hidden";
+  dlg.scrollTop = 0;
+}
+document.addEventListener("click", async e => {
+  const ds = e.target.closest("[data-detail-school]");
+  if (ds) openDetail("school", ds.dataset.detailSchool);
+  const dt = e.target.closest("[data-detail-tutoring]");
+  if (dt) openDetail("tutoring", dt.dataset.detailTutoring);
+  if (e.target.closest("#detail-close")) $("#detail-dialog").close();
+  const share = e.target.closest("[data-detail-share]");
+  if (share){
+    const data = {title: share.dataset.detailShare + "｜升學全週期",
+      text: share.dataset.detailShare + " 詳細資料（升學全週期）：",
+      url: location.origin + location.pathname};
+    if (navigator.share){ try { await navigator.share(data); } catch (err) {} }
+    else {
+      try { await navigator.clipboard.writeText(data.text + data.url); toast("分享連結已複製。"); }
+      catch (err) { toast(data.url); }
+    }
+  }
+  if (detailState && $("#detail-dialog").open
+      && e.target.closest("[data-track-school],[data-track-tutoring],[data-compare-school],[data-compare-tutoring]"))
+    setTimeout(renderDetail, 0);
 });
 
 /* ---------- 對比頁 ---------- */
@@ -2173,9 +2397,12 @@ async function init(){
   $("#compare-close").addEventListener("click", () => $("#compare-dialog").close());
   $("#resume-close").addEventListener("click", () => $("#resume-dialog").close());
   $("#resume-fab").addEventListener("click", openResume);
-  ["compare-dialog","resume-dialog"].forEach(id => {
+  ["compare-dialog","resume-dialog","detail-dialog"].forEach(id => {
     const dlg = $("#" + id);
     dlg.addEventListener("click", e => { if (e.target === dlg) dlg.close(); });
+  });
+  $("#detail-dialog").addEventListener("close", () => {
+    document.body.style.overflow = ""; detailState = null;
   });
   renderSchools(); renderTutoring(); renderCompare(); updateTray(); renderDashboard();
   $("#storage-status").textContent = `本地檔案已載入（${storageMode}），修改會自動儲存於此裝置。`;
