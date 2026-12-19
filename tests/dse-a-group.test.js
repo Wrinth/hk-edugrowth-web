@@ -33,9 +33,13 @@ const down = g => GRADE_ORDER[Math.max(0, GRADE_ORDER.indexOf(g) - 1)];
 for (const prog of programmes){
   const rd = prog.requirementsDetail;
   const ele = rd.electiveCount || 2;
+  const pr = rd.programmeRequirements || {};
+  const eff = k => { const a = parseMinGrade(rd[k]), b = parseMinGrade(pr.core?.[k]);
+    const R = {"1":1,"2":2,"3":3,"4":4,"5":5,"5*":6,"5**":7};
+    return b && R[b] > R[a] ? b : a; };
   const mkGrades = f => ({
-    chinese: f(parseMinGrade(rd.chinese)), english: f(parseMinGrade(rd.english)),
-    maths: f(parseMinGrade(rd.maths)), citizenship: true,
+    chinese: f(eff("chinese")), english: f(eff("english")),
+    maths: f(eff("maths")), citizenship: true,
     electives: Array.from({length: ele}, () => ({subject:"physics", grade: f(parseMinGrade(rd.electiveMinGrade) || "3")}))
   });
   // 剛好達標：逐科等於最低要求（指定科目除外，嗰啲要指定科）
@@ -46,7 +50,7 @@ for (const prog of programmes){
   for (const c of above.slice(0, 5)) ok(c.ok, `${prog.jupasCode} 高於要求應✓：${c.label}`);
   // 低於要求：核心三科同選修應✗（最低要求係1級時無得再低，跳過）
   const below = progRequirementChecks(prog, mkGrades(down));
-  const mins = [rd.chinese, rd.english, rd.maths, null, rd.electiveMinGrade];
+  const mins = [eff("chinese"), eff("english"), eff("maths"), null, rd.electiveMinGrade];
   below.slice(0, 5).forEach((c, i) => {
     if (i === 3) return;
     if (parseMinGrade(mins[i]) !== "1") ok(!c.ok, `${prog.jupasCode} 低於要求應✗：${c.label}`);
