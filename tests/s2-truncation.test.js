@@ -1,11 +1,11 @@
-/* v2.7.9 S2 驗收：截斷文字不可外露。用法：node tests/s2-truncation.test.js */
+/* v2.8.0 S2 驗收：截斷文字不可外露。用法：node tests/s2-truncation.test.js */
 "use strict";
 const fs=require("fs"),path=require("path"),assert=require("assert");
 const root=path.join(__dirname,"..");
 const tpl=fs.readFileSync(path.join(root,"index.template.html"),"utf8");
 const progs=JSON.parse(fs.readFileSync(path.join(root,"data/jupas-programmes.json"),"utf8"));
 let checks=0; const ok=(c,m)=>{assert(c,m);checks++;};
-ok(tpl.includes("v2.7.9"),"徽章 v2.7.9");
+ok(tpl.includes("v2.8.0"),"徽章 v2.8.0");
 /* CSS 標記 */
 ok(/\.source-note\{[^}]*overflow-wrap:anywhere/.test(tpl),"source-note overflow-wrap");
 ok(/\.source-note\{[^}]*word-break:break-word/.test(tpl),"source-note word-break");

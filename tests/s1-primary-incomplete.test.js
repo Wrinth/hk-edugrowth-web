@@ -82,6 +82,6 @@ ok(tpl.includes("data-score-delete") && tpl.includes("data-score-keep"),
   "舊記錄可刪除/確認完整保留");
 ok(!tpl.includes("lastPrimaryResult ? lastPrimaryResult.band : 2"),
   "學校配對唔再預設 Band 2 冒充");
-ok(tpl.includes("v2.7.9"), "徽章 v2.7.8");
+ok(tpl.includes("v2.8.0"), "徽章 v2.7.8");
 
 console.log(`S1 tests: ${checks} checks PASS`);

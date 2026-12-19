@@ -424,7 +424,7 @@ textarea.copy-edit{width:100%;min-height:150px;padding:12px;border:1.5px solid v
 <header class="topbar">
   <div class="topbar-inner">
     <div class="logo"><span class="logo-mark">升</span>升學全週期</div>
-    <span class="sample-badge">全港官方公開數據 · v2.7.9</span>
+    <span class="sample-badge">全港官方公開數據 · v2.8.0</span>
     <button type="button" class="active-child-pill" id="active-child-pill" title="目前孩子，撳去「我的」切換">👧 目前：小孩 A</button>
     <nav class="topnav" aria-label="主導航">
       <button data-nav="home" class="active">首頁</button>
@@ -1153,10 +1153,20 @@ function isFreeSchool(s){
   return (s.level === "primary" || s.level === "secondary")
     && (s.fundingType === "government" || s.fundingType === "aided");
 }
+function ratioHtml(s){
+  if (!s.studentTeacherRatio) return pendingHtml(s.enrichment, s);
+  const note = s.studentTeacherRatio < 3
+    ? ` <span class="source-note">（教育局幼稚園概覽公布）</span>` : "";
+  return "1 : " + s.studentTeacherRatio + note;
+}
 function schoolTuitionHtml(s, e){
   if (isFreeSchool(s)) return "免學費（官立／資助）";
-  if (s.earlyChildhood && tuitionAnomaly(s.earlyChildhood))
-    return `<span class="pending-val">學費待核實</span> <span class="source-note">（官方半日／全日學費組合異常，核實中；最後核實：${esc(e?.minedAt || s.updatedAt || "2026-12-19")}；${sourceLinksHtml(s)}）</span>`;
+  if (s.earlyChildhood && tuitionAnomaly(s.earlyChildhood)){
+    const rows = s.earlyChildhood.tuitionBySession
+      .filter(x => x.annualTuitionHkd !== null && x.annualTuitionHkd !== undefined)
+      .map(x => `${esc(x.label)} ${money(x.annualTuitionHkd)}/年`);
+    return rows.join("<br>") + `<br><span class="source-note">（教育局幼稚園概覽公布數字，全日班學費低於半日班，報名前請向校方確認；${sourceLinksHtml(s)}）</span>`;
+  }
   if (s.earlyChildhood){
     const rows = s.earlyChildhood.tuitionBySession.map(t => t.annualTuitionHkd === null || t.annualTuitionHkd === undefined
       ? `${esc(t.label)} ${pendingHtml(e, s)}` : `${esc(t.label)} ${money(t.annualTuitionHkd)}/年`);
@@ -1651,7 +1661,6 @@ function scrollToSchools(){ $("#view-schools").scrollIntoView({behavior:"smooth"
 function tuitionForSession(s, session){
   if (isFreeSchool(s)) return 0;
   if (s.earlyChildhood){
-    if (tuitionAnomaly(s.earlyChildhood)) return null;
     const rows = s.earlyChildhood.tuitionBySession || [];
     if (session){
       const r = rows.find(t => t.session === session);
@@ -1722,14 +1731,14 @@ function schoolCard(s){
     if (tuitionAnomaly(ec)) rows += `<dt>學費</dt><dd>${schoolTuitionHtml(s, s.enrichment)}</dd>`;
     else for (const t of ec.tuitionBySession)
       rows += `<dt>${esc(t.label)}學費（年）</dt><dd>${t.annualTuitionHkd === null || t.annualTuitionHkd === undefined ? pendingHtml(s.enrichment, s) : money(t.annualTuitionHkd)}</dd>`;
-    rows += `<dt>師生比例</dt><dd>${s.studentTeacherRatio ? "1 : " + s.studentTeacherRatio : pendingHtml(s.enrichment, s)}</dd>`;
+    rows += `<dt>師生比例</dt><dd>${ratioHtml(s)}</dd>`;
     if (ec.primarySchoolDestinations?.length)
       rows += `<dt>主要升讀小學</dt><dd>${ec.primarySchoolDestinations.map(d => `${esc(d.schoolNameZh)} ${d.sharePercent}%（${d.year}）`).join("<br>")}</dd>`;
     if (hasPreNursery(s)) rows += `<dt>🍼 N 班專屬</dt><dd>${pnSummaryHtml(s)}</dd>`;
   } else {
     rows += `<dt>資助類別</dt><dd>${FUNDING_LABEL[s.fundingType] || esc(s.fundingType)}</dd>`;
     rows += `<dt>每年學費</dt><dd>${schoolTuitionHtml(s, s.enrichment)}</dd>`;
-    rows += `<dt>師生比例</dt><dd>${s.studentTeacherRatio ? "1 : " + s.studentTeacherRatio : pendingHtml(s.enrichment, s)}</dd>`;
+    rows += `<dt>師生比例</dt><dd>${ratioHtml(s)}</dd>`;
     if (s.mediumOfInstruction?.length) rows += `<dt>教學語言</dt><dd>${s.mediumOfInstruction.map(esc).join("、")}</dd>`;
     if (s.session) rows += `<dt>授課時間</dt><dd>${esc(s.session)}</dd>`;
     if (s.religion) rows += `<dt>宗教</dt><dd>${esc(s.religion)}</dd>`;
