@@ -403,7 +403,7 @@ textarea.copy-edit{width:100%;min-height:150px;padding:12px;border:1.5px solid v
 <header class="topbar">
   <div class="topbar-inner">
     <div class="logo"><span class="logo-mark">升</span>升學全週期</div>
-    <span class="sample-badge">全港官方公開數據 · v2.7.1</span>
+    <span class="sample-badge">全港官方公開數據 · v2.7.2</span>
     <button type="button" class="active-child-pill" id="active-child-pill" title="目前孩子，撳去「我的」切換">👧 目前：小孩 A</button>
     <nav class="topnav" aria-label="主導航">
       <button data-nav="home" class="active">首頁</button>
@@ -2729,7 +2729,18 @@ function gradeMeets(grade, min){
 }
 function progRequirementChecks(prog, grades){
   const rd = prog.requirementsDetail || {}, req = prog.requirements || {};
-  const minOf = k => parseMinGrade(rd[k] ?? req[k]);
+  const pr = rd.programmeRequirements || {};
+  /* v2.7.2 R1：頂部判斷合併通用門檻＋課程專屬要求，唔再假達標。
+     專屬核心科要求高過通用時以專屬為準；指定選修組逐組判斷；
+     無法由等級判斷嘅專屬要求（試音/面試/條件式等）標 unjudgeable，
+     絕不當已符合。 */
+  const minOf = k => {
+    const general = parseMinGrade(rd[k] ?? req[k]);
+    const specific = parseMinGrade(pr.core?.[k]);
+    if (!specific) return general;
+    if (!general) return specific;
+    return GRADE_RANK[specific] > GRADE_RANK[general] ? specific : general;
+  };
   const eleCount = rd.electiveCount || 2;
   const eleMin = parseMinGrade(rd.electiveMinGrade) || "3";
   const electivesOk = (grades.electives || [])
@@ -2739,14 +2750,39 @@ function progRequirementChecks(prog, grades){
     return {label: x.minGrade ? `指定科目 ${x.label} 達 ${parseMinGrade(x.minGrade)} 級` : `指定科目 ${x.label}`,
       ok: !!g && (!x.minGrade || gradeMeets(g, x.minGrade))};
   });
-  return [
-    {label:`中文達 ${minOf("chinese") || "?"} 級`, ok:gradeMeets(grades.chinese, minOf("chinese"))},
-    {label:`英文達 ${minOf("english") || "?"} 級`, ok:gradeMeets(grades.english, minOf("english"))},
-    {label:`數學達 ${minOf("maths") || "?"} 級`, ok:gradeMeets(grades.maths, minOf("maths"))},
+  const groupChecks = (pr.groups || []).map(g => {
+    const need = g.count || 1;
+    const have = (grades.electives || [])
+      .filter(e => g.subjects.includes(e.subject) && gradeMeets(e.grade, g.minGrade)).length;
+    return {label: `專屬要求：${g.label} ${need > 1 ? `其中 ${need} 科` : "其中一科"}達 ${parseMinGrade(g.minGrade)} 級`,
+      ok: have >= need};
+  });
+  const checks = [
+    {label:`中文達 ${minOf("chinese") || "?"} 級${pr.core?.chinese ? "（課程專屬）" : ""}`, ok:gradeMeets(grades.chinese, minOf("chinese"))},
+    {label:`英文達 ${minOf("english") || "?"} 級${pr.core?.english ? "（課程專屬）" : ""}`, ok:gradeMeets(grades.english, minOf("english"))},
+    {label:`數學達 ${minOf("maths") || "?"} 級${pr.core?.maths ? "（課程專屬）" : ""}`, ok:gradeMeets(grades.maths, minOf("maths"))},
     {label:"公民科達標", ok:grades.citizenship !== false},
     {label:`${eleCount} 科選修達 ${eleMin} 級`, ok:electivesOk},
-    ...specifiedChecks
+    ...specifiedChecks,
+    ...groupChecks
   ];
+  if (pr.unjudgeable)
+    checks.push({label:`專屬要求須自行核實：${pr.unjudgeable}`, ok:false, unjudgeable:true});
+  else if (rd.programmeNote && !rd.programmeRequirements)
+    checks.push({label:`專屬要求未結構化，須自行核實：${rd.programmeNote}`, ok:false, unjudgeable:true});
+  return checks;
+}
+function progRequirementVerdict(prog, grades){
+  const checks = progRequirementChecks(prog, grades);
+  const failed = checks.filter(c => !c.ok && !c.unjudgeable);
+  const unjudgeable = checks.filter(c => c.unjudgeable);
+  if (failed.length)
+    return {status:"unmet", checks, failed,
+      text:`未符合基本入學要求（未達：${failed.map(c => c.label).join("；")}）`};
+  if (unjudgeable.length)
+    return {status:"partial", checks, failed,
+      text:"已符合可判斷嘅基本及專屬要求，另有專屬要求須自行核實（見下）"};
+  return {status:"met", checks, failed, text:"已符合基本及課程專屬要求"};
 }
 function hasAnyDseGrade(grades){
   return !!(grades && (grades.chinese || grades.english || grades.maths ||
@@ -3058,11 +3094,11 @@ function calcDse(saveGrades = true){
   const lev = hasGrades ? leverageHint(prog, grades) : null;
   $("#dse-leverage").innerHTML = lev
     ? `💡 提分槓桿：<strong>${esc(lev.label)}</strong> 對此課程最有效，約 +${lev.gain.toFixed(1)} 分（${progScoreUnit(prog)}）${progEstimateTag(prog)}。` : "";
-  const checks = progRequirementChecks(prog, grades);
+  const verdict = progRequirementVerdict(prog, grades);
+  const checks = verdict.checks;
   $("#dse-minreq").innerHTML = `<div class="band-box"><strong>${
-    !hasGrades ? "待輸入等級後判斷基本入學要求"
-    : checks.every(c => c.ok) ? "已符合基本入學要求" : "未符合基本入學要求"}</strong>
-    <div class="source-note">${checks.map(c => `${c.ok ? "✓" : "✗"} ${esc(c.label)}`).join("　")}</div>
+    !hasGrades ? "待輸入等級後判斷基本入學要求" : esc(verdict.text)}</strong>
+    <div class="source-note">${checks.map(c => `${c.ok ? "✓" : c.unjudgeable ? "⚠" : "✗"} ${esc(c.label)}`).join("　")}</div>
     <div class="source-note">${esc(progReqDetailText(prog))}</div></div>`;
   const countedIds = new Set(result.counted.map(e => e.id + e.grade));
   $("#dse-detail").innerHTML = result.entries.sort((a,b) => b.weighted - a.weighted).map(e => {
