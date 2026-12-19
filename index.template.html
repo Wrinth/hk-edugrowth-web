@@ -401,7 +401,7 @@ textarea.copy-edit{width:100%;min-height:150px;padding:12px;border:1.5px solid v
 <header class="topbar">
   <div class="topbar-inner">
     <div class="logo"><span class="logo-mark">升</span>升學全週期</div>
-    <span class="sample-badge">全港官方公開數據 · v2.5.5</span>
+    <span class="sample-badge">全港官方公開數據 · v2.6.0</span>
     <button type="button" class="active-child-pill" id="active-child-pill" title="目前孩子，撳去「我的」切換">👧 目前：小孩 A</button>
     <nav class="topnav" aria-label="主導航">
       <button data-nav="home" class="active">首頁</button>
@@ -940,7 +940,7 @@ textarea.copy-edit{width:100%;min-height:150px;padding:12px;border:1.5px solid v
 <footer class="site-footer">
   <div class="foot-grid">
     <div><h4>升學全週期</h4><p>營運者：升學全週期（hkedugrowth.com），為香港家長與學生而設的升學資訊庫。</p>
-    <p>聯絡方法：意見回饋電郵整理中（待更新）；發現資料有誤，請先以學校／教育局官方公布為準。</p></div>
+    <p>聯絡方法：<span id="contact-email">意見回饋電郵整理中</span>；發現資料有誤，請先以學校／教育局官方公布為準。</p></div>
     <div><h4>私隱政策</h4><p>免註冊、Local-First：孩子檔案、成績與追蹤清單只存你的裝置，不上傳、不落庫。</p>
     <button type="button" id="open-privacy">閱讀私隱政策全文</button></div>
     <div><h4>數據來源說明</h4><p>學校與持牌補習社名單來自教育局及家校會官方公開資料，每日同步；深度資料整理自學校官網等公開來源，標示最後核實日期。Band 為非官方參考分類。</p>
@@ -955,7 +955,7 @@ textarea.copy-edit{width:100%;min-height:150px;padding:12px;border:1.5px solid v
     <p><b>本地優先。</b>本網站免註冊。孩子代號、階段、成績、獎項、追蹤清單與任務只儲存在你的瀏覽器（IndexedDB，LocalStorage 作後備），不會上傳到我們的伺服器，我們亦沒有用戶註冊資料庫。</p>
     <p><b>算分器。</b>輸入的成績只在頁面計算；按「存入孩子檔案」才保存在本機。清除瀏覽器網站數據會一併刪除本地檔案，請定期匯出 .json 備份。</p>
     <p><b>升學履歷。</b>生成時只送出去識別化匿名資料（五維分數、記錄、追蹤學校、地區／校網），不含真實姓名、電話或照片；真實姓名與照片只在本地加入 PDF，絕不上傳。</p>
-    <p><b>公開數據。</b>學校與補習社資料為教育局、家校會及學校官網的公開資料，每日整理更新；深度資料標示最後核實日期，未核實欄位標「待更新」。</p>
+    <p><b>公開數據。</b>學校與補習社資料為教育局、家校會及學校官網的公開資料，每日整理更新；深度資料標示最後核實日期，未核實欄位標「待核實」並附最後核實日期與學校官網／教育局來源連結。</p>
     <p><b>分享連結。</b>學校分享只複製學校網址。全家日程唯讀分享會把暱稱、年級、任務與倒數日期編碼在連結的 # 之後（fragment），瀏覽器不會把 fragment 傳送到伺服器；不含成績、獎項、出生日期。收到連結的人可看到該日程，請只分享給家人。</p>
   </div>
 </dialog>
@@ -1003,6 +1003,8 @@ textarea.copy-edit{width:100%;min-height:150px;padding:12px;border:1.5px solid v
 <script>
 "use strict";
 const DATA = /*__DATA__*/null;
+/* 聯絡電郵：Lai 提供真實電郵後只改呢一處，頁腳自動顯示 mailto 連結。 */
+const CONTACT_EMAIL = "";
 
 const LEVEL_ORDER = {pre_nursery:0, kindergarten:1, primary:2, secondary:3};
 const LEVEL_LABEL = {pre_nursery:"學前班 N 班", kindergarten:"幼稚園 K1–K3", primary:"小學", secondary:"中學"};
@@ -1015,8 +1017,18 @@ const $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const money = n => n === null || n === undefined ? "待更新" : (n === 0 ? "免費" : "HK$" + n.toLocaleString("zh-HK"));
 /* ---------- v2.2 信任基礎 helpers ---------- */
-function pendingHtml(e){
-  return `<span class="pending-val">待更新</span> <span class="source-note">（最後核實：${e && e.minedAt ? esc(e.minedAt) : "尚未核實"}）</span>`;
+const EDB_SCHOOL_SEARCH_URL = "https://applications.edb.gov.hk/schoolsearch/schoolsearch.aspx?langno=2";
+function sourceLinksHtml(x){
+  const e = x?.enrichment || {};
+  const site = e.officialWebsite || (x?.website
+    ? (x.website.startsWith("http") ? x.website : "http://" + x.website) : "");
+  const links = [];
+  if (site) links.push(`<a href="${esc(site)}" target="_blank" rel="noopener noreferrer">學校官網查證 ↗</a>`);
+  links.push(`<a href="${EDB_SCHOOL_SEARCH_URL}" target="_blank" rel="noopener noreferrer">教育局學校資料 ↗</a>`);
+  return links.join(" · ");
+}
+function pendingHtml(e, x){
+  return `<span class="pending-val">待核實</span> <span class="source-note">（最後核實：${e && e.minedAt ? esc(e.minedAt) : "尚未核實"}；${sourceLinksHtml(x)}）</span>`;
 }
 function isSpecialSchool(s){
   return /特殊學校|特殊教育/.test(String(s?.category || "")) || /特殊學校/.test(String(s?.nameZh || ""));
@@ -1026,7 +1038,7 @@ function addressIncomplete(addr){
   return a.length < 8 || !/\d/.test(a);
 }
 function addressHtml(x, e){
-  if (!x.addressZh) return pendingHtml(e);
+  if (!x.addressZh) return pendingHtml(e, x);
   const warn = addressIncomplete(x.addressZh) ? ` <span class="pending-val">（地址待核實）</span>` : "";
   return esc(x.addressZh) + warn + " " + mapsLink(x.nameZh, x.addressZh);
 }
@@ -1047,9 +1059,9 @@ function schoolTuitionHtml(s, e){
     return `<span class="pending-val">學費待核實</span> <span class="source-note">（官方半日／全日學費組合異常，核實中）</span>`;
   if (s.earlyChildhood){
     const rows = s.earlyChildhood.tuitionBySession.map(t => `${esc(t.label)} ${money(t.annualTuitionHkd)}/年`);
-    return rows.length ? rows.join("<br>") : pendingHtml(e);
+    return rows.length ? rows.join("<br>") : pendingHtml(e, s);
   }
-  if (s.annualTuitionHkd === null || s.annualTuitionHkd === undefined) return pendingHtml(e);
+  if (s.annualTuitionHkd === null || s.annualTuitionHkd === undefined) return pendingHtml(e, s);
   return money(s.annualTuitionHkd) + "/年";
 }
 function stageMatchesSchool(childStage, schoolLevel){
@@ -1761,9 +1773,9 @@ function schoolDetailHtml(s){
     ? (s.website.startsWith("http") ? s.website : "http://" + s.website) : "");
   const basic = detailKv([
     ["地址", addressHtml(s, e)],
-    ["電話", e.phone ? `<a href="tel:${esc(e.phone.replace(/[^0-9+]/g, ""))}">${esc(e.phone)}</a>` : pendingHtml(e)],
+    ["電話", e.phone ? `<a href="tel:${esc(e.phone.replace(/[^0-9+]/g, ""))}">${esc(e.phone)}</a>` : pendingHtml(e, s)],
     ["傳真", esc(e.fax || "")],
-    ["電郵", e.email ? `<a href="mailto:${esc(e.email)}">${esc(e.email)}</a>` : pendingHtml(e)],
+    ["電郵", e.email ? `<a href="mailto:${esc(e.email)}">${esc(e.email)}</a>` : pendingHtml(e, s)],
     ["學校網頁", website ? `<a href="${esc(website)}" target="_blank" rel="noopener noreferrer">🌐 官網</a>` : ""],
     ["授課時間", esc(s.session || "")],
     ["學校類別", esc(s.category || "")],
@@ -1796,21 +1808,21 @@ function schoolDetailHtml(s){
       ? esc(e.bandReference) + `<br><span class="source-note">Band 為非官方參考分類，教育局並無公布學校組別，請以學校公布資料為準。</span>` : ""]
   ]);
   const feeRows = [["學費", schoolTuitionHtml(s, e)],
-    ["學費年份", e.tuitionYear ? esc(e.tuitionYear) + " 學年" : pendingHtml(e)]];
+    ["學費年份", e.tuitionYear ? esc(String(e.tuitionYear).replace(/學年$/, "")) + " 學年" : pendingHtml(e, s)]];
   if (e.annualTuitionFee) feeRows.push(["學費參考（深度資料）", esc(e.annualTuitionFee)]);
   const fees = detailKv(feeRows) + tuitionPercentileHtml(s);
   const admission = detailKv([
     ["幼稚園教育計劃", ec ? (ec.joinsKindergartenEducationScheme ? "✅ 參加（券校）" : "未參加") : ""],
     ["年齡／班級", ec ? esc(ec.ageRange) + " · " + ec.classesOffered.join("、") : ""],
-    ["報名／面試安排", e.admissionInfo ? esc(e.admissionInfo) : pendingHtml(e)],
-    ["截止日期", e.admissionDeadline ? esc(e.admissionDeadline) : pendingHtml(e)],
-    ["收生名額", e.admissionQuota ? esc(e.admissionQuota) : pendingHtml(e)],
-    ["收生要求", e.admissionRequirements ? esc(e.admissionRequirements) : pendingHtml(e)],
+    ["報名／面試安排", e.admissionInfo ? esc(e.admissionInfo) : pendingHtml(e, s)],
+    ["截止日期", e.admissionDeadline ? esc(e.admissionDeadline) : pendingHtml(e, s)],
+    ["收生名額", e.admissionQuota ? esc(e.admissionQuota) : pendingHtml(e, s)],
+    ["收生要求", e.admissionRequirements ? esc(e.admissionRequirements) : pendingHtml(e, s)],
+    ["開放日／簡介會", e.openDayDate ? esc(e.openDayDate)
+      + ` <button type="button" class="btn small secondary" data-open-day="${esc(s.id)}">＋ 加入任務／倒數</button>` : pendingHtml(e, s)],
     ...(s.level === "primary" ? [
-      ["小一學額", e.admissionQuota ? esc(e.admissionQuota) : pendingHtml(e)],
-      ["開放日／簡介會", e.openDayDate ? esc(e.openDayDate)
-        + ` <button type="button" class="btn small secondary" data-open-day="${esc(s.id)}">＋ 加入任務／倒數</button>` : pendingHtml(e)],
-      ["直屬／一條龍中學", e.throughTrainInfo ? esc(e.throughTrainInfo) : pendingHtml(e)]
+      ["小一學額", e.admissionQuota ? esc(e.admissionQuota) : pendingHtml(e, s)],
+      ["直屬／一條龍中學", e.throughTrainInfo ? esc(e.throughTrainInfo) : pendingHtml(e, s)]
     ] : [])
   ]);
   const destinations = detailKv([
@@ -1830,7 +1842,7 @@ function schoolDetailHtml(s){
   const preNursery = hasPreNursery(s) ? detailKv([
     ["是否設 N 班", "✅ 設 N 班（依據：教育局類別「幼稚園暨幼兒中心」；實際開班以學校公布為準）"],
     ["N 班收生年齡", "一般招收 2 歲至 2 歲 8 個月的幼兒（各校安排不同，以學校公布為準）"],
-    ["N 班學費／名額", e.preNurseryInfo ? esc(e.preNurseryInfo) : pendingHtml(e)],
+    ["N 班學費／名額", e.preNurseryInfo ? esc(e.preNurseryInfo) : pendingHtml(e, s)],
     ["與 K1 分別", "N 班不屬幼稚園教育計劃資助範圍，須自費；K1 須年滿 2 歲 8 個月並持註冊證入讀。"]
   ]) : "";
   const reputation = `<p class="detail-text">暫無家長評價整理。本站不會以模板文字冒充口碑；校風資料請參閱上方辦學宗旨、教學情況與學校官網。</p>`;
@@ -1864,9 +1876,9 @@ function tutoringDetailHtml(t){
   if (t.enrichment) tags.push(`<span class="tag green">深度資料</span>`);
   const basic = detailKv([
     ["地址", addressHtml(t, e)],
-    ["電話", e.phone ? `<a href="tel:${esc(e.phone.replace(/[^0-9+]/g, ""))}">${esc(e.phone)}</a>` : pendingHtml(e)],
+    ["電話", e.phone ? `<a href="tel:${esc(e.phone.replace(/[^0-9+]/g, ""))}">${esc(e.phone)}</a>` : pendingHtml(e, t)],
     ["傳真", esc(e.fax || "")],
-    ["電郵", e.email ? `<a href="mailto:${esc(e.email)}">${esc(e.email)}</a>` : pendingHtml(e)],
+    ["電郵", e.email ? `<a href="mailto:${esc(e.email)}">${esc(e.email)}</a>` : pendingHtml(e, t)],
     ["官方網頁", e.officialWebsite
       ? `<a href="${esc(e.officialWebsite)}" target="_blank" rel="noopener noreferrer">🌐 官網</a>` : ""],
     ["註冊編號", esc(t.registrationNo || "")],
@@ -1881,10 +1893,10 @@ function tutoringDetailHtml(t){
     ["班級人數", esc(e.classSize || "")]
   ]);
   const teachers = detailText(e.tutorBackgroundSummary);
-  const fees = detailKv([["參考收費", e.referenceFeeRange ? esc(e.referenceFeeRange) : pendingHtml(e)]]);
+  const fees = detailKv([["參考收費", e.referenceFeeRange ? esc(e.referenceFeeRange) : pendingHtml(e, t)]]);
   const enrol = detailKv([
-    ["試堂安排", e.trialLessonInfo ? esc(e.trialLessonInfo) : pendingHtml(e)],
-    ["報名安排", e.admissionInfo ? esc(e.admissionInfo) : pendingHtml(e)]
+    ["試堂安排", e.trialLessonInfo ? esc(e.trialLessonInfo) : pendingHtml(e, t)],
+    ["報名安排", e.admissionInfo ? esc(e.admissionInfo) : pendingHtml(e, t)]
   ]);
   const branches = detailKv([
     ["分校資訊", esc(e.branchInfo || "")],
@@ -2004,6 +2016,15 @@ function renderCompare(){
     ["地區／校網", s => esc(s.district || "待更新") + (s.schoolNet ? ` · ${esc(s.schoolNet)} 校網` : "")],
     ["參加幼稚園教育計劃", s => s.earlyChildhood ? (s.earlyChildhood.joinsKindergartenEducationScheme ? "✅ 參加（券校）" : "否") : "不適用"],
     ["學費", s => schoolTuitionHtml(s, s.enrichment)],
+    ["學費年份", s => s.enrichment?.tuitionYear ? esc(String(s.enrichment.tuitionYear).replace(/學年$/, "")) + " 學年" : pendingHtml(s.enrichment, s)],
+    ["電話", s => s.enrichment?.phone ? `<a href="tel:${esc(s.enrichment.phone.replace(/[^0-9+]/g, ""))}">${esc(s.enrichment.phone)}</a>` : pendingHtml(s.enrichment, s)],
+    ["電郵", s => s.enrichment?.email ? `<a href="mailto:${esc(s.enrichment.email)}">${esc(s.enrichment.email)}</a>` : pendingHtml(s.enrichment, s)],
+    ["報名／截止日期", s => s.enrichment?.admissionDeadline ? esc(s.enrichment.admissionDeadline) : pendingHtml(s.enrichment, s)],
+    ["收生名額", s => s.enrichment?.admissionQuota ? esc(s.enrichment.admissionQuota) : pendingHtml(s.enrichment, s)],
+    ["收生要求", s => s.enrichment?.admissionRequirements ? esc(s.enrichment.admissionRequirements) : pendingHtml(s.enrichment, s)],
+    ["開放日／簡介會", s => s.enrichment?.openDayDate ? esc(s.enrichment.openDayDate) : pendingHtml(s.enrichment, s)],
+    ["直屬／一條龍中學", s => s.level === "primary"
+      ? (s.enrichment?.throughTrainInfo ? esc(s.enrichment.throughTrainInfo) : pendingHtml(s.enrichment, s)) : "不適用"],
     ["師生比例", s => s.studentTeacherRatio ? "1 : " + s.studentTeacherRatio : "待更新"],
     ["年齡／班級", s => s.earlyChildhood ? `${esc(s.earlyChildhood.ageRange)} · ${s.earlyChildhood.classesOffered.join("、")}` : "不適用"],
     ["授課時段", s => esc(s.session || "待更新")],
@@ -4638,6 +4659,8 @@ async function init(){
   $("#school-clear-all")?.addEventListener("click", clearSchoolFilters);
   $("#tutoring-clear-all")?.addEventListener("click", clearTutoringFilters);
   $("#open-privacy")?.addEventListener("click", () => $("#privacy-dialog").showModal());
+  if (CONTACT_EMAIL) $("#contact-email").innerHTML =
+    `<a href="mailto:${esc(CONTACT_EMAIL)}">${esc(CONTACT_EMAIL)}</a>`;
   $("#privacy-close")?.addEventListener("click", () => $("#privacy-dialog").close());
   $("#privacy-dialog")?.addEventListener("click", e => {
     if (e.target === e.currentTarget) e.currentTarget.close();
