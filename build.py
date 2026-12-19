@@ -14,6 +14,10 @@ data = json.loads((ROOT / "data" / "module-a-sample-data.json").read_text(encodi
 # 補習與大學課程暫保留標示為樣本的結構數據，待合法公開來源對接。
 data["schools"] = []
 data["tutoringCentres"] = []
+# v2.5 真實 JUPAS 課程數據（JUPAS/院校官方公開資料整理）取代樣本課程
+prog_file = ROOT / "data" / "jupas-programmes.json"
+if prog_file.exists():
+    data["programmes"] = json.loads(prog_file.read_text(encoding="utf-8"))
 
 placeholder = "/*__DATA__*/null"
 assert placeholder in template, "模板缺少數據注入點"
