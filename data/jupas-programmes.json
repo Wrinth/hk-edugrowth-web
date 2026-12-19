@@ -890,7 +890,18 @@
    "type": "best5",
    "weights": {},
    "bonusSixth": false,
-   "note": "最佳5科，生物/化學/物理最佳一科x1.2"
+   "note": "最佳5科，生物/化學/物理最佳一科x1.2",
+   "weightGroups": [
+    {
+     "subjects": [
+      "biology",
+      "chemistry",
+      "physics"
+     ],
+     "weight": 1.2,
+     "label": "生物/化學/物理最佳一科"
+    }
+   ]
   },
   "requirements": {
    "chinese": "3",
@@ -3162,7 +3173,10 @@
   "scale": "7",
   "formula": {
    "type": "best5",
-   "weights": {},
+   "weights": {
+    "music": 1.5,
+    "appliedLearning": 1.5
+   },
    "bonusSixth": false,
    "note": "最佳5科（7分制，5**=7）；加權：音樂/指定應用學習x1.5；須試音"
   },
@@ -3209,7 +3223,10 @@
   "scale": "7",
   "formula": {
    "type": "best5",
-   "weights": {},
+   "weights": {
+    "visualArts": 1.5,
+    "appliedLearning": 1.5
+   },
    "bonusSixth": false,
    "note": "最佳5科（7分制，5**=7）；加權：視覺藝術/指定應用學習x1.5；須實技測試"
   },
@@ -3355,7 +3372,10 @@
   "scale": "7",
   "formula": {
    "type": "best5",
-   "weights": {},
+   "weights": {
+    "chineseHistory": 1.5,
+    "history": 1.5
+   },
    "bonusSixth": false,
    "note": "最佳5科（7分制，5**=7）；加權：中史/歷史x1.5；中文要求不可替代"
   },
@@ -3606,7 +3626,9 @@
   "scale": "7",
   "formula": {
    "type": "best5",
-   "weights": {},
+   "weights": {
+    "pe": 1.5
+   },
    "bonusSixth": false,
    "note": "最佳5科（7分制，5**=7）；加權：體育x1.5；須體能及水上測試等"
   },
@@ -3996,7 +4018,10 @@
   "scale": "7",
   "formula": {
    "type": "best5",
-   "weights": {},
+   "weights": {
+    "music": 1.5,
+    "appliedLearning": 1.5
+   },
    "bonusSixth": false,
    "note": "最佳5科（7分制，5**=7）；加權：音樂/指定應用學習x1.5；須試音"
   },
@@ -4043,7 +4068,10 @@
   "scale": "7",
   "formula": {
    "type": "best5",
-   "weights": {},
+   "weights": {
+    "visualArts": 1.5,
+    "appliedLearning": 1.5
+   },
    "bonusSixth": false,
    "note": "最佳5科（7分制，5**=7）；加權：視覺藝術/指定應用學習x1.5；須實技測試"
   },
@@ -6210,7 +6238,9 @@
   "scale": "7",
   "formula": {
    "type": "best5",
-   "weights": {},
+   "weights": {
+    "appliedLearning": 2
+   },
    "bonusSixth": false,
    "note": "最佳5科（7分制，5**=7）；加權：幼兒教育/兒童發展相關應用學習x2"
   },
