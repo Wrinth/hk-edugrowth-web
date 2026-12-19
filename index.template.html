@@ -401,7 +401,7 @@ textarea.copy-edit{width:100%;min-height:150px;padding:12px;border:1.5px solid v
 <header class="topbar">
   <div class="topbar-inner">
     <div class="logo"><span class="logo-mark">升</span>升學全週期</div>
-    <span class="sample-badge">全港官方公開數據 · v2.5.1</span>
+    <span class="sample-badge">全港官方公開數據 · v2.5.2</span>
     <button type="button" class="active-child-pill" id="active-child-pill" title="目前孩子，撳去「我的」切換">👧 目前：小孩 A</button>
     <nav class="topnav" aria-label="主導航">
       <button data-nav="home" class="active">首頁</button>
@@ -977,6 +977,11 @@ textarea.copy-edit{width:100%;min-height:150px;padding:12px;border:1.5px solid v
   <div class="drawer-head"><h3 id="child-confirm-title" style="margin:0">確認存入邊個孩子？</h3>
   <button type="button" class="btn small ghost" id="child-confirm-close">取消 ✕</button></div>
   <div id="child-confirm-body"></div>
+</dialog>
+<dialog id="grade-change-dialog" class="drawer-dialog" aria-labelledby="grade-change-title">
+  <div class="drawer-head"><h3 id="grade-change-title" style="margin:0">更新年級與任務</h3>
+  <button type="button" class="btn small ghost" id="grade-change-close">取消 ✕</button></div>
+  <div id="grade-change-body"></div>
 </dialog>
 <div class="toast" id="toast" role="status"></div>
 
@@ -2752,7 +2757,7 @@ function childEvents(child, today){
   const alias = child?.profile?.alias || "";
   const out = [];
   for (const t of child?.tasks || []){
-    if (t.done || !t.dueDate) continue;
+    if (t.done || t.legacy || !t.dueDate) continue;
     const days = daysUntilFrom(t.dueDate, today);
     if (days !== null) out.push({childId:child.id, alias, title:t.title, date:t.dueDate, days, kind:"任務"});
   }
@@ -2866,6 +2871,110 @@ function taskTemplateForChild(child){
   return byGrade[grade] || TASK_TEMPLATES[stageOfChild(child)] || TASK_TEMPLATES.primary;
 }
 
+/* ---------- P0-2 改年級後任務與目標自動更新 ---------- */
+const DEFAULT_TARGET_BY_GRADE = {
+  n:"入讀心儀 N 班／幼稚園", k1:"適應幼稚園生活", k2:"小一派位準備", k3:"小一派位",
+  p1:"建立學習習慣", p2:"建立學習習慣", p3:"升中準備", p4:"升中準備",
+  p5:"升中派位", p6:"升中派位",
+  s1:"適應中學生活", s2:"適應中學生活", s3:"高中選科", s4:"DSE／JUPAS 升大學",
+  s5:"DSE／JUPAS 升大學", s6:"DSE／JUPAS 升大學"
+};
+const KNOWN_TARGETS = new Set([...Object.values(DEFAULT_TARGET_BY_GRADE),
+  "升中派位","小一派位","入讀心儀幼稚園","DSE/JUPAS","升大學"]);
+function templateTitlesForGrade(grade){
+  return taskTemplateForChild({profile:{grade, stage:GRADE_BY_ID[grade]?.stage || grade}});
+}
+/* 舊階段任務判定：有 gradeTag 用標籤；舊檔案無標籤，用已知模板/指南標題＋關鍵字 */
+function isOldStageTask(task, oldGrade, newGrade){
+  if (!task || task.done) return false;
+  const newTitles = new Set(templateTitlesForGrade(newGrade));
+  if (newTitles.has(task.title)) return false;
+  if (task.gradeTag) return task.gradeTag !== newGrade;
+  if (task.legacy) return true;
+  const known = new Set();
+  for (const g of GRADES) templateTitlesForGrade(g.id).forEach(t => known.add(t));
+  Object.values(TASK_TEMPLATES).flat().forEach(t => known.add(t));
+  if (typeof GUIDES !== "undefined") GUIDES.forEach(g => (g.tasks||[]).forEach(t => known.add(t)));
+  if (known.has(task.title)) return true;
+  const oldStage = GRADE_BY_ID[oldGrade]?.stage || oldGrade;
+  const newStage = GRADE_BY_ID[newGrade]?.stage || newGrade;
+  if (oldStage === newStage) return false;
+  const kw = {
+    pre_nursery:/N 班|註冊證|K1/,
+    kindergarten:/K1|註冊證|幼稚園|小一自行|小一統一|小一派位|叩門文件/,
+    primary:/呈分試|升中|心儀中學|中一自行|中一統一/,
+    secondary:/DSE|JUPAS|校本評核|目標課程|選修科/
+  };
+  return Boolean(kw[oldStage] && kw[oldStage].test(task.title));
+}
+function planGradeChange(child, newGrade){
+  const oldGrade = child?.profile?.grade || child?.profile?.stage || "";
+  const newStage = GRADE_BY_ID[newGrade]?.stage || newGrade;
+  const oldUnfinished = (child?.tasks || []).filter(t => isOldStageTask(t, oldGrade, newGrade));
+  const existing = new Set((child?.tasks || []).map(t => t.title));
+  const newTemplate = templateTitlesForGrade(newGrade).filter(t => !existing.has(t));
+  const curTarget = child?.profile?.targetLabel || "";
+  const defaultTarget = DEFAULT_TARGET_BY_GRADE[newGrade] || curTarget;
+  const targetIsOld = Boolean(curTarget) && curTarget !== defaultTarget && KNOWN_TARGETS.has(curTarget);
+  return {oldGrade, newGrade, newStage, oldUnfinished, newTemplate,
+    curTarget, defaultTarget, targetIsOld,
+    newTarget: targetIsOld ? defaultTarget : (curTarget || defaultTarget)};
+}
+/* keepOld=true 保留舊任務但標 legacy（唔佔下一件大事）；false 移除未完成舊任務。已完成永遠保留。 */
+function applyGradeChange(child, newGrade, keepOld){
+  const plan = planGradeChange(child, newGrade);
+  const oldIds = new Set(plan.oldUnfinished.map(t => t.id));
+  child.tasks = (child.tasks || []).filter(t => keepOld || !oldIds.has(t.id));
+  for (const t of child.tasks) if (oldIds.has(t.id)){ t.legacy = true; t.gradeTag = t.gradeTag || plan.oldGrade; }
+  plan.newTemplate.forEach((title,i) => child.tasks.push(
+    {id:"task-" + Date.now() + "-g" + i, title, dueDate:"", done:false, gradeTag:newGrade}));
+  child.profile.grade = GRADE_BY_ID[newGrade] ? newGrade : "";
+  child.profile.stage = plan.newStage;
+  if (plan.targetIsOld || !plan.curTarget){
+    child.profile.targetLabel = plan.newTarget;
+    child.profile.targetDate = "";
+  }
+  return plan;
+}
+let pendingGradeChange = null;
+function requestGradeChange(newGrade, onDone){
+  const child = profileState;
+  const oldGrade = child.profile.grade || child.profile.stage;
+  if (newGrade === oldGrade){ renderDashboard(); return; }
+  const plan = planGradeChange(child, newGrade);
+  const dlg = $("#grade-change-dialog"), body = $("#grade-change-body");
+  if (!dlg || !body){ applyGradeChange(child, newGrade, true); saveProfile(); renderDashboard(); return; }
+  const oldLabel = GRADE_BY_ID[oldGrade]?.label || LEGACY_STAGE_LABEL[oldGrade] || oldGrade;
+  const newLabel = GRADE_BY_ID[newGrade]?.label || LEGACY_STAGE_LABEL[newGrade] || newGrade;
+  $("#grade-change-title").textContent = `「${child.profile.alias}」由${oldLabel}改為${newLabel}`;
+  body.innerHTML = `
+    <p>更新後會自動加入${newLabel}任務模板（${plan.newTemplate.length} 項新任務，去重）、
+    下一件大事與關鍵日期倒數按新年級更新${plan.targetIsOld
+      ? `，升學目標由「${esc(plan.curTarget)}」改為「${esc(plan.newTarget)}」` : ""}。</p>
+    ${plan.oldUnfinished.length ? `<div class="child-confirm-warn">⚠️ 有 ${plan.oldUnfinished.length} 項舊階段未完成任務：
+      <ul style="margin:8px 0 0;padding-left:20px">${plan.oldUnfinished.map(t => `<li>${esc(t.title)}</li>`).join("")}</ul>
+      <p style="margin:8px 0 0">保留的話會標示「舊階段」，唔會佔下一件大事；移除只刪未完成舊任務，已完成記錄保留。</p></div>`
+      : `<p class="source-note">未有舊階段未完成任務。</p>`}
+    <div class="child-confirm-actions">
+      <button type="button" class="btn" id="grade-change-remove">移除舊任務並更新</button>
+      <button type="button" class="btn secondary" id="grade-change-keep">保留舊任務並更新</button>
+      <button type="button" class="btn ghost" id="grade-change-cancel">取消變更</button>
+    </div>`;
+  const finish = keepOld => {
+    dlg.close(); pendingGradeChange = null;
+    applyGradeChange(child, newGrade, keepOld);
+    saveProfile(); renderDashboard();
+    toast(`「${child.profile.alias}」已更新為${newLabel}，任務、目標、倒數已按新年級更新。`);
+    if (onDone) onDone();
+  };
+  const cancel = () => { dlg.close(); pendingGradeChange = null; renderDashboard(); };
+  pendingGradeChange = {cancel};
+  $("#grade-change-remove").addEventListener("click", () => finish(false));
+  $("#grade-change-keep").addEventListener("click", () => finish(true));
+  $("#grade-change-cancel").addEventListener("click", cancel);
+  if (typeof dlg.showModal === "function" && !dlg.open) dlg.showModal();
+}
+
 function defaultProfile(alias = "小孩 A"){
   return {
     id:"child-" + Date.now() + "-" + Math.random().toString(36).slice(2, 8),
@@ -2920,7 +3029,8 @@ function normalizeProfile(raw, fallbackAlias = "小孩 A"){
   };
   out.tasks = Array.isArray(data.tasks) ? data.tasks.filter(x => x && x.title)
     .map((x,i) => ({id:String(x.id || "task-" + Date.now() + "-" + i), title:String(x.title).slice(0,60),
-      dueDate:String(x.dueDate || ""), done:Boolean(x.done)})) : base.tasks;
+      dueDate:String(x.dueDate || ""), done:Boolean(x.done),
+      gradeTag:String(x.gradeTag || ""), legacy:Boolean(x.legacy)})) : base.tasks;
   out.records = Array.isArray(data.records) ? data.records.filter(x => x && x.title)
     .map((x,i) => ({id:String(x.id || "record-" + Date.now() + "-" + i), title:String(x.title).slice(0,80),
       category:ABILITIES.some(a => a.id === x.category) ? x.category : "academic",
@@ -3344,7 +3454,7 @@ function renderDashboard(){
   $("#task-list").innerHTML = profileState.tasks.length
     ? profileState.tasks.map(x => `<li class="task-item ${x.done ? "done" : ""}">
         <input type="checkbox" data-task-toggle="${x.id}" ${x.done ? "checked" : ""} aria-label="完成任務 ${esc(x.title)}">
-        <div><div class="task-title">${esc(x.title)}</div>
+        <div><div class="task-title">${esc(x.title)}${x.legacy ? ' <span class="tag grey">舊階段</span>' : ""}</div>
         ${x.dueDate ? `<div class="task-meta">到期 ${esc(x.dueDate)}${daysUntil(x.dueDate) !== null ? ` · 尚餘 ${Math.max(daysUntil(x.dueDate),0)} 日` : ""}</div>` : ""}</div>
         <button class="icon-btn" data-task-delete="${x.id}" aria-label="刪除任務 ${esc(x.title)}">✕</button></li>`).join("")
     : `<li class="empty">沒有任務，新增一個或套用階段模板。</li>`;
@@ -3429,12 +3539,7 @@ function renderGradeInferNote(){
     (inf.grade && inf.grade !== p.grade
       ? ` <button type="button" class="btn small secondary" id="apply-inferred-grade">用推算年級</button>` : "");
   const btn = $("#apply-inferred-grade");
-  if (btn) btn.addEventListener("click", () => {
-    profileState.profile.grade = inf.grade;
-    profileState.profile.stage = GRADE_BY_ID[inf.grade].stage;
-    saveProfile(); renderDashboard();
-    toast(`「${profileState.profile.alias}」年級已更新為${inf.label}，倒數與任務模板已按新年級匹配。`);
-  });
+  if (btn) btn.addEventListener("click", () => requestGradeChange(inf.grade));
 }
 function bindDashboard(){
   const bind = (id, key) => $("#" + id).addEventListener("input", e => {
@@ -3450,21 +3555,14 @@ function bindDashboard(){
     renderChildTabs(); renderCalcChildNote(); renderActiveChildPill(false); saveProfile();
   });
   $("#profile-stage").addEventListener("change", e => {
-    const v = e.target.value;
-    if (GRADE_BY_ID[v]){ profileState.profile.grade = v; profileState.profile.stage = GRADE_BY_ID[v].stage; }
-    else { profileState.profile.grade = ""; profileState.profile.stage = v; }
-    saveProfile(); renderDashboard();
-    toast(`「${profileState.profile.alias}」年級已更新為${gradeLabelOfChild(profileState)}，關鍵日期倒數已即時更新；如需更換任務清單，可按「套用此階段任務模板」。`);
+    requestGradeChange(e.target.value);
   });
   $("#profile-birthdate")?.addEventListener("change", e => {
     const v = e.target.value.trim();
     profileState.profile.birthDate = /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : "";
     const inf = profileState.profile.birthDate ? gradeFromBirthDate(profileState.profile.birthDate) : null;
-    if (inf?.grade && !profileState.profile.grade){
-      profileState.profile.grade = inf.grade;
-      profileState.profile.stage = GRADE_BY_ID[inf.grade].stage;
-    }
     saveProfile(); renderDashboard();
+    if (inf?.grade && !profileState.profile.grade) requestGradeChange(inf.grade);
   });
   $("#share-family")?.addEventListener("click", shareFamilySchedule);
   $("#active-child-pill")?.addEventListener("click", () => showView("mine"));
@@ -3893,10 +3991,17 @@ function applyGuideTasks(g){
     }
   });
   $("#apply-task-template").addEventListener("click", () => {
-    if (!confirm("套用模板會取代現有任務清單，確定嗎？")) return;
-    profileState.tasks = taskTemplateForChild(profileState)
-      .map((title,i) => ({id:"task-" + Date.now() + "-" + i, title, dueDate:"", done:false}));
+    const existing = new Set(profileState.tasks.map(t => t.title));
+    let added = 0;
+    taskTemplateForChild(profileState).forEach((title,i) => {
+      if (!existing.has(title)){
+        profileState.tasks.push({id:"task-" + Date.now() + "-" + i, title, dueDate:"", done:false,
+          gradeTag:profileState.profile.grade || ""});
+        added++;
+      }
+    });
     saveProfile(); renderDashboard();
+    toast(added ? `已加入 ${added} 項${gradeLabelOfChild(profileState)}任務模板（去重）。` : "此階段任務模板已全部在清單中。");
   });
   $("#add-record").addEventListener("click", () => {
     const title = $("#record-title").value.trim();
@@ -4318,6 +4423,13 @@ async function init(){
   renderPrimaryInputs(); renderDseInputs(); initMatch();
   if (location.hash) applyRoute();
   $("#child-confirm-close")?.addEventListener("click", () => $("#child-confirm-dialog").close());
+  $("#grade-change-close")?.addEventListener("click", () => {
+    if (pendingGradeChange) pendingGradeChange.cancel();
+    else $("#grade-change-dialog").close();
+  });
+  $("#grade-change-dialog")?.addEventListener("cancel", () => {
+    if (pendingGradeChange){ pendingGradeChange = null; renderDashboard(); }
+  });
   $("#child-confirm-dialog")?.addEventListener("click", e => {
     if (e.target === e.currentTarget) e.currentTarget.close();
   });
