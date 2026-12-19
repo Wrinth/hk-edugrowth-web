@@ -448,13 +448,23 @@ main,.site-footer{width:100%}
 @media (max-width:560px){
   .sample-badge{display:none}
 }
+
+/* v2.8.2 T2 載入體驗：骨架屏＋進度 */
+.skeleton-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.skeleton-card{border:1px solid var(--line,#dfe8e2);border-radius:16px;padding:16px;background:var(--card,#fff)}
+.skeleton-line{height:14px;border-radius:7px;margin:10px 0;background:linear-gradient(90deg,#e6efe9 25%,#f4f8f5 50%,#e6efe9 75%);background-size:200% 100%;animation:skeleton-pulse 1.4s infinite}
+.skeleton-line.short{width:45%}.skeleton-line.mid{width:70%}
+@keyframes skeleton-pulse{0%{background-position:200% 0}100%{background-position:-200% 0}}
+.load-progress{height:8px;border-radius:4px;background:#e6efe9;overflow:hidden;margin:10px 0}
+.load-progress>i{display:block;height:100%;width:0;background:var(--orange,#f59e0b);transition:width .3s}
+@media (prefers-reduced-motion:reduce){.skeleton-line{animation:none}}
 </style>
 </head>
 <body>
 <header class="topbar">
   <div class="topbar-inner">
     <div class="logo"><span class="logo-mark">升</span>升學全週期</div>
-    <span class="sample-badge">全港官方公開數據 · v2.8.1</span>
+    <span class="sample-badge">全港官方公開數據 · v2.8.2</span>
     <button type="button" class="active-child-pill" id="active-child-pill" title="目前孩子，撳去「我的」切換">👧 目前：小孩 A</button>
     <nav class="topnav" aria-label="主導航">
       <button data-nav="home" class="active">首頁</button>
@@ -1897,12 +1907,12 @@ function renderSchools(){
     || by[sort](a,b));
   if (!schoolsLoaded){
     $("#school-count").textContent = schoolsLoadError
-      ? "學校數據載入失敗，請確認後端已上線後重試。"
-      : "正在載入全港學校數據…";
+      ? "學校數據載入失敗（可能係網絡慢或逾時），篩選條件已保留，請重試。"
+      : `正在載入全港學校數據…${schoolsLoadProgress ? " " + schoolsLoadProgress : ""}（篩選可以先揀，數據到齊自動顯示）`;
     $("#school-cards").innerHTML = schoolsLoadError
       ? `<div class="empty">暫時未能連線後端學校數據庫。<br><button class="btn small" id="retry-schools">重新載入</button></div>`
-      : `<div class="empty">載入中…</div>`;
-    $("#retry-schools")?.addEventListener("click", loadSchools);
+      : schoolSkeletonHtml();
+    $("#retry-schools")?.addEventListener("click", () => loadSchools({force:true}));
     syncListUrl("schools");
     return;
   }
@@ -1928,8 +1938,8 @@ function renderSchools(){
     ? `<button type="button" id="school-prev" ${schoolPage === 0 ? "disabled" : ""}>上一頁</button><span>第 ${schoolPage + 1} / ${pageCount} 頁</span><button type="button" id="school-next" ${schoolPage >= pageCount - 1 ? "disabled" : ""}>下一頁</button>` : "";
   $("#school-prev")?.addEventListener("click", () => { schoolPage--; renderSchools(); scrollToSchools(); });
   $("#school-next")?.addEventListener("click", () => { schoolPage++; renderSchools(); scrollToSchools(); });
-  $("#school-cards").innerHTML = shown.length ? shown.map(schoolCard).join("")
-    : `<div class="empty">沒有符合條件的學校。<br>${esc(zeroResultHint(schoolFilterState()))}<br><button type="button" class="btn small secondary" id="school-clear-all-2" style="margin-top:10px">清除全部篩選</button></div>`;
+  if (shown.length) renderCardsProgressive($("#school-cards"), shown, schoolCard);
+  else $("#school-cards").innerHTML = `<div class="empty">沒有符合條件的學校。<br>${esc(zeroResultHint(schoolFilterState()))}<br><button type="button" class="btn small secondary" id="school-clear-all-2" style="margin-top:10px">清除全部篩選</button></div>`;
   $("#school-clear-all-2")?.addEventListener("click", clearSchoolFilters);
   syncListUrl("schools");
 }
@@ -2000,7 +2010,7 @@ function renderTutoring(){
       ? "補習社數據載入失敗，請確認後端已上線後重試。" : "正在載入持牌補習社名單…";
     $("#tutoring-cards").innerHTML = tutoringLoadError
       ? `<div class="empty">暫時未能連線後端。<br><button class="btn small" id="retry-tutoring">重新載入</button></div>`
-      : `<div class="empty">載入中…</div>`;
+      : schoolSkeletonHtml();
     $("#retry-tutoring")?.addEventListener("click", loadTutoring);
     syncListUrl("tutoring");
     return;
@@ -4735,7 +4745,7 @@ return filterSchools(wizardFilterState()).length;
 }
 function wizardCountHtml(){
 const n = wizardCount();
-if (n === null) return `<p class="source-note" id="wizard-count">學校數據載入中，載入後會顯示符合條件數量…</p>`;
+if (n === null) return `<p class="source-note" id="wizard-count">${schoolsLoadError ? "學校數據載入失敗，請到學校頁撳「重新載入」，或者稍後再試。" : "學校數據載入中" + (schoolsLoadProgress ? "（" + schoolsLoadProgress + "）" : "") + "，載入後會自動顯示符合條件數量，你可以先揀條件…"}</p>`;
 let extra = "";
 if (wizard.budget !== "" && !wizard.includeUnknown){
 const excluded = filterSchools({...wizardFilterState(), includeUnknownTuition:true}).length - n;
@@ -5421,6 +5431,26 @@ function bindPortfolio(){
 /* ---------- 真實學校數據（後端官方公開數據） ---------- */
 let schoolsLoaded = false;
 let schoolsLoadError = false;
+let schoolsLoadProgress = "";
+let schoolsLoadPromise = null;
+let schoolsFromCache = false;
+const SCHOOLS_CACHE_KEY = "schools-cache-v1";
+const SCHOOLS_FETCH_TIMEOUT_MS = 25000;
+function schoolSkeletonHtml(){
+  const card = `<article class="skeleton-card" aria-hidden="true"><div class="skeleton-line short"></div><div class="skeleton-line mid"></div><div class="skeleton-line"></div><div class="skeleton-line"></div><div class="skeleton-line mid"></div></article>`;
+  return `<div class="load-progress" role="progressbar" aria-label="學校數據載入進度"><i style="width:${schoolsLoadPercent}%"></i></div>`
+    + `<div class="skeleton-grid" aria-busy="true" aria-label="學校數據載入中">${card.repeat(6)}</div>`;
+}
+let schoolsLoadPercent = 8;
+function renderCardsProgressive(box, items, renderFn){
+  const FIRST = 10;
+  box.innerHTML = items.slice(0, FIRST).map(renderFn).join("");
+  if (items.length <= FIRST) return;
+  const rest = items.slice(FIRST);
+  const append = () => { if (box.isConnected) box.insertAdjacentHTML("beforeend", rest.map(renderFn).join("")); };
+  if (window.requestAnimationFrame) requestAnimationFrame(() => setTimeout(append, 0));
+  else setTimeout(append, 0);
+}
 function mapSchool(s){
   const mapped = {...s, mediumOfInstruction:s.mediumOfInstruction || [],
     graduateDestinations:s.graduateDestinations || []};
@@ -5437,43 +5467,109 @@ function mapSchool(s){
   }
   return mapped;
 }
-async function loadSchools(){
-  schoolsLoadError = false; renderSchools();
-  if (!API_BASE_URL){ schoolsLoadError = true; renderSchools(); return; }
+function applySchools(list, fromCache){
+  DATA.schools = list.map(mapSchool);
+  schoolsLoaded = true;
+  schoolsLoadError = false;
+  schoolsFromCache = !!fromCache;
+  const covEl = document.querySelector("#coverage-note");
+  if (covEl){
+    const deep = DATA.schools.filter(isDeepSchool).length;
+    const full = DATA.schools.filter(x => completenessOf(x).complete).length;
+    const cov = coverageSplit(DATA.schools);
+    const pct = n => Math.round(n / DATA.schools.length * 100) + "%";
+    covEl.className = "coverage-lines";
+    covEl.innerHTML = [
+      `資料覆蓋：全港 ${DATA.schools.length} 間學校中，已深度覆蓋 ${deep} 間（人工挖掘官網收生資料）`,
+      `關鍵欄位齊全 ${full} 間`,
+      `通用與校本分開計：`,
+      `截止日期：校本 ${cov.admissionDeadline.schoolBased} 間（${pct(cov.admissionDeadline.schoolBased)}）、教育局通用日程 ${cov.admissionDeadline.generic} 間`,
+      `收生名額：校本 ${cov.admissionQuota.schoolBased} 間（${pct(cov.admissionQuota.schoolBased)}）、容量／班數 ${cov.admissionQuota.generic} 間`,
+      `開放日：校本 ${cov.openDayDate.schoolBased} 間（${pct(cov.openDayDate.schoolBased)}）`,
+      `通用數據會逐欄標明，唔當校本數據計；缺欄位標「待核實」連核實日期與來源連結。`
+    ].map(x => `<span>${esc(x)}</span>`).join("");
+  }
+  renderSchools(); renderCompare(); updateTray(); renderDashboard(); renderMatchResults(); renderWizard();
+  if (pendingRouteDetail && pendingRouteDetail.type === "school"){
+    const id = pendingRouteDetail.id; pendingRouteDetail = null;
+    if (DATA.schools.some(x => x.id === id)) openDetail("school", id, {noPush:true});
+    else toast("找不到該學校資料，可能已下架。");
+  }
+}
+async function fetchSchoolsFresh(){
+  const ctrl = ("AbortController" in window) ? new AbortController() : null;
+  const timer = ctrl ? setTimeout(() => ctrl.abort(), SCHOOLS_FETCH_TIMEOUT_MS) : null;
   try {
-    const res = await fetch(API_BASE_URL + "/api/v1/public/schools");
+    const res = await fetch(API_BASE_URL + "/api/v1/public/schools",
+      ctrl ? {signal:ctrl.signal} : undefined);
     if (!res.ok) throw new Error("schools " + res.status);
-    const body = await res.json();
+    let body;
+    if (res.body && res.body.getReader){
+      const reader = res.body.getReader();
+      const chunks = []; let received = 0;
+      for (;;){
+        const {done, value} = await reader.read();
+        if (done) break;
+        chunks.push(value); received += value.length;
+        schoolsLoadPercent = Math.min(92, 12 + Math.round(received / 70000));
+        schoolsLoadProgress = `已下載約 ${(received / 1048576).toFixed(1)} MB`;
+        if (!schoolsLoaded) renderSchools();
+      }
+      const buf = new Uint8Array(received); let off = 0;
+      for (const c of chunks){ buf.set(c, off); off += c.length; }
+      body = JSON.parse(new TextDecoder().decode(buf));
+    } else {
+      body = await res.json();
+    }
     const list = body.data || body;
     if (!Array.isArray(list) || !list.length) throw new Error("schools empty");
-    DATA.schools = list.map(mapSchool);
-    schoolsLoaded = true;
-    const covEl = document.querySelector("#coverage-note");
-    if (covEl){
-      const deep = DATA.schools.filter(isDeepSchool).length;
-      const full = DATA.schools.filter(x => completenessOf(x).complete).length;
-      const cov = coverageSplit(DATA.schools);
-      const pct = n => Math.round(n / DATA.schools.length * 100) + "%";
-      covEl.className = "coverage-lines";
-      covEl.innerHTML = [
-        `資料覆蓋：全港 ${DATA.schools.length} 間學校中，已深度覆蓋 ${deep} 間（人工挖掘官網收生資料）`,
-        `關鍵欄位齊全 ${full} 間`,
-        `通用與校本分開計：`,
-        `截止日期：校本 ${cov.admissionDeadline.schoolBased} 間（${pct(cov.admissionDeadline.schoolBased)}）、教育局通用日程 ${cov.admissionDeadline.generic} 間`,
-        `收生名額：校本 ${cov.admissionQuota.schoolBased} 間（${pct(cov.admissionQuota.schoolBased)}）、容量／班數 ${cov.admissionQuota.generic} 間`,
-        `開放日：校本 ${cov.openDayDate.schoolBased} 間（${pct(cov.openDayDate.schoolBased)}）`,
-        `通用數據會逐欄標明，唔當校本數據計；缺欄位標「待核實」連核實日期與來源連結。`
-      ].map(x => `<span>${esc(x)}</span>`).join("");
-    }
-    renderSchools(); renderCompare(); updateTray(); renderDashboard(); renderMatchResults(); renderWizard();
-    if (pendingRouteDetail && pendingRouteDetail.type === "school"){
-      const id = pendingRouteDetail.id; pendingRouteDetail = null;
-      if (DATA.schools.some(x => x.id === id)) openDetail("school", id, {noPush:true});
-      else toast("找不到該學校資料，可能已下架。");
-    }
-  } catch(e){
-    schoolsLoadError = true; renderSchools(); renderMatchResults();
+    return list;
+  } finally {
+    if (timer) clearTimeout(timer);
   }
+}
+/* 全站共用同一數據狀態：同一時間只會有一個載入 Promise，
+   首頁精靈、學校頁、配對共用 schoolsLoaded/schoolsLoadError，
+   重複進入唔會重複下載。IndexedDB 快取先顯示（stale-while-revalidate），
+   背景抓新數據成功先換上，失敗保留快取唔報錯。 */
+function loadSchools(opts){
+  const force = !!(opts && opts.force);
+  if (schoolsLoadPromise) return schoolsLoadPromise;
+  if (schoolsLoaded && !force) return Promise.resolve(DATA.schools);
+  schoolsLoadPromise = (async () => {
+    schoolsLoadError = false;
+    schoolsLoadPercent = 8;
+    schoolsLoadProgress = "";
+    if (!API_BASE_URL){ schoolsLoadError = true; renderSchools(); renderWizard(); return null; }
+    let hadCache = schoolsLoaded;
+    if (!hadCache){
+      try {
+        const cached = await idbGet(SCHOOLS_CACHE_KEY);
+        if (cached && Array.isArray(cached.list) && cached.list.length){
+          applySchools(cached.list, true);
+          hadCache = true;
+        }
+      } catch(e){ /* 無快取照常載入 */ }
+    }
+    if (!hadCache) { renderSchools(); renderWizard(); }
+    try {
+      const list = await fetchSchoolsFresh();
+      schoolsLoadPercent = 100;
+      applySchools(list, false);
+      try { await idbSet(SCHOOLS_CACHE_KEY, {savedAt:new Date().toISOString(), list}); } catch(e){}
+      return DATA.schools;
+    } catch(e){
+      if (!hadCache){
+        schoolsLoadError = true;
+        renderSchools(); renderMatchResults(); renderWizard();
+      }
+      return hadCache ? DATA.schools : null;
+    } finally {
+      schoolsLoadPromise = null;
+      schoolsLoadProgress = "";
+    }
+  })();
+  return schoolsLoadPromise;
 }
 
 /* ---------- 初始化 ---------- */
