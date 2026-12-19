@@ -401,7 +401,7 @@ textarea.copy-edit{width:100%;min-height:150px;padding:12px;border:1.5px solid v
 <header class="topbar">
   <div class="topbar-inner">
     <div class="logo"><span class="logo-mark">升</span>升學全週期</div>
-    <span class="sample-badge">全港官方公開數據 · v2.5.4</span>
+    <span class="sample-badge">全港官方公開數據 · v2.5.5</span>
     <button type="button" class="active-child-pill" id="active-child-pill" title="目前孩子，撳去「我的」切換">👧 目前：小孩 A</button>
     <nav class="topnav" aria-label="主導航">
       <button data-nav="home" class="active">首頁</button>
@@ -642,8 +642,14 @@ textarea.copy-edit{width:100%;min-height:150px;padding:12px;border:1.5px solid v
         <div class="field" data-scope="kg"><label for="session-filter">學前／幼稚園時段</label>
           <select id="session-filter"><option value="">半日或全日</option><option value="half-day">設半日班</option><option value="full-day">設全日班</option></select>
         </div>
+        <div class="field" data-scope="kg">
+          <label class="checkline"><input type="checkbox" id="nclass-only"> 只看設 N 班（幼稚園暨幼兒中心）</label>
+        </div>
         <div class="field"><label for="tuition-max">每年學費上限</label>
           <select id="tuition-max"><option value="">不限</option><option value="0">免費</option><option value="20000">HK$20,000 以下</option><option value="50000">HK$50,000 以下</option><option value="100000">HK$100,000 以下</option></select>
+          <p class="source-note">預算按所選時段學費判斷（選全日用全日學費、選半日用半日學費）。</p>
+          <label class="checkline"><input type="checkbox" id="tuition-include-unknown"> 包含學費待核實的學校</label>
+          <p class="source-note">預設不包含：無學費數據的學校不會混入預算結果；開啟後會顯示並標「學費待核實」。</p>
         </div>
         <div class="field"><label for="funding-filter">資助種類<button type="button" class="help-btn" data-help="funding" aria-label="資助種類說明">?</button></label>
           <select id="funding-filter"><option value="">全部種類</option><option value="government">官立</option><option value="aided">資助</option><option value="dss">直資</option><option value="private">私立</option><option value="caput">按位津貼</option><option value="esf">英基</option><option value="private-independent">私立獨立</option></select></div>
@@ -1189,7 +1195,12 @@ const LANDMARKS = [
  ["映灣園","estate","離島區",98],["珀麗灣","estate","荃灣區",62],["浪翠園","estate","荃灣區",62],["新都城","estate","西貢區",95]
 ].map(([name,type,district,schoolNet]) => ({name,type,district,schoolNet}));
 const activeLandmark = {school:null, tutoring:null};
-function landmarkLabel(l){ return `${l.type === "station" ? "🚇 港鐵" + l.name + "站" : "🏠 " + l.name}（${l.district}・${l.schoolNet}校網）`; }
+function landmarkLabel(l){
+  if (l.type === "station") return `🚇 港鐵${l.name}站（${l.district}・${l.schoolNet}校網）`;
+  if (l.type === "street") return `🛣️ ${l.name}（${l.district}・約 ${l.schoolNet} 校網）`;
+  if (l.type === "district") return `📍 ${l.district}（校網 ${l.schoolNet}）`;
+  return `🏠 ${l.name}（${l.district}・${l.schoolNet}校網）`;
+}
 function showActiveFilter(kind){
   const el = $("#" + kind + "-active-filter"), l = activeLandmark[kind];
   el.classList.toggle("show", !!l);
@@ -1244,18 +1255,51 @@ document.addEventListener("click", e => {
 let levelFilter = "";
 let langFilter = "";
 let netFilter = "";
+let netDistrictFilter = "";
 let schoolPage = 0;
 const SCHOOL_PAGE_SIZE = 20;
 function scrollToSchools(){ $("#view-schools").scrollIntoView({behavior:"smooth"}); }
-function tuitionMin(s){
+/* P0-5：預算按所選時段學費判斷。選全日只看全日學費、選半日只看半日學費，
+   唔再用兩時段最低價（半日平、全日貴嘅學校唔會誤入全日預算）。
+   無該時段學費數據（或組合異常）回 null＝待核實，由「包含待核實」開關決定去留。
+   未選時段時用最低已知學費（家長未決定時段，任一時段符合預算即可）。 */
+function tuitionForSession(s, session){
   if (isFreeSchool(s)) return 0;
   if (s.earlyChildhood){
     if (tuitionAnomaly(s.earlyChildhood)) return null;
-    const vals = s.earlyChildhood.tuitionBySession.map(x => x.annualTuitionHkd)
+    const rows = s.earlyChildhood.tuitionBySession || [];
+    if (session){
+      const r = rows.find(t => t.session === session);
+      return r && r.annualTuitionHkd !== null && r.annualTuitionHkd !== undefined
+        ? r.annualTuitionHkd : null;
+    }
+    const vals = rows.map(x => x.annualTuitionHkd)
       .filter(v => v !== null && v !== undefined);
     return vals.length ? Math.min(...vals) : null;
   }
-  return s.annualTuitionHkd;
+  return s.annualTuitionHkd === undefined ? null : s.annualTuitionHkd;
+}
+function tuitionMin(s){ return tuitionForSession(s, ""); }
+function budgetPass(s, f){
+  if (f.tuitionMax === "" || f.tuitionMax === null || f.tuitionMax === undefined) return true;
+  const fee = tuitionForSession(s, f.session || "");
+  if (fee === null) return !!f.includeUnknownTuition;
+  return fee <= Number(f.tuitionMax);
+}
+/* P0-5 校網名單分組：派位小學（校網內官立／資助）最前，
+   校網內其他類別其次，無校網資料（多為私立／直資／特殊）排後並標示。 */
+function netGroupRank(s, net){
+  if (isSpecialSchool(s)) return 3;
+  if (net && String(s.schoolNet) === String(net))
+    return (s.fundingType === "government" || s.fundingType === "aided") ? 0 : 1;
+  return 2;
+}
+function netGroupLabel(s, net){
+  const r = netGroupRank(s, net);
+  if (r === 0) return `派位小學（${net}校網）`;
+  if (r === 1) return `校網內・非派位類別`;
+  if (r === 3) return `特殊學校`;
+  return `無校網資料（排後）`;
 }
 
 function enrichLinks(e){
@@ -1274,6 +1318,11 @@ function schoolCard(s){
   const tags = [`<span class="tag">${LEVEL_LABEL[s.level]}</span>`, `<span class="tag grey">${esc(s.district)}</span>`];
   if (s.schoolNet) tags.push(`<span class="tag grey">${esc(s.schoolNet)} 校網</span>`);
   if (isSpecialSchool(s)) tags.push(`<span class="tag special">♿ 特殊學校</span>`);
+  if (netFilter && s.level === "primary" && !isSpecialSchool(s))
+    tags.push(`<span class="tag ${netGroupRank(s, netFilter) === 0 ? "green" : "grey"}">${esc(netGroupLabel(s, netFilter))}</span>`);
+  if ((($("#tuition-max")?.value ?? "") !== "" || ($("#session-filter")?.value ?? "") !== "")
+      && tuitionForSession(s, $("#session-filter")?.value || "") === null)
+    tags.push(`<span class="tag orange">學費待核實</span>`);
   if (hasPreNursery(s)) tags.push(`<span class="tag nclass">🍼 設 N 班</span>`);
   if (s.enrichment?.status === "closed") tags.push(`<span class="tag orange">⚠️ 已停辦</span>`);
   if (s.enrichment) tags.push(`<span class="tag green">深度資料</span>`);
@@ -1322,7 +1371,10 @@ function schoolFilterState(){
     schemeOnly:$("#scheme-only").checked, session:$("#session-filter").value,
     tuitionMax:$("#tuition-max").value, funding:$("#funding-filter").value,
     gender:$("#gender-filter").value, religion:$("#religion-filter").value, level:levelFilter,
-    lang:langFilter, net:netFilter, landmark:activeLandmark.school};
+    lang:langFilter, net:netFilter, netDistrict:netDistrictFilter,
+    nClass:!!$("#nclass-only")?.checked,
+    includeUnknownTuition:!!$("#tuition-include-unknown")?.checked,
+    landmark:activeLandmark.school};
 }
 function schoolLangText(s){
   const e = s.enrichment || {};
@@ -1340,12 +1392,15 @@ function filterSchools(f){
     (!lm || !lm.schoolNet || String(s.schoolNet) === String(lm.schoolNet) || s.district === lm.district && !s.schoolNet) &&
     (!f.q || s.nameZh.includes(f.q) || (s.nameEn || "").toLowerCase().includes(f.q.toLowerCase())) &&
     (!f.schemeOnly || (s.earlyChildhood && s.earlyChildhood.joinsKindergartenEducationScheme)) &&
-    (!f.session || (s.earlyChildhood && s.earlyChildhood.tuitionBySession.some(t => t.session === f.session))) &&
-    (f.tuitionMax === "" || (tuitionMin(s) !== null && tuitionMin(s) <= Number(f.tuitionMax))) &&
+    (!f.session || (s.earlyChildhood && s.earlyChildhood.tuitionBySession.some(t => t.session === f.session))
+      || !!f.includeUnknownTuition) &&
+    budgetPass(s, f) &&
+    (!f.nClass || hasPreNursery(s)) &&
     (!f.funding || s.fundingType === f.funding) &&
     (!f.gender || s.gender === f.gender) &&
     (!f.religion || (f.religion === "none" ? !s.religion : s.religion === f.religion)) &&
-    (!f.net || String(s.schoolNet) === String(f.net)) &&
+    (!f.net || String(s.schoolNet) === String(f.net)
+      || (!s.schoolNet && s.level === "primary" && f.netDistrict && s.district === f.netDistrict)) &&
     (!f.lang || schoolLangText(s).includes(f.lang))
   );
 }
@@ -1355,7 +1410,9 @@ function zeroResultHint(f){
     ["級別", {...f, level:""}], ["券校條件", {...f, schemeOnly:false}],
     ["半日／全日時段", {...f, session:""}], ["學費上限", {...f, tuitionMax:""}],
     ["資助種類", {...f, funding:""}], ["學生性別", {...f, gender:""}],
-    ["宗教背景", {...f, religion:""}], ["教學語言", {...f, lang:""}], ["校網", {...f, net:""}],
+    ["宗教背景", {...f, religion:""}], ["教學語言", {...f, lang:""}], ["校網", {...f, net:"", netDistrict:""}],
+    ["N 班條件", {...f, nClass:false}],
+    ["學費待核實未包含", {...f, includeUnknownTuition:true}],
     ["地標", {...f, landmark:null}]
   ];
   const hits = relax.map(([label, rf]) => [label, filterSchools(rf).length])
@@ -1389,6 +1446,8 @@ function renderSchools(){
     name:(a,b) => a.nameZh.localeCompare(b.nameZh, "zh-HK")
   };
   list.sort(by[sort]);
+  if (netFilter) list.sort((a,b) => netGroupRank(a, netFilter) - netGroupRank(b, netFilter)
+    || by[sort](a,b));
   if (!schoolsLoaded){
     $("#school-count").textContent = schoolsLoadError
       ? "學校數據載入失敗，請確認後端已上線後重試。"
@@ -1402,9 +1461,21 @@ function renderSchools(){
   const pageCount = Math.max(1, Math.ceil(list.length / SCHOOL_PAGE_SIZE));
   schoolPage = Math.min(schoolPage, pageCount - 1);
   const shown = list.slice(schoolPage * SCHOOL_PAGE_SIZE, (schoolPage + 1) * SCHOOL_PAGE_SIZE);
-  $("#school-count").textContent = levelFilter === "pre_nursery"
+  let countText = levelFilter === "pre_nursery"
     ? `共 ${list.length} 間設 N 班的幼稚園暨幼兒中心（N 班與 K1–K3 分開計算；官方公開數據）`
     : `共篩選出 ${list.length} 間學校（官方公開數據）`;
+  if (netFilter){
+    const g = [0,1,2,3].map(r => list.filter(s => netGroupRank(s, netFilter) === r).length);
+    countText = `${netFilter} 校網名單共 ${list.length} 間：派位小學 ${g[0]} 間在前`
+      + (g[1] ? `、校網內非派位類別 ${g[1]} 間` : "")
+      + (g[2] ? `、無校網資料 ${g[2]} 間排後` : "")
+      + (g[3] ? `、特殊學校 ${g[3]} 間排最後` : "") + "（官方公開數據）";
+  }
+  if (tuitionMax !== "" && !$("#tuition-include-unknown")?.checked){
+    const excluded = filterSchools({...schoolFilterState(), includeUnknownTuition:true}).length - list.length;
+    if (excluded > 0) countText += `；另有 ${excluded} 間學費待核實未計入（可開啟「包含學費待核實」查看）`;
+  }
+  $("#school-count").textContent = countText;
   $("#school-pager").innerHTML = list.length > SCHOOL_PAGE_SIZE
     ? `<button type="button" id="school-prev" ${schoolPage === 0 ? "disabled" : ""}>上一頁</button><span>第 ${schoolPage + 1} / ${pageCount} 頁</span><button type="button" id="school-next" ${schoolPage >= pageCount - 1 ? "disabled" : ""}>下一頁</button>` : "";
   $("#school-prev")?.addEventListener("click", () => { schoolPage--; renderSchools(); scrollToSchools(); });
@@ -1495,10 +1566,12 @@ function clearSchoolFilters(){
   $("#school-search").value = ""; selectedDistricts.school.clear();
   activeLandmark.school = null; showActiveFilter("school"); renderDistrictChips("school");
   $("#scheme-only").checked = false;
+  if ($("#nclass-only")) $("#nclass-only").checked = false;
+  if ($("#tuition-include-unknown")) $("#tuition-include-unknown").checked = false;
   $("#scheme-pill").classList.remove("active"); $("#scheme-pill").setAttribute("aria-pressed","false");
   ["session-filter","tuition-max","funding-filter","gender-filter","religion-filter"]
     .forEach(id => $("#" + id).value = "");
-  levelFilter = ""; langFilter = ""; netFilter = ""; $$("#level-chips .chip").forEach(c => c.classList.toggle("active", c.dataset.level === ""));
+  levelFilter = ""; langFilter = ""; netFilter = ""; netDistrictFilter = ""; $$("#level-chips .chip").forEach(c => c.classList.toggle("active", c.dataset.level === ""));
   schoolPage = 0; renderSchools();
 }
 function clearTutoringFilters(){
@@ -3775,13 +3848,14 @@ toast(`已存入「${childDisplayName(child)}」檔案（只存這部裝置）�
 });
 }
 /* ---------- 步驟式引導 ---------- */
-const wizard = {step:1, districts:new Set(), session:"", budget:"", lang:""};
+const wizard = {step:1, districts:new Set(), session:"", budget:"", lang:"", nClass:false, includeUnknown:false};
 /* 引導計數與最終名單用同一套 filterSchools＋同一份篩選狀態（P0-4）：
    applyWizard 會清除所有引導以外嘅殘留篩選，令顯示數量＝最終名單數量。 */
 function wizardFilterState(){
 return {q:"", districts:new Set(wizard.districts), schemeOnly:false,
 session:wizard.session, tuitionMax:wizard.budget, funding:"", gender:"",
-religion:"", level:"kindergarten", lang:wizard.lang, net:"", landmark:null};
+religion:"", level:"kindergarten", lang:wizard.lang, net:"", netDistrict:"",
+nClass:wizard.nClass, includeUnknownTuition:wizard.includeUnknown, landmark:null};
 }
 function wizardCount(){
 if (!schoolsLoaded) return null;
@@ -3789,9 +3863,13 @@ return filterSchools(wizardFilterState()).length;
 }
 function wizardCountHtml(){
 const n = wizardCount();
-return `<p class="source-note" id="wizard-count">${n === null
-? "學校數據載入中，載入後會顯示符合條件數量…"
-: `目前符合條件：<b>${n} 間幼稚園</b>（與最終名單同一篩選計算）`}</p>`;
+if (n === null) return `<p class="source-note" id="wizard-count">學校數據載入中，載入後會顯示符合條件數量…</p>`;
+let extra = "";
+if (wizard.budget !== "" && !wizard.includeUnknown){
+const excluded = filterSchools({...wizardFilterState(), includeUnknownTuition:true}).length - n;
+if (excluded > 0) extra = `；另有 ${excluded} 間學費待核實未計入`;
+}
+return `<p class="source-note" id="wizard-count">目前符合全部條件：<b>${n} 間幼稚園</b>（地區、時段、預算、語言、N 班同時計算，與最終名單同一篩選）${extra}</p>`;
 }
 function renderWizard(){
 const box = $("#wizard-box"); if (!box) return;
@@ -3804,12 +3882,15 @@ body = `<p><b>邊區方便接送？</b>（可多選，唔揀即全港）</p>
 } else if (wizard.step === 2){
 body = `<p><b>半日定全日？</b></p><div class="check-grid">${[
 ["", "未決定，半日全日都睇"], ["half-day", "半日制"], ["full-day", "全日制"]]
-.map(([v, l]) => `<label><input type="radio" name="wiz-session" value="${v}" ${wizard.session === v? "checked": ""}> ${l}</label>`).join("")}</div>`;
+.map(([v, l]) => `<label><input type="radio" name="wiz-session" value="${v}" ${wizard.session === v? "checked": ""}> ${l}</label>`).join("")}</div>
+<label class="checkline" style="display:block;margin-top:10px"><input type="checkbox" id="wiz-nclass" ${wizard.nClass? "checked": ""}> 需要設 N 班（幼稚園暨幼兒中心）</label>`;
 } else if (wizard.step === 3){
 body = `<p><b>每年學費預算上限？</b></p><div class="check-grid">${[
 ["", "不限"], ["0", "免費（券校半日）"], ["20000", "HK$20,000 以下"],
 ["50000", "HK$50,000 以下"], ["100000", "HK$100,000 以下"]]
-.map(([v, l]) => `<label><input type="radio" name="wiz-budget" value="${v}" ${wizard.budget === v? "checked": ""}> ${l}</label>`).join("")}</div>`;
+.map(([v, l]) => `<label><input type="radio" name="wiz-budget" value="${v}" ${wizard.budget === v? "checked": ""}> ${l}</label>`).join("")}</div>
+<p class="source-note">預算按所選時段學費判斷（全日用全日學費）。</p>
+<label class="checkline"><input type="checkbox" id="wiz-include-unknown" ${wizard.includeUnknown? "checked": ""}> 包含學費待核實的學校（預設不包含）</label>`;
 } else if (wizard.step === 4){
 body = `<p><b>教學語言偏好？</b>（按深度資料關鍵字篩選，未有資料的學校會被篩走，可之後清除）</p>
 <div class="check-grid">${[["", "不限"], ["中文", "中文為主"], ["英文", "英文為主"],
@@ -3819,7 +3900,7 @@ body = `<p><b>教學語言偏好？</b>（按深度資料關鍵字篩選，未�
 body = `<p><b>你嘅條件：</b>${[...wizard.districts].join("、") || "全港"} ·
 ${wizard.session === "half-day"? "半日制": wizard.session === "full-day"? "全日制": "半日／全日"} ·
 學費 ${wizard.budget === ""? "不限": wizard.budget === "0"? "免費": "HK$" + Number(wizard.budget).toLocaleString() + " 以下"} ·
-語言 ${wizard.lang || "不限"}</p>
+語言 ${wizard.lang || "不限"}${wizard.nClass? " · 需要 N 班": ""}${wizard.includeUnknown? " · 包含學費待核實": ""}</p>
 <button class="btn" id="wizard-apply">睇符合條件的幼稚園名單 →</button>`;
 }
 box.innerHTML = `<div class="wizard-steps">${heads.map((h, i) =>
@@ -3842,8 +3923,12 @@ const b = box.querySelector("input[name=wiz-budget]:checked");
 if (b) wizard.budget = b.value;
 const l = box.querySelector("input[name=wiz-lang]:checked");
 if (l) wizard.lang = l.value;
+const nc = box.querySelector("#wiz-nclass");
+if (nc) wizard.nClass = nc.checked;
+const iu = box.querySelector("#wiz-include-unknown");
+if (iu) wizard.includeUnknown = iu.checked;
 };
-box.querySelectorAll("input[type=radio]").forEach(r =>
+box.querySelectorAll("input[type=radio], input[type=checkbox]").forEach(r =>
 r.addEventListener("change", () => { grab(); renderWizard(); }));
 $("#wizard-next")?.addEventListener("click", () => { grab(); wizard.step++; renderWizard();});
 $("#wizard-skip")?.addEventListener("click", () => { wizard.step++; renderWizard();});
@@ -3864,17 +3949,62 @@ selectedDistricts.school = new Set(wizard.districts);
 renderDistrictChips("school");
 $("#session-filter").value = wizard.session;
 $("#tuition-max").value = wizard.budget;
-langFilter = wizard.lang; netFilter = "";
+langFilter = wizard.lang; netFilter = ""; netDistrictFilter = "";
+if ($("#nclass-only")) $("#nclass-only").checked = wizard.nClass;
+if ($("#tuition-include-unknown")) $("#tuition-include-unknown").checked = wizard.includeUnknown;
 levelFilter = "kindergarten";
 $$("#level-chips .chip").forEach(c => c.classList.toggle("active", c.dataset.level === "kindergarten"));
 schoolPage = 0; renderSchools(); showView("schools");
 toast("已按你的條件篩選幼稚園，可再用左邊篩選微調。");
 }
-/* ---------- 查校網 ---------- */
+/* ---------- 查校網（P0-5 收緊模糊匹配） ---------- */
+/* 街道→校網約略映射（街道跨校網時只收較明確路段，結果標「約」，
+   準確校網以教育局查冊為準；未涵蓋街道會明確講查唔到同下一步）。 */
+const STREET_NETS = [
+["軒尼詩道","灣仔區",12],["告士打道","灣仔區",12],["皇后大道中","中西區",11],
+["德輔道中","中西區",11],["薄扶林道","南區",18],["香港仔大道","南區",18],
+["筲箕灣道","東區",16],["柴灣道","東區",16],["太古城道","東區",14],
+["窩打老道","九龍城區",41],["太子道西","九龍城區",41],["太子道東","九龍城區",35],
+["長沙灣道","深水埗區",40],["觀塘道","觀塘區",48],["牛頭角道","觀塘區",48],
+["協和街","觀塘區",48],["沙田正街","沙田區",91],["沙田鄉事會路","沙田區",91],
+["大涌橋路","沙田區",91],["馬鞍山路","沙田區",89],["恆康街","沙田區",89],
+["大河道","荃灣區",62],["青山公路荃灣段","荃灣區",62],["葵涌道","葵青區",64],
+["青衣路","葵青區",66],["屯門鄉事會路","屯門區",71],["元朗大馬路","元朗區",74],
+["青山公路元朗段","元朗區",74],["唐俊街","西貢區",95],["寶琳路","西貢區",95],
+["達東路","離島區",98]
+].map(([name,district,schoolNet]) => ({name,type:"street",district,schoolNet}));
 function lookupSchoolNet(query){
-const q = String(query || "").trim();
+const q = String(query || "").replace(/\s+/g, "").trim();
 if (!q) return [];
-return LANDMARKS.filter(l => l.name.includes(q) || q.includes(l.name)).slice(0, 6);
+/* 1) 完全相符只回該地標（輸入屋苑唔混入同名車站，反之亦然） */
+const exact = LANDMARKS.filter(l => l.name === q || l.name + "站" === q);
+if (exact.length) return exact.slice(0, 1);
+/* 2) 地址包含地標／街道名：只保留最長關鍵字（最具體）嘅結果，
+      例「沙田第一城10座」只回沙田第一城，唔回沙田站 */
+let qAddr = q;
+Object.keys(DISTRICT_NETS).forEach(d => { qAddr = qAddr.split(d).join(""); });
+const contained = [
+...LANDMARKS.filter(l => qAddr.includes(l.name)),
+...STREET_NETS.filter(l => qAddr.includes(l.name))
+];
+if (contained.length){
+const maxLen = Math.max(...contained.map(l => l.name.length));
+const typeRank = {estate:0, street:1, station:2};
+return contained.filter(l => l.name.length === maxLen)
+.sort((a,b) => typeRank[a.type] - typeRank[b.type]).slice(0, 3);
+}
+/* 3) 部分輸入（打緊字）：屋苑排車站前 */
+if (q.length >= 2){
+const partial = LANDMARKS.filter(l => l.name.includes(q));
+if (partial.length)
+return partial.sort((a,b) => (a.type === b.type ? a.name.length - b.name.length
+: a.type === "estate" ? -1 : 1)).slice(0, 6);
+}
+/* 4) 只認到地區：地區跨多個校網，唔假裝精確，提示再輸入屋苑／街道 */
+const district = Object.keys(DISTRICT_NETS).find(d => q.includes(d));
+if (district) return [{name:district, type:"district", district,
+schoolNet:DISTRICT_NETS[district], districtOnly:true}];
+return [];
 }
 function renderNetLookup(){
 const q = $("#net-lookup-input").value;
@@ -3882,20 +4012,27 @@ const hits = lookupSchoolNet(q);
 const box = $("#net-lookup-result");
 if (!q.trim()){ box.innerHTML = `<p class="source-note">請輸入屋苑、街道或港鐵站名稱。</p>`; return;}
 if (!hits.length){
-box.innerHTML = `<p class="source-note">搵唔到「${esc(q)}」的地標映射。試下輸入附近港鐵站或大型屋苑名；準確校網請到<a href="https://www.edb.gov.hk" target="_blank" rel="noopener noreferrer">教育局</a>查冊核實。</p>`;
+box.innerHTML = `<div class="score-result"><b>查唔到「${esc(q)}」的校網</b>
+<p class="source-note">原因：本站本地地標／街道映射未涵蓋此地址，唔會估校網俾你。下一步任選其一：</p>
+<p class="source-note">1. 改輸入屋苑名或街道名（例：沙田第一城、沙田正街）；<br>
+2. 輸入附近港鐵站名作約略參考；<br>
+3. 到<a href="https://www.edb.gov.hk" target="_blank" rel="noopener noreferrer">教育局</a>以完整住址查冊，結果最準確。</p></div>`;
 return;
 }
-box.innerHTML = hits.map(l => `<div class="score-result">
+box.innerHTML = hits.map(l => l.districtOnly
+? `<div class="score-result"><b>${esc(landmarkLabel(l))}</b><br>
+<span class="source-note">${esc(l.district)}橫跨多個校網（${esc(l.schoolNet)}），只憑地區定唔到校網。請再輸入屋苑名或街道名（例：沙田第一城、沙田正街），或到<a href="https://www.edb.gov.hk" target="_blank" rel="noopener noreferrer">教育局</a>以完整住址查冊。</span></div>`
+: `<div class="score-result">
 <b>${esc(landmarkLabel(l))}</b><br>
-<span class="source-note">地標映射為約數，同一屋苑不同座數校網可能不同，準確校網以教育局查冊為準。</span><br>
+<span class="source-note">${l.type === "street" ? "街道映射為約略校網，同一街道不同門牌可能屬不同校網" : "地標映射為約數，同一屋苑不同座數校網可能不同"}，準確校網以教育局查冊為準。</span><br>
 <button class="btn small" style="margin-top:8px" data-net-schools="${l.schoolNet}" data-net-district="${esc(l.district)}">睇 ${l.schoolNet} 校網小學名單 →</button>
 </div>`).join("");
 box.querySelectorAll("[data-net-schools]").forEach(b => b.addEventListener("click", () => {
-netFilter = b.dataset.netSchools; langFilter = "";
+netFilter = b.dataset.netSchools; netDistrictFilter = b.dataset.netDistrict; langFilter = "";
 selectedDistricts.school = new Set([b.dataset.netDistrict]);
 renderDistrictChips("school");
 levelFilter = "primary";
-$$("#level-chips.chip").forEach(c => c.classList.toggle("active", c.dataset.level === "primary"));
+$$("#level-chips .chip").forEach(c => c.classList.toggle("active", c.dataset.level === "primary"));
 schoolPage = 0; renderSchools(); showView("schools");
 }));
 }
@@ -4460,7 +4597,7 @@ async function init(){
   $$("#level-chips .chip").forEach(c => c.addEventListener("click", () => setLevelFilter(c.dataset.level)));
   loadSchools();
   loadTutoring();
-  ["school-search","scheme-only","session-filter","tuition-max","school-sort","funding-filter","gender-filter","religion-filter"]
+  ["school-search","scheme-only","session-filter","tuition-max","school-sort","funding-filter","gender-filter","religion-filter","nclass-only","tuition-include-unknown"]
     .forEach(id => $("#" + id).addEventListener("input", () => { schoolPage = 0; renderSchools(); }));
   ["tutoring-search"]
     .forEach(id => $("#" + id).addEventListener("input", scheduleTutoringLoad));
