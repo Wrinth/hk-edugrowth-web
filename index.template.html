@@ -102,6 +102,8 @@ main{max-width:1280px;margin:auto;padding:26px 20px 110px}
 .band-box strong{color:var(--deep);font-size:19px}
 #dse-example-banner{display:block}
 #dse-example-banner[hidden]{display:none!important}
+#primary-example-banner{display:block}
+#primary-example-banner[hidden]{display:none!important}
 .bar-row{display:grid;grid-template-columns:86px 1fr 52px;gap:10px;align-items:center;font-size:13.5px;margin:6px 0}
 .bar-track{height:10px;background:#e8f1f5;border-radius:999px;overflow:hidden}
 .bar-fill{height:100%;background:linear-gradient(90deg,var(--deep-2),#2ea88a);border-radius:999px}
@@ -403,7 +405,7 @@ textarea.copy-edit{width:100%;min-height:150px;padding:12px;border:1.5px solid v
 <header class="topbar">
   <div class="topbar-inner">
     <div class="logo"><span class="logo-mark">升</span>升學全週期</div>
-    <span class="sample-badge">全港官方公開數據 · v2.7.3</span>
+    <span class="sample-badge">全港官方公開數據 · v2.7.4</span>
     <button type="button" class="active-child-pill" id="active-child-pill" title="目前孩子，撳去「我的」切換">👧 目前：小孩 A</button>
     <nav class="topnav" aria-label="主導航">
       <button data-nav="home" class="active">首頁</button>
@@ -530,6 +532,9 @@ textarea.copy-edit{width:100%;min-height:150px;padding:12px;border:1.5px solid v
         <div class="panel">
           <h3>輸入呈分成績</h3>
           <p class="source-note" id="primary-child-note"></p>
+          <div class="band-box" id="primary-example-banner" hidden>⚠️ 以下係<strong>示例分數</strong>，唔係你嘅分數——改成孩子嘅呈分成績先作準。
+            <button type="button" class="btn small secondary" id="primary-clear-scores">一鍵清空示例分數</button></div>
+          <div id="primary-restore-example-wrap" hidden><button type="button" class="btn small ghost" id="primary-restore-example">恢復示例分數</button></div>
           <div class="field">
             <label for="cohort">孩子現時年級</label>
             <select id="cohort">
@@ -585,6 +590,7 @@ textarea.copy-edit{width:100%;min-height:150px;padding:12px;border:1.5px solid v
           <p class="source-note" id="dse-child-note"></p>
           <div class="band-box" id="dse-example-banner" hidden>⚠️ 以下係<strong>示例分數</strong>，唔係你嘅分數——改成你嘅預計等級先作準。
             <button type="button" class="btn small secondary" id="dse-clear-grades">一鍵清空示例分數</button></div>
+          <div id="dse-restore-example-wrap" hidden><button type="button" class="btn small ghost" id="dse-restore-example">恢復示例分數</button></div>
           <div class="grade-grid" id="dse-core-grades"></div>
           <div class="field" style="margin-top:6px">
             <label class="checkline"><input type="checkbox" id="citizenship" checked> 公民與社會發展科達標</label>
@@ -2573,14 +2579,59 @@ function initMatch(){
 }
 
 /* ---------- 呈分試計算機 ---------- */
+/* R3 pure:start 示例／真實分數狀態（呈分試與 DSE 共用原則）：
+   孩子檔案無已存分數先入示例模式；示例永不存檔冒充真實；
+   用戶改分或清空即退出示例並存入該孩子檔案；恢復示例唔覆寫已存真實分數。 */
+function resolveExampleState(saved, example, forceExample){
+  if (forceExample || !saved)
+    return {example:true, values:JSON.parse(JSON.stringify(example))};
+  return {example:false, values:JSON.parse(JSON.stringify(saved))};
+}
+function blankPrimaryScores(subjectIds){
+  return Object.fromEntries((subjectIds || []).map(id => [id, ["","",""]]));
+}
+function hasAnyPrimaryScore(scores){
+  return Object.values(scores || {}).some(arr =>
+    Array.isArray(arr) && arr.some(v => v !== "" && v !== null && v !== undefined && Number.isFinite(parseFloat(v))));
+}
+/* R3 pure:end */
 const SAMPLE_SCORES = {chinese:[86,88,""], english:[82,85,""], maths:[90,87,""],
   humanities:[84,"",""], science:[88,"",""], physicalEducation:[92,"",""],
   generalStudies:[85,86,""], visualArts:[90,91,""], music:[88,89,""]};
-let primaryScores = JSON.parse(JSON.stringify(SAMPLE_SCORES));
+let primaryScores = {};
+let primaryExampleMode = false;
+let primaryInputsBound = false;
 function currentScheme(){
   return DATA.calculatorConfigs.primaryAllocation.schemes.find(s => s.id === $("#cohort").value);
 }
-function renderPrimaryInputs(){
+function updatePrimaryExampleBanner(){
+  const b = $("#primary-example-banner"); if (b) b.hidden = !primaryExampleMode;
+  const r = $("#primary-restore-example-wrap"); if (r) r.hidden = primaryExampleMode;
+}
+function persistPrimaryScores(){
+  if (primaryExampleMode) return;
+  profileState.primaryScores = {scores:JSON.parse(JSON.stringify(primaryScores)),
+    cohort:$("#cohort").value, rank:$("#school-rank").value,
+    classSize:$("#class-size").value, percentile:$("#percentile").value};
+  saveProfile();
+}
+function exitPrimaryExampleMode(){
+  if (primaryExampleMode){ primaryExampleMode = false; updatePrimaryExampleBanner(); }
+}
+function renderPrimaryInputs(forceExample){
+  const saved = profileState.primaryScores;
+  const state = resolveExampleState(saved?.scores, SAMPLE_SCORES, forceExample);
+  primaryExampleMode = state.example;
+  primaryScores = state.values;
+  if (!state.example && saved){
+    if (saved.cohort && [...$("#cohort").options].some(o => o.value === saved.cohort))
+      $("#cohort").value = saved.cohort;
+    $("#school-rank").value = saved.rank || "";
+    $("#class-size").value = saved.classSize || "";
+    $("#percentile").value = saved.percentile || 30;
+  } else if (state.example){
+    $("#school-rank").value = ""; $("#class-size").value = ""; $("#percentile").value = 30;
+  }
   const scheme = currentScheme();
   $("#primary-subjects").innerHTML = scheme.subjects.map(sub => `<tr>
     <td><strong>${esc(sub.label)}</strong></td>
@@ -2591,10 +2642,28 @@ function renderPrimaryInputs(){
       value="${primaryScores[sub.id]?.[i] ?? ""}" placeholder="—"></td>`).join("")}
   </tr>`).join("");
   $$("#primary-subjects input").forEach(inp => inp.addEventListener("input", () => {
+    exitPrimaryExampleMode();
     primaryScores[inp.dataset.subject] = primaryScores[inp.dataset.subject] || ["","",""];
     primaryScores[inp.dataset.subject][Number(inp.dataset.assessment)] = inp.value;
+    persistPrimaryScores();
     calcPrimary();
   }));
+  if (!primaryInputsBound){
+    primaryInputsBound = true;
+    $("#primary-clear-scores")?.addEventListener("click", () => {
+      exitPrimaryExampleMode();
+      primaryScores = blankPrimaryScores(Object.keys(SAMPLE_SCORES));
+      $("#school-rank").value = ""; $("#class-size").value = "";
+      persistPrimaryScores();
+      renderPrimaryInputs();
+      toast("已清空示例分數，請輸入孩子嘅呈分成績");
+    });
+    $("#primary-restore-example")?.addEventListener("click", () => {
+      renderPrimaryInputs(true);
+      toast("已恢復示例分數（唔會覆寫已存嘅真實分數）");
+    });
+  }
+  updatePrimaryExampleBanner();
   calcPrimary();
 }
 function calcPrimary(){
@@ -2611,14 +2680,29 @@ function calcPrimary(){
     total += contribution;
     bars.push({label:sub.label, avg, contribution, max:sub.weight * 100});
   }
-  $("#primary-total").textContent = Math.round(total).toLocaleString("zh-HK");
-  $("#primary-percent").textContent =
-    `標準化得分 ${(total / 38).toFixed(1)}% · 已填 ${filledAssessments.size}/3 次呈分 · ${scheme.label}`;
+  const hasScores = hasAnyPrimaryScore(primaryScores);
   $("#primary-bars").innerHTML = bars.map(b => `<div class="bar-row">
     <span>${esc(b.label)}</span>
     <span class="bar-track"><span class="bar-fill" style="display:block;width:${b.max ? (b.contribution / b.max * 100) : 0}%"></span></span>
     <span>${b.avg ? b.avg.toFixed(0) + " 分" : "未填"}</span></div>`).join("");
-
+  if (!hasScores){
+    lastPrimaryResult = null;
+    $("#primary-total").textContent = "—";
+    $("#primary-percent").textContent = "待輸入：請輸入呈分成績，先會顯示加權總分同 Band 傾向。";
+    $("#primary-summary").textContent = "待輸入呈分成績。";
+    $("#band-tendency").textContent = "待輸入";
+    $("#band-confidence").textContent = "";
+    $("#band-scale").innerHTML = "";
+    $("#primary-target").textContent = "";
+    $("#primary-leverage").textContent = "";
+    $("#percentile-label").textContent = Math.round(Number($("#percentile").value) || 30);
+    if (typeof renderMatchResults === "function") renderMatchResults();
+    return;
+  }
+  $("#primary-total").textContent = Math.round(total).toLocaleString("zh-HK");
+  $("#primary-percent").textContent =
+    `標準化得分 ${(total / 38).toFixed(1)}% · 已填 ${filledAssessments.size}/3 次呈分 · ${scheme.label}` +
+    (primaryExampleMode ? " · 示例分數" : "");
   const rank = parseFloat($("#school-rank").value), size = parseFloat($("#class-size").value);
   let pct, source;
   if (rank > 0 && size > 0 && rank <= size){ pct = rank / size * 100; source = `按校內名次 ${rank}/${size} 估算`; }
@@ -2649,8 +2733,26 @@ function calcPrimary(){
     $("#primary-leverage").innerHTML = `💡 <strong>提分槓桿提示</strong>${helpBtn("leverage")}：目前最低分主科是「${esc(weakest.label)}」（平均 ${weakest.avg.toFixed(0)} 分，比重 ×${w}）。若該科提升 5 分，加權總分約 +${5 * w} 分（標準化 +${(5 * w / 38).toFixed(2)}%）。`;
   } else $("#primary-leverage").textContent = "";
 }
-$("#cohort").addEventListener("change", renderPrimaryInputs);
-["school-rank","class-size","percentile"].forEach(id => $("#" + id).addEventListener("input", calcPrimary));
+$("#cohort").addEventListener("change", () => {
+  /* 切換制度只重排科目，唔重置分數／示例狀態 */
+  const scheme = currentScheme();
+  $("#primary-subjects").innerHTML = scheme.subjects.map(sub => `<tr>
+    <td><strong>${esc(sub.label)}</strong></td>
+    <td><span class="weight-pill">× ${sub.weight}</span></td>
+    ${[0,1,2].map(i => `<td><input type="number" min="0" max="100" inputmode="decimal"
+      aria-label="${esc(sub.label)} 第 ${i+1} 次呈分"
+      data-subject="${sub.id}" data-assessment="${i}"
+      value="${primaryScores[sub.id]?.[i] ?? ""}" placeholder="—"></td>`).join("")}
+  </tr>`).join("");
+  $$("#primary-subjects input").forEach(inp => inp.addEventListener("input", () => {
+    exitPrimaryExampleMode();
+    primaryScores[inp.dataset.subject] = primaryScores[inp.dataset.subject] || ["","",""];
+    primaryScores[inp.dataset.subject][Number(inp.dataset.assessment)] = inp.value;
+    persistPrimaryScores(); calcPrimary();
+  }));
+  persistPrimaryScores(); calcPrimary();
+});
+["school-rank","class-size","percentile"].forEach(id => $("#" + id).addEventListener("input", () => { persistPrimaryScores(); calcPrimary(); }));
 
 /* ---------- DSE / JUPAS 真實課程計算機 v2.5 ---------- */
 const DSE_CORE = [
@@ -2998,7 +3100,7 @@ function electiveRowHtml(selSubject, selGrade){
 function bindElectiveRows(){
   $$("#dse-electives .elective-row").forEach(row => {
     row.querySelectorAll("select").forEach(sel => sel.addEventListener("change", () => { exitDseExampleMode(); calcDse(); }));
-    row.querySelector(".remove-elective").addEventListener("click", () => { row.remove(); calcDse(); });
+    row.querySelector(".remove-elective").addEventListener("click", () => { exitDseExampleMode(); row.remove(); calcDse(); });
   });
 }
 let dseExampleMode = false;
@@ -3010,11 +3112,13 @@ function exitDseExampleMode(){
 }
 function updateDseExampleBanner(){
   const b = $("#dse-example-banner"); if (b) b.hidden = !dseExampleMode;
+  const r = $("#dse-restore-example-wrap"); if (r) r.hidden = dseExampleMode;
 }
-function renderDseInputs(){
+function renderDseInputs(forceExample){
   const saved = profileState.dseGrades;
-  dseExampleMode = !saved;
-  const coreGrades = saved || DSE_EXAMPLE_GRADES;
+  const state = resolveExampleState(saved, DSE_EXAMPLE_GRADES, forceExample);
+  dseExampleMode = state.example;
+  const coreGrades = state.values;
   const gradeOptions = sel => ["", "5**","5*","5","4","3","2","1"].map(g =>
     `<option value="${g}" ${g === sel ? "selected" : ""}>${g || "未修讀"}</option>`).join("");
   $("#dse-core-grades").innerHTML = DSE_CORE.map(s => `<div class="field">
@@ -3065,6 +3169,10 @@ function renderDseInputs(){
       bindElectiveRows(); calcDse();
       toast("已清空示例分數，請輸入你嘅預計等級");
     });
+    $("#dse-restore-example")?.addEventListener("click", () => {
+      renderDseInputs(true);
+      toast("已恢復示例分數（唔會覆寫已存嘅真實等級）");
+    });
     $("#fav-programme").addEventListener("click", () => {
       const code = $("#programme").value; if (code) toggleFavProgramme(code);
     });
@@ -3088,7 +3196,7 @@ function calcDse(saveGrades = true){
     programme:`${prog.institutionZh} · ${prog.nameZh}`, scaleLabel:progScoreUnit(prog)};
   const gap = progGap(prog, grades);
   const hasGrades = hasAnyDseGrade(grades);
-  if (!hasGrades) $("#dse-total").textContent = "—";
+  if (!hasGrades){ $("#dse-total").textContent = "—"; lastDseResult = null; }
   $("#dse-gap").textContent = !hasGrades
     ? `待輸入：請輸入你嘅預計等級，先會顯示與 ${prog.scoreYear || ""} 收生 LQ／Median 嘅差距${progEstimateTag(prog)}。${jupasDatesText()}`
     : prog.median != null
@@ -3618,6 +3726,7 @@ function defaultProfile(alias = "小孩 A"){
     scoreHistory:[],
     targetProgrammes:[],
     dseGrades:null,
+    primaryScores:null,
     customCountdowns:[],
     updatedAt:new Date().toISOString()
   };
@@ -3696,6 +3805,18 @@ function normalizeProfile(raw, fallbackAlias = "小孩 A"){
     electives:Array.isArray(data.dseGrades.electives)
       ? data.dseGrades.electives.filter(x => x && x.subject).slice(0,4)
           .map(x => ({subject:String(x.subject), grade:String(x.grade || "")})) : []
+  } : null;
+  out.primaryScores = (data.primaryScores && typeof data.primaryScores === "object" &&
+      data.primaryScores.scores && typeof data.primaryScores.scores === "object") ? {
+    scores:Object.fromEntries(Object.entries(data.primaryScores.scores)
+      .filter(([k,v]) => /^[a-zA-Z]+$/.test(k) && Array.isArray(v))
+      .map(([k,v]) => [k, [0,1,2].map(i =>
+        (v[i] === "" || v[i] === null || v[i] === undefined) ? "" :
+        String(Math.min(100, Math.max(0, parseFloat(v[i]) || 0))))])),
+    cohort:String(data.primaryScores.cohort || ""),
+    rank:String(data.primaryScores.rank || ""),
+    classSize:String(data.primaryScores.classSize || ""),
+    percentile:String(data.primaryScores.percentile || "30")
   } : null;
   out.customCountdowns = Array.isArray(data.customCountdowns)
     ? data.customCountdowns.filter(x => x && x.title && x.date)
@@ -3914,6 +4035,8 @@ function addChild(){
   workspaceState.children.push(child);
   setActiveChild(child.id);
   saveProfile(); renderSchools(); renderTutoring(); renderDashboard();
+  renderPrimaryInputs();
+  if (DATA.programmes?.length) renderDseInputs();
   toast(`已建立並切換到「${child.profile.alias}」檔案，請設定年級、出生日期與地區／校網。`); renderActiveChildPill(true);
 }
 const OFFICIAL_LINKS = {
@@ -4018,6 +4141,7 @@ function switchChild(id){
   const calcUi = loadCalcUiState();
   if (calcUi) saveCalcUiState({...calcUi, lastChildId: workspaceState.activeChildId});
   saveProfile(); renderSchools(); renderTutoring(); renderDashboard();
+  renderPrimaryInputs();
   if (typeof renderDseInputs === "function" && DATA.programmes?.length) renderDseInputs();
   renderActiveChildPill(true);
   toast(`⚠️ 已由「${from}」切換到「${profileState.profile.alias}」（${gradeLabelOfChild(profileState)}）；之後追蹤、任務、算分存檔都會存入「${profileState.profile.alias}」。`);
@@ -4812,6 +4936,7 @@ function applyGuideTasks(g){
       workspaceState = normalizeWorkspace(parsed);
       setActiveChild(workspaceState.activeChildId);
       saveProfile(); renderSchools(); renderTutoring(); renderDashboard();
+      renderPrimaryInputs(); if (DATA.programmes?.length) renderDseInputs();
       toast(`匯入成功，已還原 ${workspaceState.children.length} 個孩子檔案。`);
     } catch(err){ toast("匯入失敗：檔案不是有效的成長檔案存檔。"); }
   });
@@ -4821,6 +4946,7 @@ function applyGuideTasks(g){
     workspaceState.children = workspaceState.children.filter(c => c.id !== profileState.id);
     setActiveChild(workspaceState.children[0].id);
     saveProfile(); renderSchools(); renderTutoring(); renderDashboard();
+    renderPrimaryInputs(); if (DATA.programmes?.length) renderDseInputs();
     toast("孩子檔案已刪除。");
   });
   $("#clear-profile").addEventListener("click", async () => {
@@ -4830,6 +4956,7 @@ function applyGuideTasks(g){
     try { await idbDelete(PROFILE_KEY); await idbDelete(LEGACY_PROFILE_KEY); } catch(e){ /* 忽略 */ }
     try { localStorage.removeItem(PROFILE_KEY); localStorage.removeItem(LEGACY_PROFILE_KEY); } catch(e){ /* 忽略 */ }
     renderSchools(); renderTutoring(); renderDashboard();
+    renderPrimaryInputs(); if (DATA.programmes?.length) renderDseInputs();
     $("#storage-status").textContent = "全部本地檔案已清除，現為全新「小孩 A」匿名檔案。";
     toast("全部本地檔案已清除。");
   });
@@ -5221,6 +5348,7 @@ async function init(){
     if (e.target === e.currentTarget) e.currentTarget.close();
   });
   $("#save-primary-score").addEventListener("click", () => {
+    if (primaryExampleMode){ toast("⚠️ 而家係示例分數，改成孩子嘅呈分成績先可以存入檔案。"); return; }
     if (!lastPrimaryResult){ toast("請先輸入呈分成績。"); return; }
     const rankVal = parseFloat($("#school-rank").value);
     const sizeVal = parseFloat($("#class-size").value);
@@ -5238,6 +5366,7 @@ async function init(){
     });
   });
   $("#save-dse-score").addEventListener("click", () => {
+    if (dseExampleMode){ toast("⚠️ 而家係示例分數，改成你嘅預計等級先可以存入檔案。"); return; }
     if (!lastDseResult){ toast("請先輸入 DSE 等級。"); return; }
     const entry = {type:"dse", total:lastDseResult.total, standardized:null,
       band:null, label:`${lastDseResult.programme}（${lastDseResult.scaleLabel}）`, subjects:{}};
