@@ -45,8 +45,8 @@ ok(!completenessOf(part).complete && completenessTag(part).includes("部分資�
 const pn = {level: "kindergarten", category: "幼稚園暨幼兒中心", enrichment: {
   phone: "1", email: "a@b", admissionDeadline: "x", admissionQuota: "x",
   admissionRequirements: "x", openDayDate: "x", tuitionYear: "2026/27",
-  preNurseryAge: "2至3歲", preNurseryQuota: "24人"}};
-ok(completenessOf(pn).complete && completenessOf(pn).total === 9, "N班完整度含N班欄位");
+  preNurseryAge: "2至3歲", preNurseryQuota: "24人", preNurseryTuitionMonthly: "HK$7,400/月"}};
+ok(completenessOf(pn).complete && completenessOf(pn).total === 10, "N班完整度含N班欄位");
 
 /* 深度標籤判定 */
 ok(isDeepSchool({deepData: true, enrichment: {}}), "deepData=true 為深度校");
