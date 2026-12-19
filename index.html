@@ -83,7 +83,7 @@ main{max-width:1280px;margin:auto;padding:26px 20px 110px}
 .tag.grey{background:#eef3f6;color:var(--muted)}
 .kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:14.5px}
 .kv dt{color:var(--muted);font-weight:600}
-.kv dd{margin:0;font-weight:650;text-align:right}
+.kv dd{margin:0;font-weight:650;text-align:right;overflow-wrap:anywhere;line-height:1.5}
 .card .foot{margin-top:auto;display:flex;gap:9px;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding-top:13px}
 .source-note{font-size:12.5px;color:var(--muted)}
 .empty{background:#fff;border:1.5px dashed var(--line);border-radius:var(--radius);padding:36px;text-align:center;color:var(--muted)}
@@ -405,7 +405,7 @@ textarea.copy-edit{width:100%;min-height:150px;padding:12px;border:1.5px solid v
 <header class="topbar">
   <div class="topbar-inner">
     <div class="logo"><span class="logo-mark">升</span>升學全週期</div>
-    <span class="sample-badge">全港官方公開數據 · v2.7.5</span>
+    <span class="sample-badge">全港官方公開數據 · v2.7.6</span>
     <button type="button" class="active-child-pill" id="active-child-pill" title="目前孩子，撳去「我的」切換">👧 目前：小孩 A</button>
     <nav class="topnav" aria-label="主導航">
       <button data-nav="home" class="active">首頁</button>
@@ -1050,7 +1050,7 @@ function pendingHtml(e, x){
   return `<span class="pending-val">待核實</span> <span class="source-note">（最後核實：${esc(date)}${basis}；${sourceLinksHtml(x)}）</span>`;
 }
 
-/* ---------- v2.7.5 通用數據與校本數據分開標示 ---------- */
+/* ---------- v2.7.6 通用數據與校本數據分開標示 ---------- */
 const GENERIC_LABEL = {
   admissionDeadline: "教育局通用日程，非校本截止",
   admissionQuota: "容量／班數，非收生名額",
@@ -1087,8 +1087,10 @@ function completenessOf(s){
   const e = s.enrichment || {};
   const keys = ["phone","email","admissionDeadline","admissionQuota","admissionRequirements","openDayDate","tuitionYear"];
   if (s.level === "primary") keys.push("throughTrainInfo");
-  if (hasPreNursery(s)) keys.push("preNurseryAge","preNurseryQuota");
-  const present = keys.filter(k => e[k] !== null && e[k] !== undefined && e[k] !== "");
+  if (hasPreNursery(s)) keys.push("preNurseryAge","preNurseryQuota","preNurseryTuition");
+  const present = keys.filter(k => k === "preNurseryTuition"
+    ? (e.preNurseryTuitionHalfDay || e.preNurseryTuitionFullDay || e.preNurseryTuitionMonthly)
+    : (e[k] !== null && e[k] !== undefined && e[k] !== ""));
   const generic = present.filter(k => isGenericField(e, k)).length;
   return {done: present.length, total: keys.length, complete: present.length === keys.length,
     generic, schoolBased: present.length - generic};
@@ -1732,20 +1734,19 @@ function pnTuitionText(e){
   const parts = [];
   if (typeof e.preNurseryTuitionHalfDay === "number") parts.push(`半日 ${money(e.preNurseryTuitionHalfDay)}/年`);
   if (typeof e.preNurseryTuitionFullDay === "number") parts.push(`全日 ${money(e.preNurseryTuitionFullDay)}/年`);
+  if (!parts.length && e.preNurseryTuitionMonthly) parts.push(esc(e.preNurseryTuitionMonthly));
   if (!parts.length) return "";
   return parts.join(" · ") + (e.preNurseryTuitionYear ? `（${esc(String(e.preNurseryTuitionYear).replace(/學年$/, ""))} 學年）` : "");
 }
 function pnSummaryHtml(s){
   const e = s.enrichment || {};
   const bits = [];
-  if (e.preNurseryAge) bits.push(`收生年齡：${esc(e.preNurseryAge)}`);
+  if (e.preNurseryAge) bits.push(`年齡 ${esc(e.preNurseryAge)}`);
   const fee = pnTuitionText(e);
-  if (fee) bits.push(`N 班學費：${fee}`);
-  if (e.preNurseryQuota) bits.push(`名額：${esc(e.preNurseryQuota)}`);
-  if (!fee && e.preNurseryInfo) bits.push(esc(e.preNurseryInfo));
-  if (bits.length) return bits.join("；");
-  if (e.preNurseryInfo) return esc(e.preNurseryInfo);
-  return pendingHtml(e, s);
+  bits.push(fee ? `學費 ${fee}` : `學費待核實（最後核實：${esc(e.minedAt || "官方數據")}）`);
+  if (e.preNurseryQuota) bits.push(`名額 ${esc(e.preNurseryQuota)}`);
+  if (e.preNurseryAdmissionDate) bits.push(`報名 ${esc(e.preNurseryAdmissionDate)}`);
+  return bits.join("<br>");
 }
 function filterSchools(f){
   const lm = f.landmark !== undefined ? f.landmark : activeLandmark.school;
