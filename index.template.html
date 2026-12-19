@@ -403,7 +403,7 @@ textarea.copy-edit{width:100%;min-height:150px;padding:12px;border:1.5px solid v
 <header class="topbar">
   <div class="topbar-inner">
     <div class="logo"><span class="logo-mark">升</span>升學全週期</div>
-    <span class="sample-badge">全港官方公開數據 · v2.7.2</span>
+    <span class="sample-badge">全港官方公開數據 · v2.7.3</span>
     <button type="button" class="active-child-pill" id="active-child-pill" title="目前孩子，撳去「我的」切換">👧 目前：小孩 A</button>
     <nav class="topnav" aria-label="主導航">
       <button data-nav="home" class="active">首頁</button>
@@ -2667,7 +2667,9 @@ const ELECTIVE_SUBJECTS = [
   ["visualArts","視覺藝術"],["music","音樂"],["pe","體育"],
   ["dt","設計與應用科技"],["ths","旅遊與款待"],["litChinese","中國文學"],["litEnglish","英語文學"]
 ];
-const SUBJECT_LABEL = Object.fromEntries([...DSE_CORE.map(s=>[s.id,s.label]), ...ELECTIVE_SUBJECTS, ["elective","選修科"]]);
+const SUBJECT_LABEL = Object.fromEntries([...DSE_CORE.map(s=>[s.id,s.label]), ...ELECTIVE_SUBJECTS, ["elective","選修科"],
+  ["integratedScience","綜合科學"],["combinedScience","組合科學"],
+  ["healthManagement","健康管理與社會關懷"],["ethicsReligion","倫理與宗教"]]);
 const SCALE_GRADES = {
   "8.5":{"5**":8.5,"5*":7,"5":5.5,"4":4,"3":3,"2":2,"1":1},
   "7":{"5**":7,"5*":6,"5":5,"4":4,"3":3,"2":2,"1":1}
@@ -2681,22 +2683,20 @@ function progScoreUnit(prog){
   return f !== 1 ? `加權總分（${progScale(prog)} 分制換算 ×${f}，約 Best 5 ×${f}）`
     : `${progScale(prog)} 分制`;
 }
-/* v2.6.6 A2：公式文案由同一數據源生成——weights／weightGroups 結構化加權、
-   備註提及但未結構化嘅加權一律標估算，絕不寫「無科目加權」自相矛盾 */
+/* v2.7.3 R2：公式文案單一數據源——只由結構化 formula（type／weights／
+   weightGroups／bonusRate／estimate／detail）生成，唔再拼文字備註；
+   備註入面嘅加權已全部結構化入 weights／weightGroups，
+   無法逐科核實嘅以 estimate 旗標統一標示估算。 */
+const FORMULA_TYPE_LABEL = {best5:"最佳 5 科", best6:"最佳 6 科", best4:"最佳 4 科",
+  "3C+2X":"3 核心＋2 選修", "4C+2X":"4 核心＋2 選修",
+  "chinese+english+best3":"中文＋英文＋最佳 3 科", corePlusElectives:"核心科＋選修科"};
 function progWeightingInfo(prog){
-  const weights = prog.formula?.weights || {};
+  const weights = Object.fromEntries(Object.entries(prog.formula?.weights || {})
+    .filter(([,v]) => v !== 1));
   const groups = prog.formula?.weightGroups || [];
-  const note = prog.formula?.note || "";
-  const factor = progScoreFactor(prog);
-  const noteMults = [...note.matchAll(/[x×]\s*(\d+(?:\.\d+)?)/g)].map(m => parseFloat(m[1]))
-    .filter(v => v !== factor);
-  const structuredVals = [...Object.values(weights), ...groups.map(g => g.weight)];
-  const extraMult = noteMults.some(v => !structuredVals.includes(v));
-  const noteClaimsWeighting = extraMult || /未逐科核實/.test(note);
-  const unstructured = extraMult || (!structuredVals.length && /未逐科核實|比重以.*課程頁為準/.test(note));
-  const estimate = unstructured || /估算|未逐科核實/.test(note);
-  return {weights, groups, unstructured, estimate,
-    hasWeighting: structuredVals.length > 0 || unstructured || noteClaimsWeighting};
+  const estimate = !!prog.formula?.estimate;
+  return {weights, groups, estimate, unstructured: estimate,
+    hasWeighting: Object.keys(weights).length > 0 || groups.length > 0 || estimate};
 }
 function progEstimateTag(prog){
   return progWeightingInfo(prog).estimate ? "（估算：科目比重未逐科核實）" : "";
@@ -2708,14 +2708,17 @@ function progFormulaText(prog){
   if (wEntries.length) parts.push(`科目加權：${wEntries.map(([k,v]) => `${SUBJECT_LABEL[k] || k} ×${v}`).join("、")}`);
   for (const g of info.groups)
     parts.push(`科目加權：${g.label || g.subjects.map(id => SUBJECT_LABEL[id] || id).join("/")} ×${g.weight}`);
-  if (info.unstructured)
-    parts.push(parts.length ? "另有指定科目加權未完全結構化，差距屬估算"
+  if (info.estimate)
+    parts.push(parts.length ? "另有指定科目加權未完全核實，差距屬估算"
       : "有科目加權（明細未逐科核實，屬估算）");
   if (!parts.length) parts.push("無科目加權");
-  return `公式：${prog.formula?.type || "best5"} · 計分制：${progScoreUnit(prog)} · ` +
-    parts.join(" · ") +
-    (prog.formula?.bonusSixth ? " · 第六科加分（約第 6 科換算分 10%）" : "") +
-    (prog.formula?.note ? ` · ${prog.formula.note}` : "");
+  const bonus = prog.formula?.bonusSixth
+    ? ` · 第${prog.formula?.type === "best6" ? "七" : "六"}科加分` +
+      (prog.formula?.bonusRate ? `（該科換算分 ×${prog.formula.bonusRate}）` : "（比例未核實，屬估算）")
+    : "";
+  return `公式：${FORMULA_TYPE_LABEL[prog.formula?.type] || prog.formula?.type || "最佳 5 科"} · 計分制：${progScoreUnit(prog)} · ` +
+    parts.join(" · ") + bonus +
+    (prog.formula?.detail ? ` · ${prog.formula.detail}` : "");
 }
 /* v2.6.6 A1：基本要求判斷——優先 requirementsDetail 結構化等級，
    requirements 文字（如「2（一般要求…）」）先解析出等級再比較，唔好拎成串查表 */
@@ -2769,7 +2772,7 @@ function progRequirementChecks(prog, grades){
   if (pr.unjudgeable)
     checks.push({label:`專屬要求須自行核實：${pr.unjudgeable}`, ok:false, unjudgeable:true});
   else if (rd.programmeNote && !rd.programmeRequirements)
-    checks.push({label:`專屬要求未結構化，須自行核實：${rd.programmeNote}`, ok:false, unjudgeable:true});
+    checks.push({label:`另有課程專屬要求須自行核實：${rd.programmeNote}`, ok:false, unjudgeable:true});
   return checks;
 }
 function progRequirementVerdict(prog, grades){
@@ -2859,8 +2862,8 @@ function programmeScore(prog, grades){
   } else { counted = entries.slice(0,5); rest = entries.slice(5); }
   let total = counted.reduce((a,e) => a + e.weighted, 0);
   let bonus = 0;
-  if (prog.formula?.bonusSixth && rest.length && type !== "best6"){
-    bonus = Math.round(rest[0].converted * 0.1 * 100) / 100;
+  if (prog.formula?.bonusSixth && rest.length){
+    bonus = Math.round(rest[0].converted * (prog.formula?.bonusRate ?? 0.1) * 100) / 100;
     total += bonus;
   }
   const factor = prog.formula?.scoreFactor || 1;
