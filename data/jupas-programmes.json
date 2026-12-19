@@ -13,8 +13,7 @@
    "weights": {
     "chinese": 1.2
    },
-   "bonusSixth": false,
-   "note": "最佳5科，中文x1.2"
+   "bonusSixth": false
   },
   "requirements": {
    "chinese": "3",
@@ -61,8 +60,7 @@
    "weights": {
     "english": 1.5
    },
-   "bonusSixth": false,
-   "note": "最佳5科，英文x1.5"
+   "bonusSixth": false
   },
   "requirements": {
    "chinese": "3",
@@ -107,8 +105,7 @@
   "formula": {
    "type": "best5",
    "weights": {},
-   "bonusSixth": false,
-   "note": "最佳5科，無指定比重"
+   "bonusSixth": false
   },
   "requirements": {
    "chinese": "3",
@@ -153,8 +150,7 @@
   "formula": {
    "type": "best5",
    "weights": {},
-   "bonusSixth": false,
-   "note": "最佳5科，無指定比重"
+   "bonusSixth": false
   },
   "requirements": {
    "chinese": "3",
@@ -199,8 +195,7 @@
   "formula": {
    "type": "best5",
    "weights": {},
-   "bonusSixth": false,
-   "note": "最佳5科，無指定比重"
+   "bonusSixth": false
   },
   "requirements": {
    "chinese": "3",
@@ -259,7 +254,7 @@
     "m2": 1.5
    },
    "bonusSixth": false,
-   "note": "最佳5科，英文x1.25、數學x1.5、M1/M2 x1.5、指定最佳一科x1.25"
+   "estimate": true
   },
   "requirements": {
    "chinese": "3",
@@ -308,8 +303,7 @@
   "formula": {
    "type": "best5",
    "weights": {},
-   "bonusSixth": false,
-   "note": "最佳5科，無指定比重"
+   "bonusSixth": false
   },
   "requirements": {
    "chinese": "3",
@@ -364,7 +358,7 @@
     "maths": 2
    },
    "bonusSixth": false,
-   "note": "最佳5科，英文x2、數學x2、指定最佳一科x1.5"
+   "estimate": true
   },
   "requirements": {
    "chinese": "3",
@@ -417,8 +411,7 @@
    "weights": {
     "english": 2
    },
-   "bonusSixth": false,
-   "note": "最佳5科須含中英數，英文x2"
+   "bonusSixth": false
   },
   "requirements": {
    "chinese": "3",
@@ -475,7 +468,7 @@
     "maths": 2
    },
    "bonusSixth": false,
-   "note": "最佳5科，英文x2、數學x2、指定最佳一科x1.5"
+   "estimate": true
   },
   "requirements": {
    "chinese": "3",
@@ -528,8 +521,7 @@
    "weights": {
     "chinese": 2
    },
-   "bonusSixth": false,
-   "note": "最佳5科須含中文，中文x2"
+   "bonusSixth": false
   },
   "requirements": {
    "chinese": "3",
@@ -582,8 +574,7 @@
    "weights": {
     "english": 2
    },
-   "bonusSixth": false,
-   "note": "最佳5科須含英文，英文x2"
+   "bonusSixth": false
   },
   "requirements": {
    "chinese": "3",
@@ -634,8 +625,7 @@
   "formula": {
    "type": "best5",
    "weights": {},
-   "bonusSixth": false,
-   "note": "最佳5科，無指定比重"
+   "bonusSixth": false
   },
   "requirements": {
    "chinese": "3",
@@ -685,7 +675,7 @@
     "m2": 1.75
    },
    "bonusSixth": false,
-   "note": "最佳5科，數學x1.5、M1/M2 x1.75、指定科目x1.5"
+   "estimate": true
   },
   "requirements": {
    "chinese": "3",
@@ -758,7 +748,7 @@
     "m2": 1.75
    },
    "bonusSixth": false,
-   "note": "最佳5科，英文/中文x1.25、數學及M1/M2 x1.75、指定科目x1.5"
+   "estimate": true
   },
   "requirements": {
    "chinese": "3",
@@ -816,7 +806,7 @@
     "m2": 1.75
    },
    "bonusSixth": false,
-   "note": "最佳5科，英文/中文x1.25、數學及M1/M2 x1.75、指定科目x1.5"
+   "estimate": true
   },
   "requirements": {
    "chinese": "3",
@@ -867,8 +857,7 @@
   "formula": {
    "type": "best6",
    "weights": {},
-   "bonusSixth": false,
-   "note": "6科計分，須含中英數及生物/化學最佳一科；7制"
+   "bonusSixth": false
   },
   "requirements": {
    "chinese": "3",
@@ -931,8 +920,7 @@
   "formula": {
    "type": "best6",
    "weights": {},
-   "bonusSixth": false,
-   "note": "6科計分，須含中英數及生物/化學最佳一科；7制"
+   "bonusSixth": false
   },
   "requirements": {
    "chinese": "3",
@@ -996,8 +984,6 @@
   "formula": {
    "type": "best5",
    "weights": {},
-   "bonusSixth": false,
-   "note": "最佳5科，生物/化學/物理最佳一科x1.2",
    "weightGroups": [
     {
      "subjects": [
@@ -1008,7 +994,8 @@
      "weight": 1.2,
      "label": "生物/化學/物理最佳一科"
     }
-   ]
+   ],
+   "bonusSixth": false
   },
   "requirements": {
    "chinese": "3",
@@ -1053,8 +1040,7 @@
   "formula": {
    "type": "best5",
    "weights": {},
-   "bonusSixth": false,
-   "note": "最佳5科，無指定比重"
+   "bonusSixth": false
   },
   "requirements": {
    "chinese": "3",
@@ -1119,7 +1105,7 @@
     "maths": 1.5
    },
    "bonusSixth": false,
-   "note": "最佳5科，英文/數學x1.5、指定最佳一科x1.5"
+   "estimate": true
   },
   "requirements": {
    "chinese": "3",
@@ -1168,8 +1154,7 @@
     "biology": 1.5,
     "chemistry": 1.5
    },
-   "bonusSixth": false,
-   "note": "最佳5科須含中英數及生物/化學最佳一科，英文/生物/化學x1.5"
+   "bonusSixth": false
   },
   "requirements": {
    "chinese": "3",
@@ -1237,8 +1222,18 @@
     "chemistry": 2,
     "physics": 2
    },
+   "weightGroups": [
+    {
+     "subjects": [
+      "english",
+      "maths"
+     ],
+     "weight": 1.5,
+     "label": "英文/數學最佳一科"
+    }
+   ],
    "bonusSixth": false,
-   "note": "最佳5科，英文或數學x1.5、M1/M2及理科x2等，最多3科加重"
+   "estimate": true
   },
   "requirements": {
    "chinese": "3",
@@ -1303,8 +1298,7 @@
     "m1": 3.5,
     "m2": 3.5
    },
-   "bonusSixth": false,
-   "note": "最佳5科，M1或M2 x3.5"
+   "bonusSixth": false
   },
   "requirements": {
    "chinese": "3",
@@ -1358,8 +1352,7 @@
    "weights": {
     "english": 1.3
    },
-   "bonusSixth": false,
-   "note": "最佳5科，英文x1.3"
+   "bonusSixth": false
   },
   "requirements": {
    "chinese": "3",
@@ -1407,7 +1400,7 @@
     "maths": 1.5
    },
    "bonusSixth": false,
-   "note": "最佳5科，數學x1.5、指定最佳一科x1.5"
+   "estimate": true
   },
   "requirements": {
    "chinese": "3",
@@ -1461,8 +1454,7 @@
     "english": 1.3,
     "chinese": 1.3
    },
-   "bonusSixth": false,
-   "note": "最佳5科，英文x1.3、中文x1.3"
+   "bonusSixth": false
   },
   "requirements": {
    "chinese": "3",
@@ -1509,8 +1501,7 @@
    "weights": {
     "english": 1.5
    },
-   "bonusSixth": false,
-   "note": "最佳5科，英文x1.5"
+   "bonusSixth": false
   },
   "requirements": {
    "chinese": "3",
@@ -1555,8 +1546,7 @@
   "formula": {
    "type": "best5",
    "weights": {},
-   "bonusSixth": false,
-   "note": "最佳5科，無指定比重"
+   "bonusSixth": false
   },
   "requirements": {
    "chinese": "3",
@@ -1603,8 +1593,7 @@
    "weights": {
     "english": 2
    },
-   "bonusSixth": false,
-   "note": "最佳5科須含中英數，英文x2"
+   "bonusSixth": false
   },
   "requirements": {
    "chinese": "3",
@@ -1657,8 +1646,7 @@
   "formula": {
    "type": "best5",
    "weights": {},
-   "bonusSixth": false,
-   "note": "最佳5科（包括英文及數學），等比重"
+   "bonusSixth": false
   },
   "requirements": {
    "chinese": "3",
@@ -1687,7 +1675,7 @@
    "note": "任意兩科選修達3級；指定選修以官方課程頁為準",
    "sourceUrl": "https://www.jupas.edu.hk/en/programme/cityuhk/JS1000/",
    "verifiedAt": "2026-12-19",
-   "programmeNote": "數學必修部分 Level 4（基本要求為 Level 2）；其餘同基本要求",
+   "programmeNote": "數學必修部分 Level 4（基本要求為 2級）；其餘同基本要求",
    "programmeRequirements": {
     "core": {
      "maths": "4"
@@ -1711,8 +1699,7 @@
    "weights": {
     "english": 1.5
    },
-   "bonusSixth": false,
-   "note": "最佳5科，英文×1.5"
+   "bonusSixth": false
   },
   "requirements": {
    "chinese": "3",
@@ -1741,7 +1728,7 @@
    "note": "任意兩科選修達3級",
    "sourceUrl": "https://www.jupas.edu.hk/en/programme/cityuhk/JS1001/",
    "verifiedAt": "2026-12-19",
-   "programmeNote": "數學必修部分 Level 3（基本要求為 Level 2）；其餘同基本要求（中文3、英文3、公民與社會發展達標、任意2科選修Level 3）",
+   "programmeNote": "數學必修部分 Level 3（基本要求為 2級）；其餘同基本要求（中文3、英文3、公民與社會發展達標、任意2科選修Level 3）",
    "programmeRequirements": {
     "judged": true
    }
@@ -1761,8 +1748,7 @@
   "formula": {
    "type": "best5",
    "weights": {},
-   "bonusSixth": false,
-   "note": "最佳5科（包括數學），等比重"
+   "bonusSixth": false
   },
   "requirements": {
    "chinese": "3",
@@ -1791,7 +1777,7 @@
    "note": "任意兩科選修達3級；指定選修以官方課程頁為準",
    "sourceUrl": "https://www.jupas.edu.hk/en/programme/cityuhk/JS1002/",
    "verifiedAt": "2026-12-19",
-   "programmeNote": "數學必修部分 Level 3（基本要求為 Level 2）；其餘同基本要求（中文3、英文3、公民與社會發展達標、任意2科選修Level 3）",
+   "programmeNote": "數學必修部分 Level 3（基本要求為 2級）；其餘同基本要求（中文3、英文3、公民與社會發展達標、任意2科選修Level 3）",
    "programmeRequirements": {
     "core": {
      "maths": "3"
@@ -1815,8 +1801,7 @@
    "weights": {
     "english": 1.5
    },
-   "bonusSixth": false,
-   "note": "最佳5科（包括英文及數學），英文×1.5"
+   "bonusSixth": false
   },
   "requirements": {
    "chinese": "3",
@@ -1845,7 +1830,7 @@
    "note": "任意兩科選修達3級；指定選修以官方課程頁為準",
    "sourceUrl": "https://www.jupas.edu.hk/en/programme/cityuhk/JS1007/",
    "verifiedAt": "2026-12-19",
-   "programmeNote": "數學必修部分 Level 3（基本要求為 Level 2）；其餘同基本要求（中文3、英文3、公民與社會發展達標、任意2科選修Level 3）",
+   "programmeNote": "數學必修部分 Level 3（基本要求為 2級）；其餘同基本要求（中文3、英文3、公民與社會發展達標、任意2科選修Level 3）",
    "programmeRequirements": {
     "core": {
      "maths": "3"
@@ -1867,8 +1852,7 @@
   "formula": {
    "type": "best5",
    "weights": {},
-   "bonusSixth": false,
-   "note": "最佳5科（包括數學），等比重"
+   "bonusSixth": false
   },
   "requirements": {
    "chinese": "3",
@@ -1897,7 +1881,7 @@
    "note": "任意兩科選修達3級；指定選修以官方課程頁為準",
    "sourceUrl": "https://www.jupas.edu.hk/en/programme/cityuhk/JS1012/",
    "verifiedAt": "2026-12-19",
-   "programmeNote": "數學必修部分 Level 3（基本要求為 Level 2）；其餘同基本要求（中文3、英文3、公民與社會發展達標、任意2科選修Level 3）",
+   "programmeNote": "數學必修部分 Level 3（基本要求為 2級）；其餘同基本要求（中文3、英文3、公民與社會發展達標、任意2科選修Level 3）",
    "programmeRequirements": {
     "core": {
      "maths": "3"
@@ -1919,8 +1903,7 @@
   "formula": {
    "type": "best5",
    "weights": {},
-   "bonusSixth": false,
-   "note": "最佳5科（包括數學），等比重"
+   "bonusSixth": false
   },
   "requirements": {
    "chinese": "3",
@@ -1949,7 +1932,7 @@
    "note": "任意兩科選修達3級；指定選修以官方課程頁為準",
    "sourceUrl": "https://www.jupas.edu.hk/en/programme/cityuhk/JS1014/",
    "verifiedAt": "2026-12-19",
-   "programmeNote": "數學必修部分 Level 3（基本要求為 Level 2）；其餘同基本要求（中文3、英文3、公民與社會發展達標、任意2科選修Level 3）",
+   "programmeNote": "數學必修部分 Level 3（基本要求為 2級）；其餘同基本要求（中文3、英文3、公民與社會發展達標、任意2科選修Level 3）",
    "programmeRequirements": {
     "core": {
      "maths": "3"
@@ -1971,8 +1954,7 @@
   "formula": {
    "type": "best5",
    "weights": {},
-   "bonusSixth": false,
-   "note": "最佳5科（包括數學），等比重"
+   "bonusSixth": false
   },
   "requirements": {
    "chinese": "3",
@@ -2001,7 +1983,7 @@
    "note": "任意兩科選修達3級；指定選修以官方課程頁為準",
    "sourceUrl": "https://www.jupas.edu.hk/en/programme/cityuhk/JS1019/",
    "verifiedAt": "2026-12-19",
-   "programmeNote": "數學必修部分 Level 3（基本要求為 Level 2）；其餘同基本要求（中文3、英文3、公民與社會發展達標、任意2科選修Level 3）",
+   "programmeNote": "數學必修部分 Level 3（基本要求為 2級）；其餘同基本要求（中文3、英文3、公民與社會發展達標、任意2科選修Level 3）",
    "programmeRequirements": {
     "core": {
      "maths": "3"
@@ -2023,8 +2005,7 @@
   "formula": {
    "type": "best5",
    "weights": {},
-   "bonusSixth": false,
-   "note": "最佳5科（包括數學），等比重"
+   "bonusSixth": false
   },
   "requirements": {
    "chinese": "3",
@@ -2053,7 +2034,7 @@
    "note": "任意兩科選修達3級；指定選修以官方課程頁為準",
    "sourceUrl": "https://www.jupas.edu.hk/en/programme/cityuhk/JS1026/",
    "verifiedAt": "2026-12-19",
-   "programmeNote": "數學必修部分 Level 3（基本要求為 Level 2）；其餘同基本要求（中文3、英文3、公民與社會發展達標、任意2科選修Level 3）",
+   "programmeNote": "數學必修部分 Level 3（基本要求為 2級）；其餘同基本要求（中文3、英文3、公民與社會發展達標、任意2科選修Level 3）",
    "programmeRequirements": {
     "core": {
      "maths": "3"
@@ -2077,8 +2058,7 @@
    "weights": {
     "english": 2
    },
-   "bonusSixth": false,
-   "note": "最佳5科（包括英文），英文×2"
+   "bonusSixth": false
   },
   "requirements": {
    "chinese": "3",
@@ -2129,8 +2109,7 @@
    "weights": {
     "english": 2
    },
-   "bonusSixth": false,
-   "note": "最佳5科（包括英文），英文×2"
+   "bonusSixth": false
   },
   "requirements": {
    "chinese": "3",
@@ -2183,7 +2162,7 @@
     "english": 2
    },
    "bonusSixth": false,
-   "note": "最佳5科，數×2.5、英×2，第一選修另有加權"
+   "estimate": true
   },
   "requirements": {
    "chinese": "3",
@@ -2243,8 +2222,7 @@
   "formula": {
    "type": "best5",
    "weights": {},
-   "bonusSixth": false,
-   "note": "最佳5科（包括英文），等比重"
+   "bonusSixth": false
   },
   "requirements": {
    "chinese": "3",
@@ -2297,8 +2275,7 @@
    "weights": {
     "english": 1.5
    },
-   "bonusSixth": false,
-   "note": "最佳5科（包括英文），英文×1.5"
+   "bonusSixth": false
   },
   "requirements": {
    "chinese": "3",
@@ -2353,8 +2330,7 @@
     "english": 2,
     "maths": 2
    },
-   "bonusSixth": false,
-   "note": "3核心+2選修，英/數×2"
+   "bonusSixth": false
   },
   "requirements": {
    "chinese": "3",
@@ -2383,7 +2359,7 @@
    "note": "任意兩科選修達3級；指定選修以官方課程頁為準",
    "sourceUrl": "https://www.jupas.edu.hk/en/programme/cityuhk/JS1070/",
    "verifiedAt": "2026-12-19",
-   "programmeNote": "數學必修部分 Level 3（基本要求為 Level 2）；其餘同基本要求（中文3、英文3、公民與社會發展達標、任意2科選修Level 3）",
+   "programmeNote": "數學必修部分 Level 3（基本要求為 2級）；其餘同基本要求（中文3、英文3、公民與社會發展達標、任意2科選修Level 3）",
    "programmeRequirements": {
     "core": {
      "maths": "3"
@@ -2408,8 +2384,7 @@
     "maths": 2,
     "english": 1.5
    },
-   "bonusSixth": false,
-   "note": "3核心+2選修，數×2、英×1.5"
+   "bonusSixth": false
   },
   "requirements": {
    "chinese": "3",
@@ -2438,7 +2413,7 @@
    "note": "任意兩科選修達3級；指定選修以官方課程頁為準",
    "sourceUrl": "https://www.jupas.edu.hk/en/programme/cityuhk/JS1072/",
    "verifiedAt": "2026-12-19",
-   "programmeNote": "數學必修部分 Level 3（基本要求為 Level 2）；其餘同基本要求（中文3、英文3、公民與社會發展達標、任意2科選修Level 3）",
+   "programmeNote": "數學必修部分 Level 3（基本要求為 2級）；其餘同基本要求（中文3、英文3、公民與社會發展達標、任意2科選修Level 3）",
    "programmeRequirements": {
     "core": {
      "maths": "3"
@@ -2462,8 +2437,7 @@
    "weights": {
     "english": 1.5
    },
-   "bonusSixth": false,
-   "note": "最佳5科（包括英文），英文×1.5"
+   "bonusSixth": false
   },
   "requirements": {
    "chinese": "3",
@@ -2512,7 +2486,7 @@
     "chinese": 2
    },
    "bonusSixth": false,
-   "note": "3核心+2選修，英/中×2，相關選修另有加權"
+   "estimate": true
   },
   "requirements": {
    "chinese": "3",
@@ -2559,8 +2533,7 @@
    "weights": {
     "english": 2.5
    },
-   "bonusSixth": false,
-   "note": "最佳5科（包括英文），英文×2.5"
+   "bonusSixth": false
   },
   "requirements": {
    "chinese": "3",
@@ -2608,8 +2581,7 @@
     "english": 1.25,
     "chinese": 1.25
    },
-   "bonusSixth": false,
-   "note": "最佳4科（包括英文），英/中×1.25"
+   "bonusSixth": false
   },
   "requirements": {
    "chinese": "3",
@@ -2656,8 +2628,7 @@
    "weights": {
     "english": 2
    },
-   "bonusSixth": false,
-   "note": "最佳4科（包括英文），英文×2"
+   "bonusSixth": false
   },
   "requirements": {
    "chinese": "3",
@@ -2704,8 +2675,7 @@
    "weights": {
     "english": 2
    },
-   "bonusSixth": false,
-   "note": "最佳4科（包括英文），英文×2"
+   "bonusSixth": false
   },
   "requirements": {
    "chinese": "3",
@@ -2755,8 +2725,7 @@
     "physics": 2.5,
     "chinese": 1.5
    },
-   "bonusSixth": false,
-   "note": "最佳5科（包括英文），英/數/物×2.5、中×1.5"
+   "bonusSixth": false
   },
   "requirements": {
    "chinese": "3",
@@ -2827,8 +2796,7 @@
     "chemistry": 2,
     "maths": 1.5
    },
-   "bonusSixth": false,
-   "note": "最佳4科，英/化×2、數×1.5"
+   "bonusSixth": false
   },
   "requirements": {
    "chinese": "3",
@@ -2899,8 +2867,7 @@
   "formula": {
    "type": "best5",
    "weights": {},
-   "bonusSixth": false,
-   "note": "最佳5科，等比重"
+   "bonusSixth": false
   },
   "requirements": {
    "chinese": "3",
@@ -2973,7 +2940,7 @@
     "chemistry": 1.5
    },
    "bonusSixth": false,
-   "note": "最佳5科（包括英/數），英/數/物等×2"
+   "estimate": true
   },
   "requirements": {
    "chinese": "3",
@@ -3040,10 +3007,11 @@
    "type": "best4",
    "weights": {
     "maths": 2.5,
-    "english": 2
+    "english": 2,
+    "m1": 2,
+    "m2": 2
    },
-   "bonusSixth": false,
-   "note": "最佳4科（包括數學），數×2.5、英/M1M2×2"
+   "bonusSixth": false
   },
   "requirements": {
    "chinese": "3",
@@ -3115,8 +3083,7 @@
     "physics": 2,
     "chemistry": 1.5
    },
-   "bonusSixth": false,
-   "note": "最佳5科（包括數學），英/數/物×2"
+   "bonusSixth": false
   },
   "requirements": {
    "chinese": "3",
@@ -3182,8 +3149,7 @@
     "physics": 2,
     "maths": 1.25
    },
-   "bonusSixth": false,
-   "note": "最佳4科（包括數學），英/物×2、數×1.25"
+   "bonusSixth": false
   },
   "requirements": {
    "chinese": "3",
@@ -3253,8 +3219,7 @@
     "m1": 2,
     "m2": 2
    },
-   "bonusSixth": false,
-   "note": "最佳5科，英/數/生/化/物/M1M2×2"
+   "bonusSixth": false
   },
   "requirements": {
    "chinese": "3",
@@ -3314,8 +3279,7 @@
   "formula": {
    "type": "best5",
    "weights": {},
-   "bonusSixth": false,
-   "note": "最佳5科，等比重"
+   "bonusSixth": false
   },
   "requirements": {
    "chinese": "3",
@@ -3381,8 +3345,7 @@
   "formula": {
    "type": "best5",
    "weights": {},
-   "bonusSixth": false,
-   "note": "最佳5科（包括英/數/生/化），等比重"
+   "bonusSixth": false
   },
   "requirements": {
    "chinese": "3",
@@ -3471,7 +3434,7 @@
     "physics": 1.5
    },
    "bonusSixth": false,
-   "note": "3核心+2選修，英/生/化×2，數/物等×1.5"
+   "estimate": true
   },
   "requirements": {
    "chinese": "3",
@@ -3541,7 +3504,7 @@
     "physics": 1.5
    },
    "bonusSixth": false,
-   "note": "3核心+2選修，英/生/化×2，數/物等×1.5"
+   "estimate": true
   },
   "requirements": {
    "chinese": "3",
@@ -3611,7 +3574,7 @@
     "physics": 1.5
    },
    "bonusSixth": false,
-   "note": "3核心+2選修，英/生/化×2，數/物等×1.5"
+   "estimate": true
   },
   "requirements": {
    "chinese": "3",
@@ -3678,7 +3641,8 @@
     "appliedLearning": 1.5
    },
    "bonusSixth": false,
-   "note": "最佳5科（7分制，5**=7）；加權：音樂/指定應用學習x1.5；須試音"
+   "estimate": true,
+   "detail": "須試音"
   },
   "requirements": {
    "chinese": "3",
@@ -3695,7 +3659,7 @@
   "careers": "音樂教師及藝術教育",
   "url": "https://www.jupas.edu.hk/en/programme/eduhk/JS8001/",
   "verifiedAt": "2026-12-19",
-  "sourceNote": "2025 LQ/Median及比重源自JUPAS《2025 JUPAS Admissions Scores》教大部分（af_2025_JUPAS.pdf，Best 5、7分制）；UQ未公佈故null",
+  "sourceNote": "2025 LQ/Median及比重源自JUPAS《2025 JUPAS Admissions Scores》教大部分；UQ未公布",
   "requirementsDetail": {
    "chinese": "3",
    "english": "3",
@@ -3731,7 +3695,8 @@
     "appliedLearning": 1.5
    },
    "bonusSixth": false,
-   "note": "最佳5科（7分制，5**=7）；加權：視覺藝術/指定應用學習x1.5；須實技測試"
+   "estimate": true,
+   "detail": "須實技測試"
   },
   "requirements": {
    "chinese": "3",
@@ -3748,7 +3713,7 @@
   "careers": "視藝教師及藝術教育",
   "url": "https://www.jupas.edu.hk/en/programme/eduhk/JS8002/",
   "verifiedAt": "2026-12-19",
-  "sourceNote": "2025 LQ/Median及比重源自JUPAS《2025 JUPAS Admissions Scores》教大部分（af_2025_JUPAS.pdf，Best 5、7分制）；UQ未公佈故null",
+  "sourceNote": "2025 LQ/Median及比重源自JUPAS《2025 JUPAS Admissions Scores》教大部分；UQ未公布",
   "requirementsDetail": {
    "chinese": "3",
    "english": "3",
@@ -3781,10 +3746,12 @@
    "type": "best5",
    "weights": {
     "chinese": 1.5,
-    "english": 1.5
+    "english": 1.5,
+    "litChinese": 1.5,
+    "ict": 1.5
    },
    "bonusSixth": false,
-   "note": "最佳5科（7分制，5**=7）；加權：chinesex1.5、englishx1.5；中國文學/ICTx1.5；中文要求不可替代"
+   "detail": "中文要求不可替代"
   },
   "requirements": {
    "chinese": "3",
@@ -3801,7 +3768,7 @@
   "careers": "中文教師及文化傳意",
   "url": "https://www.jupas.edu.hk/en/programme/eduhk/JS8003/",
   "verifiedAt": "2026-12-19",
-  "sourceNote": "2025 LQ/Median及比重源自JUPAS《2025 JUPAS Admissions Scores》教大部分（af_2025_JUPAS.pdf，Best 5、7分制）；UQ未公佈故null",
+  "sourceNote": "2025 LQ/Median及比重源自JUPAS《2025 JUPAS Admissions Scores》教大部分；UQ未公布",
   "requirementsDetail": {
    "chinese": "3",
    "english": "3",
@@ -3833,10 +3800,12 @@
   "formula": {
    "type": "best5",
    "weights": {
-    "english": 1.5
+    "english": 1.5,
+    "ict": 1.5,
+    "litEnglish": 1.5
    },
    "bonusSixth": false,
-   "note": "最佳5科（7分制，5**=7）；加權：englishx1.5；ICT/英語文學x1.5；英文要求不可替代"
+   "detail": "英文要求不可替代"
   },
   "requirements": {
    "chinese": "3",
@@ -3853,7 +3822,7 @@
   "careers": "英文教師及傳訊",
   "url": "https://www.jupas.edu.hk/en/programme/eduhk/JS8004/",
   "verifiedAt": "2026-12-19",
-  "sourceNote": "2025 LQ/Median及比重源自JUPAS《2025 JUPAS Admissions Scores》教大部分（af_2025_JUPAS.pdf，Best 5、7分制）；UQ未公佈故null",
+  "sourceNote": "2025 LQ/Median及比重源自JUPAS《2025 JUPAS Admissions Scores》教大部分；UQ未公布",
   "requirementsDetail": {
    "chinese": "3",
    "english": "3",
@@ -3889,7 +3858,7 @@
     "history": 1.5
    },
    "bonusSixth": false,
-   "note": "最佳5科（7分制，5**=7）；加權：中史/歷史x1.5；中文要求不可替代"
+   "detail": "中文要求不可替代"
   },
   "requirements": {
    "chinese": "3",
@@ -3906,7 +3875,7 @@
   "careers": "中史教師及文化管理",
   "url": "https://www.jupas.edu.hk/en/programme/eduhk/JS8005/",
   "verifiedAt": "2026-12-19",
-  "sourceNote": "2025 LQ/Median及比重源自JUPAS《2025 JUPAS Admissions Scores》教大部分（af_2025_JUPAS.pdf，Best 5、7分制）；UQ未公佈故null",
+  "sourceNote": "2025 LQ/Median及比重源自JUPAS《2025 JUPAS Admissions Scores》教大部分；UQ未公布",
   "requirementsDetail": {
    "chinese": "3",
    "english": "3",
@@ -3939,10 +3908,11 @@
    "type": "best5",
    "weights": {
     "chinese": 1.5,
-    "english": 1.5
+    "english": 1.5,
+    "appliedLearning": 1.5
    },
    "bonusSixth": false,
-   "note": "最佳5科（7分制，5**=7）；加權：chinesex1.5、englishx1.5；指定應用學習x1.5"
+   "estimate": true
   },
   "requirements": {
    "chinese": "3",
@@ -3959,7 +3929,7 @@
   "careers": "幼兒教師及兒童服務",
   "url": "https://www.jupas.edu.hk/en/programme/eduhk/JS8006/",
   "verifiedAt": "2026-12-19",
-  "sourceNote": "2025 LQ/Median及比重源自JUPAS《2025 JUPAS Admissions Scores》教大部分（af_2025_JUPAS.pdf，Best 5、7分制）；UQ未公佈故null",
+  "sourceNote": "2025 LQ/Median及比重源自JUPAS《2025 JUPAS Admissions Scores》教大部分；UQ未公布",
   "requirementsDetail": {
    "chinese": "3",
    "english": "3",
@@ -3987,10 +3957,12 @@
   "formula": {
    "type": "best5",
    "weights": {
-    "economics": 1.5
+    "economics": 1.5,
+    "bafs": 1.5,
+    "appliedLearning": 1.5
    },
    "bonusSixth": false,
-   "note": "最佳5科（7分制，5**=7）；加權：economicsx1.5；企業、會計與財務概論/指定應用學習x1.5"
+   "estimate": true
   },
   "requirements": {
    "chinese": "3",
@@ -4007,7 +3979,7 @@
   "careers": "商科教師及理財教育",
   "url": "https://www.jupas.edu.hk/en/programme/eduhk/JS8007/",
   "verifiedAt": "2026-12-19",
-  "sourceNote": "2025 LQ/Median及比重源自JUPAS《2025 JUPAS Admissions Scores》教大部分（af_2025_JUPAS.pdf，Best 5、7分制）；UQ未公佈故null",
+  "sourceNote": "2025 LQ/Median及比重源自JUPAS《2025 JUPAS Admissions Scores》教大部分；UQ未公布",
   "requirementsDetail": {
    "chinese": "3",
    "english": "3",
@@ -4019,7 +3991,7 @@
    "note": "基本要求332A22：公民科達標、兩科選修達2級；個別課程或有試音/測試/面試等指定要求，以院校公佈為準",
    "sourceUrl": "https://www.jupas.edu.hk/en/programme/eduhk/JS8007/",
    "verifiedAt": "2026-12-19",
-   "programmeNote": "選修須包括企業、會計與財務概論（商業管理／會計）或經濟Level 3，另加任意1科Level 2",
+   "programmeNote": "選修須包括企業、會計與財務概論（商業管理／會計）或經濟Level 3，另加任意1科2級",
    "programmeRequirements": {
     "groups": [
      {
@@ -4054,10 +4026,14 @@
     "m2": 1.5,
     "biology": 1.5,
     "chemistry": 1.5,
-    "physics": 1.5
+    "physics": 1.5,
+    "ict": 1.5,
+    "integratedScience": 1.5,
+    "combinedScience": 1.5,
+    "appliedLearning": 1.5
    },
    "bonusSixth": false,
-   "note": "最佳5科（7分制，5**=7）；加權：mathsx1.5、m1x1.5、m2x1.5、biologyx1.5、chemistryx1.5、physicsx1.5；ICT/綜合科學/組合科學/指定應用學習x1.5"
+   "estimate": true
   },
   "requirements": {
    "chinese": "3",
@@ -4074,7 +4050,7 @@
   "careers": "小學教師及教育科技",
   "url": "https://www.jupas.edu.hk/en/programme/eduhk/JS8008/",
   "verifiedAt": "2026-12-19",
-  "sourceNote": "2025 LQ/Median及比重源自JUPAS《2025 JUPAS Admissions Scores》教大部分（af_2025_JUPAS.pdf，Best 5、7分制）；UQ未公佈故null",
+  "sourceNote": "2025 LQ/Median及比重源自JUPAS《2025 JUPAS Admissions Scores》教大部分；UQ未公布",
   "requirementsDetail": {
    "chinese": "3",
    "english": "3",
@@ -4086,7 +4062,7 @@
    "note": "基本要求332A22：公民科達標、兩科選修達2級；個別課程或有試音/測試/面試等指定要求，以院校公佈為準",
    "sourceUrl": "https://www.jupas.edu.hk/en/programme/eduhk/JS8008/",
    "verifiedAt": "2026-12-19",
-   "programmeNote": "數學必修部分Level 3；選修須包括生物／化學／物理／資訊及通訊科技Level 3，另加任意1科Level 2",
+   "programmeNote": "數學必修部分Level 3；選修須包括生物／化學／物理／資訊及通訊科技Level 3，另加任意1科2級",
    "programmeRequirements": {
     "core": {
      "maths": "3"
@@ -4124,10 +4100,11 @@
     "maths": 1.5,
     "m1": 1.5,
     "m2": 1.5,
-    "physics": 1.5
+    "physics": 1.5,
+    "appliedLearning": 1.5
    },
    "bonusSixth": false,
-   "note": "最佳5科（7分制，5**=7）；加權：mathsx1.5、m1x1.5、m2x1.5、physicsx1.5；指定應用學習x1.5"
+   "estimate": true
   },
   "requirements": {
    "chinese": "3",
@@ -4144,7 +4121,7 @@
   "careers": "小學數學教師及教育科技",
   "url": "https://www.jupas.edu.hk/en/programme/eduhk/JS8009/",
   "verifiedAt": "2026-12-19",
-  "sourceNote": "2025 LQ/Median及比重源自JUPAS《2025 JUPAS Admissions Scores》教大部分（af_2025_JUPAS.pdf，Best 5、7分制）；UQ未公佈故null",
+  "sourceNote": "2025 LQ/Median及比重源自JUPAS《2025 JUPAS Admissions Scores》教大部分；UQ未公布",
   "requirementsDetail": {
    "chinese": "3",
    "english": "3",
@@ -4156,7 +4133,7 @@
    "note": "基本要求332A22：公民科達標、兩科選修達2級；個別課程或有試音/測試/面試等指定要求，以院校公佈為準",
    "sourceUrl": "https://www.jupas.edu.hk/en/programme/eduhk/JS8009/",
    "verifiedAt": "2026-12-19",
-   "programmeNote": "數學必修部分Level 3；選修須包括資訊及通訊科技／生物／化學／物理／數學延伸部分M1或M2 Level 2，另加任意1科Level 2",
+   "programmeNote": "數學必修部分Level 3；選修須包括資訊及通訊科技／生物／化學／物理／數學延伸部分M1或M2 2級，另加任意1科2級",
    "programmeRequirements": {
     "core": {
      "maths": "3"
@@ -4196,7 +4173,7 @@
     "pe": 1.5
    },
    "bonusSixth": false,
-   "note": "最佳5科（7分制，5**=7）；加權：體育x1.5；須體能及水上測試等"
+   "detail": "須體能及水上測試等"
   },
   "requirements": {
    "chinese": "3",
@@ -4213,7 +4190,7 @@
   "careers": "體育教師及運動教練",
   "url": "https://www.jupas.edu.hk/en/programme/eduhk/JS8010/",
   "verifiedAt": "2026-12-19",
-  "sourceNote": "2025 LQ/Median及比重源自JUPAS《2025 JUPAS Admissions Scores》教大部分（af_2025_JUPAS.pdf，Best 5、7分制）；UQ未公佈故null",
+  "sourceNote": "2025 LQ/Median及比重源自JUPAS《2025 JUPAS Admissions Scores》教大部分；UQ未公布",
   "requirementsDetail": {
    "chinese": "3",
    "english": "3",
@@ -4250,10 +4227,10 @@
     "physics": 1.2,
     "maths": 1.1,
     "m1": 1.1,
-    "m2": 1.1
+    "m2": 1.1,
+    "geography": 1.1
    },
-   "bonusSixth": false,
-   "note": "最佳5科（7分制，5**=7）；加權：chemistryx1.5、biologyx1.3、physicsx1.2、mathsx1.1、m1x1.1、m2x1.1；地理x1.1"
+   "bonusSixth": false
   },
   "requirements": {
    "chinese": "3",
@@ -4270,7 +4247,7 @@
   "careers": "科學教師及環境管理",
   "url": "https://www.jupas.edu.hk/en/programme/eduhk/JS8011/",
   "verifiedAt": "2026-12-19",
-  "sourceNote": "2025 LQ/Median及比重源自JUPAS《2025 JUPAS Admissions Scores》教大部分（af_2025_JUPAS.pdf，Best 5、7分制）；UQ未公佈故null",
+  "sourceNote": "2025 LQ/Median及比重源自JUPAS《2025 JUPAS Admissions Scores》教大部分；UQ未公布",
   "requirementsDetail": {
    "chinese": "3",
    "english": "3",
@@ -4282,7 +4259,7 @@
    "note": "基本要求332A22：公民科達標、兩科選修達2級；個別課程或有試音/測試/面試等指定要求，以院校公佈為準",
    "sourceUrl": "https://www.jupas.edu.hk/en/programme/eduhk/JS8011/",
    "verifiedAt": "2026-12-19",
-   "programmeNote": "選修須包括生物／化學／物理Level 3，另加任意1科Level 2",
+   "programmeNote": "選修須包括生物／化學／物理Level 3，另加任意1科2級",
    "programmeRequirements": {
     "groups": [
      {
@@ -4313,10 +4290,10 @@
   "formula": {
    "type": "best5",
    "weights": {
-    "english": 1.5
+    "english": 1.5,
+    "geography": 1.5
    },
-   "bonusSixth": false,
-   "note": "最佳5科（7分制，5**=7）；加權：englishx1.5；地理x1.5"
+   "bonusSixth": false
   },
   "requirements": {
    "chinese": "3",
@@ -4333,7 +4310,7 @@
   "careers": "地理教師及社區研究",
   "url": "https://www.jupas.edu.hk/en/programme/eduhk/JS8012/",
   "verifiedAt": "2026-12-19",
-  "sourceNote": "2025 LQ/Median及比重源自JUPAS《2025 JUPAS Admissions Scores》教大部分（af_2025_JUPAS.pdf，Best 5、7分制）；UQ未公佈故null",
+  "sourceNote": "2025 LQ/Median及比重源自JUPAS《2025 JUPAS Admissions Scores》教大部分；UQ未公布",
   "requirementsDetail": {
    "chinese": "3",
    "english": "3",
@@ -4345,7 +4322,7 @@
    "note": "基本要求332A22：公民科達標、兩科選修達2級；個別課程或有試音/測試/面試等指定要求，以院校公佈為準",
    "sourceUrl": "https://www.jupas.edu.hk/en/programme/eduhk/JS8012/",
    "verifiedAt": "2026-12-19",
-   "programmeNote": "選修須包括旅遊與款待／地理Level 3，另加任意1科Level 2",
+   "programmeNote": "選修須包括旅遊與款待／地理Level 3，另加任意1科2級",
    "programmeRequirements": {
     "groups": [
      {
@@ -4375,10 +4352,14 @@
   "formula": {
    "type": "best5",
    "weights": {
-    "economics": 1.5
+    "economics": 1.5,
+    "chineseHistory": 1.5,
+    "geography": 1.5,
+    "history": 1.5,
+    "appliedLearning": 1.5
    },
    "bonusSixth": false,
-   "note": "最佳5科（7分制，5**=7）；加權：economicsx1.5；中史/地理/歷史/指定應用學習x1.5"
+   "estimate": true
   },
   "requirements": {
    "chinese": "3",
@@ -4395,7 +4376,7 @@
   "careers": "小學教師及社區研究",
   "url": "https://www.jupas.edu.hk/en/programme/eduhk/JS8013/",
   "verifiedAt": "2026-12-19",
-  "sourceNote": "2025 LQ/Median及比重源自JUPAS《2025 JUPAS Admissions Scores》教大部分（af_2025_JUPAS.pdf，Best 5、7分制）；UQ未公佈故null",
+  "sourceNote": "2025 LQ/Median及比重源自JUPAS《2025 JUPAS Admissions Scores》教大部分；UQ未公布",
   "requirementsDetail": {
    "chinese": "3",
    "english": "3",
@@ -4423,8 +4404,7 @@
   "formula": {
    "type": "best5",
    "weights": {},
-   "bonusSixth": false,
-   "note": "最佳5科（7分制，5**=7）；加權：無科目加權"
+   "bonusSixth": false
   },
   "requirements": {
    "chinese": "3",
@@ -4441,7 +4421,7 @@
   "careers": "心理服務及人力資源",
   "url": "https://www.jupas.edu.hk/en/programme/eduhk/JS8651/",
   "verifiedAt": "2026-12-19",
-  "sourceNote": "2025 LQ/Median及比重源自JUPAS《2025 JUPAS Admissions Scores》教大部分（af_2025_JUPAS.pdf，Best 5、7分制）；UQ未公佈故null",
+  "sourceNote": "2025 LQ/Median及比重源自JUPAS《2025 JUPAS Admissions Scores》教大部分；UQ未公布",
   "requirementsDetail": {
    "chinese": "3",
    "english": "3",
@@ -4472,8 +4452,7 @@
     "chinese": 1.5,
     "english": 1.5
    },
-   "bonusSixth": false,
-   "note": "最佳5科（7分制，5**=7）；加權：chinesex1.5、englishx1.5"
+   "bonusSixth": false
   },
   "requirements": {
    "chinese": "3",
@@ -4490,7 +4469,7 @@
   "careers": "特殊教育及學生支援",
   "url": "https://www.jupas.edu.hk/en/programme/eduhk/JS8663/",
   "verifiedAt": "2026-12-19",
-  "sourceNote": "2025 LQ/Median及比重源自JUPAS《2025 JUPAS Admissions Scores》教大部分（af_2025_JUPAS.pdf，Best 5、7分制）；UQ未公佈故null",
+  "sourceNote": "2025 LQ/Median及比重源自JUPAS《2025 JUPAS Admissions Scores》教大部分；UQ未公布",
   "requirementsDetail": {
    "chinese": "3",
    "english": "3",
@@ -4518,10 +4497,12 @@
   "formula": {
    "type": "best5",
    "weights": {
-    "chinese": 1.5
+    "chinese": 1.5,
+    "litChinese": 1.5,
+    "ict": 1.5
    },
    "bonusSixth": false,
-   "note": "最佳5科（7分制，5**=7）；加權：chinesex1.5；中國文學/ICTx1.5；中文要求不可替代"
+   "detail": "中文要求不可替代"
   },
   "requirements": {
    "chinese": "3",
@@ -4538,7 +4519,7 @@
   "careers": "文化傳意及數碼內容",
   "url": "https://www.jupas.edu.hk/en/programme/eduhk/JS8674/",
   "verifiedAt": "2026-12-19",
-  "sourceNote": "2025 LQ/Median及比重源自JUPAS《2025 JUPAS Admissions Scores》教大部分（af_2025_JUPAS.pdf，Best 5、7分制）；UQ未公佈故null",
+  "sourceNote": "2025 LQ/Median及比重源自JUPAS《2025 JUPAS Admissions Scores》教大部分；UQ未公布",
   "requirementsDetail": {
    "chinese": "3",
    "english": "3",
@@ -4550,7 +4531,7 @@
    "note": "基本要求332A22：公民科達標、兩科選修達2級；個別課程或有試音/測試/面試等指定要求，以院校公佈為準",
    "sourceUrl": "https://www.jupas.edu.hk/en/programme/eduhk/JS8674/",
    "verifiedAt": "2026-12-19",
-   "programmeNote": "中國文學Level 2或以上有優勢；要求高中文水平，DSE中國語文要求不可替代",
+   "programmeNote": "中國文學2級或以上有優勢；要求高中文水平，DSE中國語文要求不可替代",
    "programmeRequirements": {
     "unjudgeable": "要求高中文水平、中文要求不可替代（中國文學2級或以上僅屬優勢）"
    }
@@ -4570,10 +4551,11 @@
   "formula": {
    "type": "best5",
    "weights": {
-    "english": 1.5
+    "english": 1.5,
+    "ict": 1.5,
+    "litEnglish": 1.5
    },
-   "bonusSixth": false,
-   "note": "最佳5科（7分制，5**=7）；加權：englishx1.5；ICT/英語文學x1.5"
+   "bonusSixth": false
   },
   "requirements": {
    "chinese": "3",
@@ -4590,7 +4572,7 @@
   "careers": "傳訊、出版及教育支援",
   "url": "https://www.jupas.edu.hk/en/programme/eduhk/JS8675/",
   "verifiedAt": "2026-12-19",
-  "sourceNote": "2025 LQ/Median及比重源自JUPAS《2025 JUPAS Admissions Scores》教大部分（af_2025_JUPAS.pdf，Best 5、7分制）；UQ未公佈故null",
+  "sourceNote": "2025 LQ/Median及比重源自JUPAS《2025 JUPAS Admissions Scores》教大部分；UQ未公布",
   "requirementsDetail": {
    "chinese": "3",
    "english": "3",
@@ -4622,7 +4604,8 @@
     "appliedLearning": 1.5
    },
    "bonusSixth": false,
-   "note": "最佳5科（7分制，5**=7）；加權：音樂/指定應用學習x1.5；須試音"
+   "estimate": true,
+   "detail": "須試音"
   },
   "requirements": {
    "chinese": "3",
@@ -4639,7 +4622,7 @@
   "careers": "音樂及創意產業",
   "url": "https://www.jupas.edu.hk/en/programme/eduhk/JS8685/",
   "verifiedAt": "2026-12-19",
-  "sourceNote": "2025 LQ/Median及比重源自JUPAS《2025 JUPAS Admissions Scores》教大部分（af_2025_JUPAS.pdf，Best 5、7分制）；UQ未公佈故null",
+  "sourceNote": "2025 LQ/Median及比重源自JUPAS《2025 JUPAS Admissions Scores》教大部分；UQ未公布",
   "requirementsDetail": {
    "chinese": "3",
    "english": "3",
@@ -4675,7 +4658,8 @@
     "appliedLearning": 1.5
    },
    "bonusSixth": false,
-   "note": "最佳5科（7分制，5**=7）；加權：視覺藝術/指定應用學習x1.5；須實技測試"
+   "estimate": true,
+   "detail": "須實技測試"
   },
   "requirements": {
    "chinese": "3",
@@ -4692,7 +4676,7 @@
   "careers": "視覺藝術及設計",
   "url": "https://www.jupas.edu.hk/en/programme/eduhk/JS8686/",
   "verifiedAt": "2026-12-19",
-  "sourceNote": "2025 LQ/Median及比重源自JUPAS《2025 JUPAS Admissions Scores》教大部分（af_2025_JUPAS.pdf，Best 5、7分制）；UQ未公佈故null",
+  "sourceNote": "2025 LQ/Median及比重源自JUPAS《2025 JUPAS Admissions Scores》教大部分；UQ未公布",
   "requirementsDetail": {
    "chinese": "3",
    "english": "3",
@@ -4725,10 +4709,13 @@
    "type": "best5",
    "weights": {
     "chinese": 1.5,
-    "english": 1.5
+    "english": 1.5,
+    "chineseHistory": 1.5,
+    "history": 1.5,
+    "dt": 1.5,
+    "visualArts": 1.5
    },
-   "bonusSixth": false,
-   "note": "最佳5科（7分制，5**=7）；加權：chinesex1.5、englishx1.5；中史/歷史/設計與應用科技/視覺藝術x1.5"
+   "bonusSixth": false
   },
   "requirements": {
    "chinese": "3",
@@ -4745,7 +4732,7 @@
   "careers": "文化管理及藝術行政",
   "url": "https://www.jupas.edu.hk/en/programme/eduhk/JS8687/",
   "verifiedAt": "2026-12-19",
-  "sourceNote": "2025 LQ/Median及比重源自JUPAS《2025 JUPAS Admissions Scores》教大部分（af_2025_JUPAS.pdf，Best 5、7分制）；UQ未公佈故null",
+  "sourceNote": "2025 LQ/Median及比重源自JUPAS《2025 JUPAS Admissions Scores》教大部分；UQ未公布",
   "requirementsDetail": {
    "chinese": "3",
    "english": "3",
@@ -4777,8 +4764,7 @@
   "formula": {
    "type": "best5",
    "weights": {},
-   "bonusSixth": false,
-   "note": "最佳5科（7分制，5**=7）；加權：無科目加權"
+   "bonusSixth": false
   },
   "requirements": {
    "chinese": "3",
@@ -4795,7 +4781,7 @@
   "careers": "理財策劃及金融服務",
   "url": "https://www.jupas.edu.hk/en/programme/eduhk/JS8688/",
   "verifiedAt": "2026-12-19",
-  "sourceNote": "2025 LQ/Median及比重源自JUPAS《2025 JUPAS Admissions Scores》教大部分（af_2025_JUPAS.pdf，Best 5、7分制）；UQ未公佈故null",
+  "sourceNote": "2025 LQ/Median及比重源自JUPAS《2025 JUPAS Admissions Scores》教大部分；UQ未公布",
   "requirementsDetail": {
    "chinese": "3",
    "english": "3",
@@ -4828,10 +4814,10 @@
     "maths": 1.2,
     "m1": 1.2,
     "m2": 1.2,
-    "physics": 1.1
+    "physics": 1.1,
+    "geography": 1.2
    },
-   "bonusSixth": false,
-   "note": "最佳5科（7分制，5**=7）；加權：biologyx1.6、chemistryx1.6、mathsx1.2、m1x1.2、m2x1.2、physicsx1.1；地理x1.2"
+   "bonusSixth": false
   },
   "requirements": {
    "chinese": "3",
@@ -4848,7 +4834,7 @@
   "careers": "環境管理及可持續發展",
   "url": "https://www.jupas.edu.hk/en/programme/eduhk/JS8702/",
   "verifiedAt": "2026-12-19",
-  "sourceNote": "2025 LQ/Median及比重源自JUPAS《2025 JUPAS Admissions Scores》教大部分（af_2025_JUPAS.pdf，Best 5、7分制）；UQ未公佈故null",
+  "sourceNote": "2025 LQ/Median及比重源自JUPAS《2025 JUPAS Admissions Scores》教大部分；UQ未公布",
   "requirementsDetail": {
    "chinese": "3",
    "english": "3",
@@ -4860,7 +4846,7 @@
    "note": "基本要求332A22：公民科達標、兩科選修達2級；個別課程或有試音/測試/面試等指定要求，以院校公佈為準",
    "sourceUrl": "https://www.jupas.edu.hk/en/programme/eduhk/JS8702/",
    "verifiedAt": "2026-12-19",
-   "programmeNote": "選修須包括地理Level 2或生物／化學／物理Level 2，另加任意1科Level 2",
+   "programmeNote": "選修須包括地理2級或生物／化學／物理2級，另加任意1科2級",
    "programmeRequirements": {
     "groups": [
      {
@@ -4897,10 +4883,15 @@
     "m2": 1.5,
     "biology": 1.5,
     "chemistry": 1.5,
-    "physics": 1.5
+    "physics": 1.5,
+    "dt": 1.5,
+    "ict": 1.5,
+    "integratedScience": 1.5,
+    "combinedScience": 1.5,
+    "appliedLearning": 1.5
    },
    "bonusSixth": false,
-   "note": "最佳5科（7分制，5**=7）；加權：mathsx1.5、m1x1.5、m2x1.5、biologyx1.5、chemistryx1.5、physicsx1.5；設計與應用科技/ICT/綜合科學/組合科學/指定應用學習x1.5"
+   "estimate": true
   },
   "requirements": {
    "chinese": "3",
@@ -4917,7 +4908,7 @@
   "careers": "教育科技及人工智能",
   "url": "https://www.jupas.edu.hk/en/programme/eduhk/JS8714/",
   "verifiedAt": "2026-12-19",
-  "sourceNote": "2025 LQ/Median及比重源自JUPAS《2025 JUPAS Admissions Scores》教大部分（af_2025_JUPAS.pdf，Best 5、7分制）；UQ未公佈故null",
+  "sourceNote": "2025 LQ/Median及比重源自JUPAS《2025 JUPAS Admissions Scores》教大部分；UQ未公布",
   "requirementsDetail": {
    "chinese": "3",
    "english": "3",
@@ -4929,7 +4920,7 @@
    "note": "基本要求332A22：公民科達標、兩科選修達2級；個別課程或有試音/測試/面試等指定要求，以院校公佈為準",
    "sourceUrl": "https://www.jupas.edu.hk/en/programme/eduhk/JS8714/",
    "verifiedAt": "2026-12-19",
-   "programmeNote": "數學必修部分Level 3；選修須包括資訊及通訊科技Level 2或生物／化學／物理／數學延伸部分M1或M2 Level 2，另加任意1科Level 2；修讀多於一科上述選修者優先考慮",
+   "programmeNote": "數學必修部分Level 3；選修須包括資訊及通訊科技2級或生物／化學／物理／數學延伸部分M1或M2 2級，另加任意1科2級；修讀多於一科上述選修者優先考慮",
    "programmeRequirements": {
     "core": {
      "maths": "3"
@@ -4970,10 +4961,14 @@
     "english": 1.5,
     "maths": 1.5,
     "m1": 1.5,
-    "m2": 1.5
+    "m2": 1.5,
+    "pe": 2.0,
+    "dt": 1.5,
+    "ict": 1.5,
+    "appliedLearning": 1.5
    },
    "bonusSixth": false,
-   "note": "最佳5科（7分制，5**=7）；加權：biologyx2、englishx1.5、mathsx1.5、m1x1.5、m2x1.5；體育x2；設計與應用科技/ICT/指定應用學習x1.5"
+   "estimate": true
   },
   "requirements": {
    "chinese": "3",
@@ -4990,7 +4985,7 @@
   "careers": "運動教練及體育發展",
   "url": "https://www.jupas.edu.hk/en/programme/eduhk/JS8726/",
   "verifiedAt": "2026-12-19",
-  "sourceNote": "2025 LQ/Median及比重源自JUPAS《2025 JUPAS Admissions Scores》教大部分（af_2025_JUPAS.pdf，Best 5、7分制）；UQ未公佈故null",
+  "sourceNote": "2025 LQ/Median及比重源自JUPAS《2025 JUPAS Admissions Scores》教大部分；UQ未公布",
   "requirementsDetail": {
    "chinese": "3",
    "english": "3",
@@ -5022,7 +5017,7 @@
     "english": 1.5
    },
    "bonusSixth": false,
-   "note": "最佳5科（7分制，5**=7）；加權：chinesex1.5、englishx1.5；須能以廣東話及英語有效溝通"
+   "detail": "須能以廣東話及英語有效溝通"
   },
   "requirements": {
    "chinese": "3",
@@ -5039,7 +5034,7 @@
   "careers": "言語治療及復康服務",
   "url": "https://www.jupas.edu.hk/en/programme/eduhk/JS8727/",
   "verifiedAt": "2026-12-19",
-  "sourceNote": "2025 LQ/Median及比重源自JUPAS《2025 JUPAS Admissions Scores》教大部分（af_2025_JUPAS.pdf，Best 5、7分制）；UQ未公佈故null",
+  "sourceNote": "2025 LQ/Median及比重源自JUPAS《2025 JUPAS Admissions Scores》教大部分；UQ未公布",
   "requirementsDetail": {
    "chinese": "3",
    "english": "3",
@@ -5072,7 +5067,7 @@
    "type": "best5",
    "weights": {},
    "bonusSixth": false,
-   "note": "最佳5科（7分制）；科目加權以浸大招生頁為準"
+   "estimate": true
   },
   "requirements": {
    "chinese": "3",
@@ -5118,7 +5113,7 @@
    "type": "best5",
    "weights": {},
    "bonusSixth": false,
-   "note": "最佳5科（7分制）；科目加權以浸大招生頁為準"
+   "estimate": true
   },
   "requirements": {
    "chinese": "3",
@@ -5164,7 +5159,7 @@
    "type": "best5",
    "weights": {},
    "bonusSixth": false,
-   "note": "最佳5科（7分制）；科目加權以浸大招生頁為準"
+   "estimate": true
   },
   "requirements": {
    "chinese": "3",
@@ -5210,7 +5205,7 @@
    "type": "best5",
    "weights": {},
    "bonusSixth": false,
-   "note": "最佳5科（7分制）；科目加權以浸大招生頁為準"
+   "estimate": true
   },
   "requirements": {
    "chinese": "3",
@@ -5256,7 +5251,7 @@
    "type": "best5",
    "weights": {},
    "bonusSixth": false,
-   "note": "最佳5科（7分制）；科目加權以浸大招生頁為準"
+   "estimate": true
   },
   "requirements": {
    "chinese": "3",
@@ -5302,7 +5297,7 @@
    "type": "best5",
    "weights": {},
    "bonusSixth": false,
-   "note": "最佳5科（7分制）；科目加權以浸大招生頁為準"
+   "estimate": true
   },
   "requirements": {
    "chinese": "3",
@@ -5348,7 +5343,7 @@
    "type": "best5",
    "weights": {},
    "bonusSixth": false,
-   "note": "最佳5科（7分制）；科目加權以浸大招生頁為準"
+   "estimate": true
   },
   "requirements": {
    "chinese": "3",
@@ -5394,7 +5389,7 @@
    "type": "best5",
    "weights": {},
    "bonusSixth": false,
-   "note": "最佳5科（7分制）；科目加權以浸大招生頁為準"
+   "estimate": true
   },
   "requirements": {
    "chinese": "3",
@@ -5440,7 +5435,7 @@
    "type": "best5",
    "weights": {},
    "bonusSixth": false,
-   "note": "最佳5科（7分制）；科目加權以浸大招生頁為準"
+   "estimate": true
   },
   "requirements": {
    "chinese": "3",
@@ -5486,7 +5481,7 @@
    "type": "best5",
    "weights": {},
    "bonusSixth": false,
-   "note": "最佳5科（7分制）；科目加權以浸大招生頁為準"
+   "estimate": true
   },
   "requirements": {
    "chinese": "3",
@@ -5547,7 +5542,7 @@
    "type": "best5",
    "weights": {},
    "bonusSixth": false,
-   "note": "最佳5科（7分制）；科目加權以浸大招生頁為準"
+   "estimate": true
   },
   "requirements": {
    "chinese": "3",
@@ -5607,7 +5602,7 @@
    "type": "best5",
    "weights": {},
    "bonusSixth": false,
-   "note": "最佳5科（7分制）；科目加權以浸大招生頁為準"
+   "estimate": true
   },
   "requirements": {
    "chinese": "3",
@@ -5653,7 +5648,7 @@
    "type": "best5",
    "weights": {},
    "bonusSixth": false,
-   "note": "最佳5科（7分制）；科目加權以浸大招生頁為準"
+   "estimate": true
   },
   "requirements": {
    "chinese": "3",
@@ -5699,7 +5694,7 @@
    "type": "best5",
    "weights": {},
    "bonusSixth": false,
-   "note": "最佳5科（7分制）；科目加權以浸大招生頁為準"
+   "estimate": true
   },
   "requirements": {
    "chinese": "3",
@@ -5745,7 +5740,7 @@
    "type": "best5",
    "weights": {},
    "bonusSixth": false,
-   "note": "最佳5科（7分制）；科目加權以浸大招生頁為準"
+   "estimate": true
   },
   "requirements": {
    "chinese": "3",
@@ -5791,7 +5786,7 @@
    "type": "best5",
    "weights": {},
    "bonusSixth": false,
-   "note": "最佳5科（7分制）；科目加權以浸大招生頁為準"
+   "estimate": true
   },
   "requirements": {
    "chinese": "3",
@@ -5837,7 +5832,7 @@
    "type": "best5",
    "weights": {},
    "bonusSixth": false,
-   "note": "最佳5科（7分制）；科目加權以浸大招生頁為準"
+   "estimate": true
   },
   "requirements": {
    "chinese": "3",
@@ -5883,7 +5878,7 @@
    "type": "best5",
    "weights": {},
    "bonusSixth": false,
-   "note": "最佳5科（7分制）；科目加權以浸大招生頁為準"
+   "estimate": true
   },
   "requirements": {
    "chinese": "3",
@@ -5929,7 +5924,7 @@
    "type": "best5",
    "weights": {},
    "bonusSixth": false,
-   "note": "最佳5科（7分制）；科目加權以浸大招生頁為準"
+   "estimate": true
   },
   "requirements": {
    "chinese": "3",
@@ -5975,7 +5970,7 @@
    "type": "best5",
    "weights": {},
    "bonusSixth": false,
-   "note": "最佳5科（7分制）；科目加權以浸大招生頁為準"
+   "estimate": true
   },
   "requirements": {
    "chinese": "3",
@@ -6021,7 +6016,7 @@
    "type": "best5",
    "weights": {},
    "bonusSixth": false,
-   "note": "最佳5科（7分制）；科目加權以浸大招生頁為準"
+   "estimate": true
   },
   "requirements": {
    "chinese": "3",
@@ -6067,7 +6062,7 @@
    "type": "best5",
    "weights": {},
    "bonusSixth": false,
-   "note": "最佳5科（7分制）；科目加權以浸大招生頁為準"
+   "estimate": true
   },
   "requirements": {
    "chinese": "3",
@@ -6112,8 +6107,7 @@
   "formula": {
    "type": "best5",
    "weights": {},
-   "bonusSixth": false,
-   "note": "最佳5科（7分制，5**=7）；加權：無加權科目"
+   "bonusSixth": false
   },
   "requirements": {
    "chinese": "3",
@@ -6130,7 +6124,7 @@
   "careers": "社會服務、政策及研究",
   "url": "https://www.jupas.edu.hk/en/programme/hkmu/JS9009/",
   "verifiedAt": "2026-12-19",
-  "sourceNote": "2025 LQ/Median及比重源自JUPAS《2025 JUPAS Admissions Scores》都大部分及SSSDP部分（af_2025_JUPAS.pdf／af_2025_SSSDP.pdf，Best 5、7分制）；UQ未公佈故null",
+  "sourceNote": "2025 LQ/Median及比重源自JUPAS《2025 JUPAS Admissions Scores》都大部分及自資學士學位課程部分；UQ未公布",
   "requirementsDetail": {
    "chinese": "3",
    "english": "3",
@@ -6158,8 +6152,7 @@
   "formula": {
    "type": "best5",
    "weights": {},
-   "bonusSixth": false,
-   "note": "最佳5科（7分制，5**=7）；加權：無加權科目"
+   "bonusSixth": false
   },
   "requirements": {
    "chinese": "3",
@@ -6176,7 +6169,7 @@
   "careers": "心理服務及輔導支援",
   "url": "https://www.jupas.edu.hk/en/programme/hkmu/JS9010/",
   "verifiedAt": "2026-12-19",
-  "sourceNote": "2025 LQ/Median及比重源自JUPAS《2025 JUPAS Admissions Scores》都大部分及SSSDP部分（af_2025_JUPAS.pdf／af_2025_SSSDP.pdf，Best 5、7分制）；UQ未公佈故null",
+  "sourceNote": "2025 LQ/Median及比重源自JUPAS《2025 JUPAS Admissions Scores》都大部分及自資學士學位課程部分；UQ未公布",
   "requirementsDetail": {
    "chinese": "3",
    "english": "3",
@@ -6206,8 +6199,7 @@
    "weights": {
     "chinese": 2
    },
-   "bonusSixth": false,
-   "note": "最佳5科（7分制，5**=7）；加權：chinesex2"
+   "bonusSixth": false
   },
   "requirements": {
    "chinese": "3",
@@ -6224,7 +6216,7 @@
   "careers": "教育、出版及文化工作",
   "url": "https://www.jupas.edu.hk/en/programme/hkmu/JS9011/",
   "verifiedAt": "2026-12-19",
-  "sourceNote": "2025 LQ/Median及比重源自JUPAS《2025 JUPAS Admissions Scores》都大部分及SSSDP部分（af_2025_JUPAS.pdf／af_2025_SSSDP.pdf，Best 5、7分制）；UQ未公佈故null",
+  "sourceNote": "2025 LQ/Median及比重源自JUPAS《2025 JUPAS Admissions Scores》都大部分及自資學士學位課程部分；UQ未公布",
   "requirementsDetail": {
    "chinese": "3",
    "english": "3",
@@ -6255,8 +6247,7 @@
     "chinese": 1.5,
     "english": 1.5
    },
-   "bonusSixth": false,
-   "note": "最佳5科（7分制，5**=7）；加權：chinesex1.5、englishx1.5"
+   "bonusSixth": false
   },
   "requirements": {
    "chinese": "3",
@@ -6273,7 +6264,7 @@
   "careers": "翻譯及企業傳訊",
   "url": "https://www.jupas.edu.hk/en/programme/hkmu/JS9013/",
   "verifiedAt": "2026-12-19",
-  "sourceNote": "2025 LQ/Median及比重源自JUPAS《2025 JUPAS Admissions Scores》都大部分及SSSDP部分（af_2025_JUPAS.pdf／af_2025_SSSDP.pdf，Best 5、7分制）；UQ未公佈故null",
+  "sourceNote": "2025 LQ/Median及比重源自JUPAS《2025 JUPAS Admissions Scores》都大部分及自資學士學位課程部分；UQ未公布",
   "requirementsDetail": {
    "chinese": "3",
    "english": "3",
@@ -6304,8 +6295,7 @@
     "chinese": 1.5,
     "english": 1.5
    },
-   "bonusSixth": false,
-   "note": "最佳5科（7分制，5**=7）；加權：chinesex1.5、englishx1.5"
+   "bonusSixth": false
   },
   "requirements": {
    "chinese": "3",
@@ -6322,7 +6312,7 @@
   "careers": "廣告、品牌及媒體設計",
   "url": "https://www.jupas.edu.hk/en/programme/hkmu/JS9016/",
   "verifiedAt": "2026-12-19",
-  "sourceNote": "2025 LQ/Median及比重源自JUPAS《2025 JUPAS Admissions Scores》都大部分及SSSDP部分（af_2025_JUPAS.pdf／af_2025_SSSDP.pdf，Best 5、7分制）；UQ未公佈故null",
+  "sourceNote": "2025 LQ/Median及比重源自JUPAS《2025 JUPAS Admissions Scores》都大部分及自資學士學位課程部分；UQ未公布",
   "requirementsDetail": {
    "chinese": "3",
    "english": "3",
@@ -6350,8 +6340,7 @@
   "formula": {
    "type": "best5",
    "weights": {},
-   "bonusSixth": false,
-   "note": "最佳5科（7分制，5**=7）；加權：無加權科目"
+   "bonusSixth": false
   },
   "requirements": {
    "chinese": "3",
@@ -6368,7 +6357,7 @@
   "careers": "教育支援、傳訊及出版",
   "url": "https://www.jupas.edu.hk/en/programme/hkmu/JS9019/",
   "verifiedAt": "2026-12-19",
-  "sourceNote": "2025 LQ/Median及比重源自JUPAS《2025 JUPAS Admissions Scores》都大部分及SSSDP部分（af_2025_JUPAS.pdf／af_2025_SSSDP.pdf，Best 5、7分制）；UQ未公佈故null",
+  "sourceNote": "2025 LQ/Median及比重源自JUPAS《2025 JUPAS Admissions Scores》都大部分及自資學士學位課程部分；UQ未公布",
   "requirementsDetail": {
    "chinese": "3",
    "english": "3",
@@ -6396,8 +6385,7 @@
   "formula": {
    "type": "best5",
    "weights": {},
-   "bonusSixth": false,
-   "note": "最佳5科（7分制，5**=7）；加權：無加權科目"
+   "bonusSixth": false
   },
   "requirements": {
    "chinese": "3",
@@ -6414,7 +6402,7 @@
   "careers": "會計及審計",
   "url": "https://www.jupas.edu.hk/en/programme/hkmu/JS9220/",
   "verifiedAt": "2026-12-19",
-  "sourceNote": "2025 LQ/Median及比重源自JUPAS《2025 JUPAS Admissions Scores》都大部分及SSSDP部分（af_2025_JUPAS.pdf／af_2025_SSSDP.pdf，Best 5、7分制）；UQ未公佈故null",
+  "sourceNote": "2025 LQ/Median及比重源自JUPAS《2025 JUPAS Admissions Scores》都大部分及自資學士學位課程部分；UQ未公布",
   "requirementsDetail": {
    "chinese": "3",
    "english": "3",
@@ -6442,8 +6430,7 @@
   "formula": {
    "type": "best5",
    "weights": {},
-   "bonusSixth": false,
-   "note": "最佳5科（7分制，5**=7）；加權：無加權科目"
+   "bonusSixth": false
   },
   "requirements": {
    "chinese": "3",
@@ -6460,7 +6447,7 @@
   "careers": "企業管理及行政",
   "url": "https://www.jupas.edu.hk/en/programme/hkmu/JS9230/",
   "verifiedAt": "2026-12-19",
-  "sourceNote": "2025 LQ/Median及比重源自JUPAS《2025 JUPAS Admissions Scores》都大部分及SSSDP部分（af_2025_JUPAS.pdf／af_2025_SSSDP.pdf，Best 5、7分制）；UQ未公佈故null",
+  "sourceNote": "2025 LQ/Median及比重源自JUPAS《2025 JUPAS Admissions Scores》都大部分及自資學士學位課程部分；UQ未公布",
   "requirementsDetail": {
    "chinese": "3",
    "english": "3",
@@ -6488,8 +6475,7 @@
   "formula": {
    "type": "best5",
    "weights": {},
-   "bonusSixth": false,
-   "note": "最佳5科（7分制，5**=7）；加權：無加權科目"
+   "bonusSixth": false
   },
   "requirements": {
    "chinese": "3",
@@ -6506,7 +6492,7 @@
   "careers": "國際商務及貿易",
   "url": "https://www.jupas.edu.hk/en/programme/hkmu/JS9240/",
   "verifiedAt": "2026-12-19",
-  "sourceNote": "2025 LQ/Median及比重源自JUPAS《2025 JUPAS Admissions Scores》都大部分及SSSDP部分（af_2025_JUPAS.pdf／af_2025_SSSDP.pdf，Best 5、7分制）；UQ未公佈故null",
+  "sourceNote": "2025 LQ/Median及比重源自JUPAS《2025 JUPAS Admissions Scores》都大部分及自資學士學位課程部分；UQ未公布",
   "requirementsDetail": {
    "chinese": "3",
    "english": "3",
@@ -6534,8 +6520,7 @@
   "formula": {
    "type": "best5",
    "weights": {},
-   "bonusSixth": false,
-   "note": "最佳5科（7分制，5**=7）；加權：無加權科目"
+   "bonusSixth": false
   },
   "requirements": {
    "chinese": "3",
@@ -6552,7 +6537,7 @@
   "careers": "市場推廣及品牌管理",
   "url": "https://www.jupas.edu.hk/en/programme/hkmu/JS9266/",
   "verifiedAt": "2026-12-19",
-  "sourceNote": "2025 LQ/Median及比重源自JUPAS《2025 JUPAS Admissions Scores》都大部分及SSSDP部分（af_2025_JUPAS.pdf／af_2025_SSSDP.pdf，Best 5、7分制）；UQ未公佈故null",
+  "sourceNote": "2025 LQ/Median及比重源自JUPAS《2025 JUPAS Admissions Scores》都大部分及自資學士學位課程部分；UQ未公布",
   "requirementsDetail": {
    "chinese": "3",
    "english": "3",
@@ -6580,8 +6565,7 @@
   "formula": {
    "type": "best5",
    "weights": {},
-   "bonusSixth": false,
-   "note": "最佳5科（7分制，5**=7）；加權：官方表未列加權科目"
+   "bonusSixth": false
   },
   "requirements": {
    "chinese": "3",
@@ -6598,7 +6582,7 @@
   "careers": "房地產及物業管理",
   "url": "https://www.jupas.edu.hk/en/programme/hkmu/JS9276/",
   "verifiedAt": "2026-12-19",
-  "sourceNote": "2025 LQ/Median及比重源自JUPAS《2025 JUPAS Admissions Scores》都大部分及SSSDP部分（af_2025_JUPAS.pdf／af_2025_SSSDP.pdf，Best 5、7分制）；UQ未公佈故null",
+  "sourceNote": "2025 LQ/Median及比重源自JUPAS《2025 JUPAS Admissions Scores》都大部分及自資學士學位課程部分；UQ未公布",
   "requirementsDetail": {
    "chinese": "3",
    "english": "3",
@@ -6626,8 +6610,7 @@
   "formula": {
    "type": "best5",
    "weights": {},
-   "bonusSixth": false,
-   "note": "最佳5科（7分制，5**=7）；加權：無加權科目"
+   "bonusSixth": false
   },
   "requirements": {
    "chinese": "3",
@@ -6644,7 +6627,7 @@
   "careers": "體育及電競產業管理",
   "url": "https://www.jupas.edu.hk/en/programme/hkmu/JS9294/",
   "verifiedAt": "2026-12-19",
-  "sourceNote": "2025 LQ/Median及比重源自JUPAS《2025 JUPAS Admissions Scores》都大部分及SSSDP部分（af_2025_JUPAS.pdf／af_2025_SSSDP.pdf，Best 5、7分制）；UQ未公佈故null",
+  "sourceNote": "2025 LQ/Median及比重源自JUPAS《2025 JUPAS Admissions Scores》都大部分及自資學士學位課程部分；UQ未公布",
   "requirementsDetail": {
    "chinese": "3",
    "english": "3",
@@ -6675,7 +6658,7 @@
     "chinese": 2
    },
    "bonusSixth": false,
-   "note": "最佳5科（7分制，5**=7）；加權：chinesex2；雙學位"
+   "detail": "雙學位"
   },
   "requirements": {
    "chinese": "3",
@@ -6692,7 +6675,7 @@
   "careers": "中文及普通話教師",
   "url": "https://www.jupas.edu.hk/en/programme/hkmu/JS9520/",
   "verifiedAt": "2026-12-19",
-  "sourceNote": "2025 LQ/Median及比重源自JUPAS《2025 JUPAS Admissions Scores》都大部分及SSSDP部分（af_2025_JUPAS.pdf／af_2025_SSSDP.pdf，Best 5、7分制）；UQ未公佈故null",
+  "sourceNote": "2025 LQ/Median及比重源自JUPAS《2025 JUPAS Admissions Scores》都大部分及自資學士學位課程部分；UQ未公布",
   "requirementsDetail": {
    "chinese": "3",
    "english": "3",
@@ -6723,7 +6706,7 @@
     "english": 2
    },
    "bonusSixth": false,
-   "note": "最佳5科（7分制，5**=7）；加權：englishx2；雙學位"
+   "detail": "雙學位"
   },
   "requirements": {
    "chinese": "3",
@@ -6740,7 +6723,7 @@
   "careers": "英文教師",
   "url": "https://www.jupas.edu.hk/en/programme/hkmu/JS9530/",
   "verifiedAt": "2026-12-19",
-  "sourceNote": "2025 LQ/Median及比重源自JUPAS《2025 JUPAS Admissions Scores》都大部分及SSSDP部分（af_2025_JUPAS.pdf／af_2025_SSSDP.pdf，Best 5、7分制）；UQ未公佈故null",
+  "sourceNote": "2025 LQ/Median及比重源自JUPAS《2025 JUPAS Admissions Scores》都大部分及自資學士學位課程部分；UQ未公布",
   "requirementsDetail": {
    "chinese": "3",
    "english": "3",
@@ -6770,8 +6753,7 @@
    "weights": {
     "english": 2
    },
-   "bonusSixth": false,
-   "note": "最佳5科（7分制，5**=7）；加權：englishx2"
+   "bonusSixth": false
   },
   "requirements": {
    "chinese": "3",
@@ -6788,7 +6770,7 @@
   "careers": "教育支援及傳訊",
   "url": "https://www.jupas.edu.hk/en/programme/hkmu/JS9540/",
   "verifiedAt": "2026-12-19",
-  "sourceNote": "2025 LQ/Median及比重源自JUPAS《2025 JUPAS Admissions Scores》都大部分及SSSDP部分（af_2025_JUPAS.pdf／af_2025_SSSDP.pdf，Best 5、7分制）；UQ未公佈故null",
+  "sourceNote": "2025 LQ/Median及比重源自JUPAS《2025 JUPAS Admissions Scores》都大部分及自資學士學位課程部分；UQ未公布",
   "requirementsDetail": {
    "chinese": "3",
    "english": "3",
@@ -6816,10 +6798,10 @@
   "formula": {
    "type": "best5",
    "weights": {
-    "chinese": 2
+    "chinese": 2,
+    "litChinese": 2.0
    },
-   "bonusSixth": false,
-   "note": "最佳5科（7分制，5**=7）；加權：chinesex2；中國文學x2"
+   "bonusSixth": false
   },
   "requirements": {
    "chinese": "3",
@@ -6836,7 +6818,7 @@
   "careers": "中文教育支援、出版及傳訊",
   "url": "https://www.jupas.edu.hk/en/programme/hkmu/JS9550/",
   "verifiedAt": "2026-12-19",
-  "sourceNote": "2025 LQ/Median及比重源自JUPAS《2025 JUPAS Admissions Scores》都大部分及SSSDP部分（af_2025_JUPAS.pdf／af_2025_SSSDP.pdf，Best 5、7分制）；UQ未公佈故null",
+  "sourceNote": "2025 LQ/Median及比重源自JUPAS《2025 JUPAS Admissions Scores》都大部分及自資學士學位課程部分；UQ未公布",
   "requirementsDetail": {
    "chinese": "3",
    "english": "3",
@@ -6864,10 +6846,11 @@
   "formula": {
    "type": "best5",
    "weights": {
-    "chinese": 2
+    "chinese": 2,
+    "litChinese": 2.0
    },
    "bonusSixth": false,
-   "note": "最佳5科（7分制，5**=7）；加權：chinesex2；中國文學x2；雙學位"
+   "detail": "雙學位"
   },
   "requirements": {
    "chinese": "3",
@@ -6884,7 +6867,7 @@
   "careers": "中文教師",
   "url": "https://www.jupas.edu.hk/en/programme/hkmu/JS9560/",
   "verifiedAt": "2026-12-19",
-  "sourceNote": "2025 LQ/Median及比重源自JUPAS《2025 JUPAS Admissions Scores》都大部分及SSSDP部分（af_2025_JUPAS.pdf／af_2025_SSSDP.pdf，Best 5、7分制）；UQ未公佈故null",
+  "sourceNote": "2025 LQ/Median及比重源自JUPAS《2025 JUPAS Admissions Scores》都大部分及自資學士學位課程部分；UQ未公布",
   "requirementsDetail": {
    "chinese": "3",
    "english": "3",
@@ -6915,7 +6898,7 @@
     "appliedLearning": 2
    },
    "bonusSixth": false,
-   "note": "最佳5科（7分制，5**=7）；加權：幼兒教育/兒童發展相關應用學習x2"
+   "estimate": true
   },
   "requirements": {
    "chinese": "3",
@@ -6932,7 +6915,7 @@
   "careers": "幼兒教師及兒童服務",
   "url": "https://www.jupas.edu.hk/en/programme/hkmu/JS9580/",
   "verifiedAt": "2026-12-19",
-  "sourceNote": "2025 LQ/Median及比重源自JUPAS《2025 JUPAS Admissions Scores》都大部分及SSSDP部分（af_2025_JUPAS.pdf／af_2025_SSSDP.pdf，Best 5、7分制）；UQ未公佈故null",
+  "sourceNote": "2025 LQ/Median及比重源自JUPAS《2025 JUPAS Admissions Scores》都大部分及自資學士學位課程部分；UQ未公布",
   "requirementsDetail": {
    "chinese": "3",
    "english": "3",
@@ -6960,8 +6943,7 @@
   "formula": {
    "type": "best5",
    "weights": {},
-   "bonusSixth": false,
-   "note": "最佳5科（7分制，5**=7）；加權：無加權科目"
+   "bonusSixth": false
   },
   "requirements": {
    "chinese": "3",
@@ -6978,7 +6960,7 @@
   "careers": "資訊保安及網絡工程",
   "url": "https://www.jupas.edu.hk/en/programme/hkmu/JS9719/",
   "verifiedAt": "2026-12-19",
-  "sourceNote": "2025 LQ/Median及比重源自JUPAS《2025 JUPAS Admissions Scores》都大部分及SSSDP部分（af_2025_JUPAS.pdf／af_2025_SSSDP.pdf，Best 5、7分制）；UQ未公佈故null",
+  "sourceNote": "2025 LQ/Median及比重源自JUPAS《2025 JUPAS Admissions Scores》都大部分及自資學士學位課程部分；UQ未公布",
   "requirementsDetail": {
    "chinese": "3",
    "english": "3",
@@ -7006,8 +6988,7 @@
   "formula": {
    "type": "best5",
    "weights": {},
-   "bonusSixth": false,
-   "note": "最佳5科（7分制，5**=7）；加權：無加權科目"
+   "bonusSixth": false
   },
   "requirements": {
    "chinese": "3",
@@ -7024,7 +7005,7 @@
   "careers": "電子及電腦工程",
   "url": "https://www.jupas.edu.hk/en/programme/hkmu/JS9720/",
   "verifiedAt": "2026-12-19",
-  "sourceNote": "2025 LQ/Median及比重源自JUPAS《2025 JUPAS Admissions Scores》都大部分及SSSDP部分（af_2025_JUPAS.pdf／af_2025_SSSDP.pdf，Best 5、7分制）；UQ未公佈故null",
+  "sourceNote": "2025 LQ/Median及比重源自JUPAS《2025 JUPAS Admissions Scores》都大部分及自資學士學位課程部分；UQ未公布",
   "requirementsDetail": {
    "chinese": "3",
    "english": "3",
@@ -7052,8 +7033,7 @@
   "formula": {
    "type": "best5",
    "weights": {},
-   "bonusSixth": false,
-   "note": "最佳5科（7分制，5**=7）；加權：無加權科目；課程英文名以2025官方表為準"
+   "bonusSixth": false
   },
   "requirements": {
    "chinese": "3",
@@ -7070,7 +7050,7 @@
   "careers": "生物科技及化驗服務",
   "url": "https://www.jupas.edu.hk/en/programme/hkmu/JS9732/",
   "verifiedAt": "2026-12-19",
-  "sourceNote": "2025 LQ/Median及比重源自JUPAS《2025 JUPAS Admissions Scores》都大部分及SSSDP部分（af_2025_JUPAS.pdf／af_2025_SSSDP.pdf，Best 5、7分制）；UQ未公佈故null",
+  "sourceNote": "2025 LQ/Median及比重源自JUPAS《2025 JUPAS Admissions Scores》都大部分及自資學士學位課程部分；UQ未公布",
   "requirementsDetail": {
    "chinese": "3",
    "english": "3",
@@ -7098,8 +7078,7 @@
   "formula": {
    "type": "best5",
    "weights": {},
-   "bonusSixth": false,
-   "note": "最佳5科（7分制，5**=7）；加權：無加權科目"
+   "bonusSixth": false
   },
   "requirements": {
    "chinese": "3",
@@ -7116,7 +7095,7 @@
   "careers": "STEAM教育支援及科技行業",
   "url": "https://www.jupas.edu.hk/en/programme/hkmu/JS9733/",
   "verifiedAt": "2026-12-19",
-  "sourceNote": "2025 LQ/Median及比重源自JUPAS《2025 JUPAS Admissions Scores》都大部分及SSSDP部分（af_2025_JUPAS.pdf／af_2025_SSSDP.pdf，Best 5、7分制）；UQ未公佈故null",
+  "sourceNote": "2025 LQ/Median及比重源自JUPAS《2025 JUPAS Admissions Scores》都大部分及自資學士學位課程部分；UQ未公布",
   "requirementsDetail": {
    "chinese": "3",
    "english": "3",
@@ -7148,7 +7127,7 @@
     "english": 1.5
    },
    "bonusSixth": false,
-   "note": "最佳5科（7分制，5**=7）；加權：chinesex1.5、englishx1.5；SSSDP課程"
+   "detail": "自資學士學位課程（SSSDP）"
   },
   "requirements": {
    "chinese": "3",
@@ -7165,7 +7144,7 @@
   "careers": "編劇、電影及內容創作",
   "url": "https://admissions.hkmu.edu.hk/ug/jupas/",
   "verifiedAt": "2026-12-19",
-  "sourceNote": "2025 LQ/Median及比重源自JUPAS《2025 JUPAS Admissions Scores》都大部分及SSSDP部分（af_2025_JUPAS.pdf／af_2025_SSSDP.pdf，Best 5、7分制）；UQ未公佈故null",
+  "sourceNote": "2025 LQ/Median及比重源自JUPAS《2025 JUPAS Admissions Scores》都大部分及自資學士學位課程部分；UQ未公布",
   "requirementsDetail": {
    "chinese": "3",
    "english": "3",
@@ -7177,7 +7156,7 @@
    "note": "基本要求332A22：公民科達標、兩科選修達2級；個別課程或有試音/測試/面試等指定要求，以院校公佈為準",
    "sourceUrl": "https://admissions.hkmu.edu.hk/ug/jupas/",
    "verifiedAt": "2026-12-19",
-   "programmeNote": "選修須任意2科Level 2（SSSDP基本為1科）；DSE中國語文要求不獲豁免",
+   "programmeNote": "選修須任意2科2級（自資學士學位課程基本要求為1科）；DSE中國語文要求不獲豁免",
    "programmeRequirements": {
     "judged": true
    }
@@ -7199,10 +7178,11 @@
    "weights": {
     "biology": 1.2,
     "chemistry": 1.2,
-    "physics": 1.2
+    "physics": 1.2,
+    "healthManagement": 1.2
    },
    "bonusSixth": false,
-   "note": "最佳5科（7分制，5**=7）；加權：biologyx1.2、chemistryx1.2、physicsx1.2；健康管理與社會關懷x1.2；SSSDP課程；選修宜為理科或健康管理與社會關懷"
+   "detail": "自資學士學位課程（SSSDP）；選修宜為理科或健康管理與社會關懷"
   },
   "requirements": {
    "chinese": "3",
@@ -7219,7 +7199,7 @@
   "careers": "註冊護士（普通科）",
   "url": "https://admissions.hkmu.edu.hk/ug/jupas/",
   "verifiedAt": "2026-12-19",
-  "sourceNote": "2025 LQ/Median及比重源自JUPAS《2025 JUPAS Admissions Scores》都大部分及SSSDP部分（af_2025_JUPAS.pdf／af_2025_SSSDP.pdf，Best 5、7分制）；UQ未公佈故null",
+  "sourceNote": "2025 LQ/Median及比重源自JUPAS《2025 JUPAS Admissions Scores》都大部分及自資學士學位課程部分；UQ未公布",
   "requirementsDetail": {
    "chinese": "3",
    "english": "3",
@@ -7231,7 +7211,7 @@
    "note": "基本要求332A22：公民科達標、兩科選修達2級；個別課程或有試音/測試/面試等指定要求，以院校公佈為準",
    "sourceUrl": "https://admissions.hkmu.edu.hk/ug/jupas/",
    "verifiedAt": "2026-12-19",
-   "programmeNote": "選修須2科Level 2，其中至少1科為甲類科目（不計應用學習／其他語言）；選修以理科（生物／化學／物理／組合科學／綜合科學）或健康管理與社會關懷為佳",
+   "programmeNote": "選修須2科2級，其中至少1科為甲類科目（不計應用學習／其他語言）；選修以理科（生物／化學／物理／組合科學／綜合科學）或健康管理與社會關懷為佳",
    "programmeRequirements": {
     "unjudgeable": "選修至少1科為甲類科目（不計應用學習／其他語言）；理科或健康管理與社會關懷為佳"
    }
@@ -7253,10 +7233,11 @@
    "weights": {
     "biology": 1.2,
     "chemistry": 1.2,
-    "physics": 1.2
+    "physics": 1.2,
+    "healthManagement": 1.2
    },
    "bonusSixth": false,
-   "note": "最佳5科（7分制，5**=7）；加權：biologyx1.2、chemistryx1.2、physicsx1.2；健康管理與社會關懷x1.2；SSSDP課程"
+   "detail": "自資學士學位課程（SSSDP）"
   },
   "requirements": {
    "chinese": "3",
@@ -7273,7 +7254,7 @@
   "careers": "註冊護士（精神科）",
   "url": "https://admissions.hkmu.edu.hk/ug/jupas/",
   "verifiedAt": "2026-12-19",
-  "sourceNote": "2025 LQ/Median及比重源自JUPAS《2025 JUPAS Admissions Scores》都大部分及SSSDP部分（af_2025_JUPAS.pdf／af_2025_SSSDP.pdf，Best 5、7分制）；UQ未公佈故null",
+  "sourceNote": "2025 LQ/Median及比重源自JUPAS《2025 JUPAS Admissions Scores》都大部分及自資學士學位課程部分；UQ未公布",
   "requirementsDetail": {
    "chinese": "3",
    "english": "3",
@@ -7285,7 +7266,7 @@
    "note": "基本要求332A22：公民科達標、兩科選修達2級；個別課程或有試音/測試/面試等指定要求，以院校公佈為準",
    "sourceUrl": "https://admissions.hkmu.edu.hk/ug/jupas/",
    "verifiedAt": "2026-12-19",
-   "programmeNote": "選修須2科Level 2，其中至少1科為甲類科目（不計應用學習／其他語言）；選修以理科（生物／化學／物理／組合科學／綜合科學）或健康管理與社會關懷為佳",
+   "programmeNote": "選修須2科2級，其中至少1科為甲類科目（不計應用學習／其他語言）；選修以理科（生物／化學／物理／組合科學／綜合科學）或健康管理與社會關懷為佳",
    "programmeRequirements": {
     "unjudgeable": "選修至少1科為甲類科目（不計應用學習／其他語言）；理科或健康管理與社會關懷為佳"
    }
@@ -7306,7 +7287,7 @@
    "type": "best5",
    "weights": {},
    "bonusSixth": false,
-   "note": "最佳5科（7分制，5**=7）；加權：無加權科目；SSSDP課程"
+   "detail": "自資學士學位課程（SSSDP）"
   },
   "requirements": {
    "chinese": "3",
@@ -7323,7 +7304,7 @@
   "careers": "物理治療師",
   "url": "https://admissions.hkmu.edu.hk/ug/jupas/",
   "verifiedAt": "2026-12-19",
-  "sourceNote": "2025 LQ/Median及比重源自JUPAS《2025 JUPAS Admissions Scores》都大部分及SSSDP部分（af_2025_JUPAS.pdf／af_2025_SSSDP.pdf，Best 5、7分制）；UQ未公佈故null",
+  "sourceNote": "2025 LQ/Median及比重源自JUPAS《2025 JUPAS Admissions Scores》都大部分及自資學士學位課程部分；UQ未公布",
   "requirementsDetail": {
    "chinese": "3",
    "english": "3",
@@ -7335,7 +7316,7 @@
    "note": "基本要求332A22：公民科達標、兩科選修達2級；個別課程或有試音/測試/面試等指定要求，以院校公佈為準",
    "sourceUrl": "https://admissions.hkmu.edu.hk/ug/jupas/",
    "verifiedAt": "2026-12-19",
-   "programmeNote": "選修須任意2科Level 2（SSSDP基本為1科）；生物、物理為優先科目；須能以英語及中文有效溝通，並能應付物理治療實習的體能要求",
+   "programmeNote": "選修須任意2科2級（自資學士學位課程基本要求為1科）；生物、物理為優先科目；須能以英語及中文有效溝通，並能應付物理治療實習的體能要求",
    "programmeRequirements": {
     "unjudgeable": "生物、物理為優先科目；須能以中英語溝通並應付物理治療實習體能要求"
    }
@@ -7355,8 +7336,7 @@
   "formula": {
    "type": "best5",
    "weights": {},
-   "bonusSixth": false,
-   "note": "最佳5科"
+   "bonusSixth": false
   },
   "requirements": {
    "chinese": "3",
@@ -7404,8 +7384,7 @@
     "english": 2,
     "chinese": 1.5
    },
-   "bonusSixth": false,
-   "note": "2x英文+最佳4科，中文另有x1.5比重安排"
+   "bonusSixth": false
   },
   "requirements": {
    "chinese": "3",
@@ -7452,8 +7431,7 @@
    "weights": {
     "english": 1.5
    },
-   "bonusSixth": false,
-   "note": "1.5x英文+最佳4科"
+   "bonusSixth": false
   },
   "requirements": {
    "chinese": "3",
@@ -7500,8 +7478,7 @@
    "weights": {
     "english": 1
    },
-   "bonusSixth": false,
-   "note": "英文+最佳5科"
+   "bonusSixth": false
   },
   "requirements": {
    "chinese": "4",
@@ -7552,8 +7529,7 @@
    "weights": {
     "chinese": 1.5
    },
-   "bonusSixth": false,
-   "note": "1.5x中文+最佳4科"
+   "bonusSixth": false
   },
   "requirements": {
    "chinese": "3",
@@ -7598,8 +7574,18 @@
   "formula": {
    "type": "best6",
    "weights": {},
+   "weightGroups": [
+    {
+     "subjects": [
+      "biology",
+      "chemistry"
+     ],
+     "weight": 1.3,
+     "label": "生物/化學最佳一科"
+    }
+   ],
    "bonusSixth": false,
-   "note": "最佳生物/化學(x1.3比重安排)+最佳5科；泛選修比重未以單科key表示"
+   "estimate": true
   },
   "requirements": {
    "chinese": "3",
@@ -7661,8 +7647,7 @@
   "formula": {
    "type": "best5",
    "weights": {},
-   "bonusSixth": false,
-   "note": "最佳5科"
+   "bonusSixth": false
   },
   "requirements": {
    "chinese": "3",
@@ -7719,7 +7704,7 @@
     "m2": 2
    },
    "bonusSixth": false,
-   "note": "2x英文+2x數學+2x M1/M2+最佳2科(部分科目x1.5)"
+   "estimate": true
   },
   "requirements": {
    "chinese": "3",
@@ -7774,8 +7759,7 @@
     "english": 1,
     "maths": 1
    },
-   "bonusSixth": false,
-   "note": "英文+數學+最佳3科"
+   "bonusSixth": false
   },
   "requirements": {
    "chinese": "3",
@@ -7842,8 +7826,7 @@
     "english": 1,
     "maths": 1
    },
-   "bonusSixth": false,
-   "note": "英文+數學+最佳3科"
+   "bonusSixth": false
   },
   "requirements": {
    "chinese": "3",
@@ -7908,8 +7891,7 @@
    "weights": {
     "english": 1
    },
-   "bonusSixth": false,
-   "note": "英文+最佳5科"
+   "bonusSixth": false
   },
   "requirements": {
    "chinese": "3",
@@ -7962,8 +7944,7 @@
   "formula": {
    "type": "best6",
    "weights": {},
-   "bonusSixth": false,
-   "note": "最佳6科"
+   "bonusSixth": false
   },
   "requirements": {
    "chinese": "3",
@@ -8025,7 +8006,7 @@
    "type": "best5",
    "weights": {},
    "bonusSixth": true,
-   "note": "最佳5科+0.5x第六最佳科"
+   "bonusRate": 0.5
   },
   "requirements": {
    "chinese": "3",
@@ -8070,8 +8051,7 @@
   "formula": {
    "type": "best6",
    "weights": {},
-   "bonusSixth": false,
-   "note": "最佳6科"
+   "bonusSixth": false
   },
   "requirements": {
    "chinese": "3",
@@ -8136,7 +8116,7 @@
     "maths": 2
    },
    "bonusSixth": false,
-   "note": "2x英文+2x數學+最佳4科(部分科目x2)"
+   "estimate": true
   },
   "requirements": {
    "chinese": "3",
@@ -8199,8 +8179,7 @@
   "formula": {
    "type": "best5",
    "weights": {},
-   "bonusSixth": false,
-   "note": "最佳5科"
+   "bonusSixth": false
   },
   "requirements": {
    "chinese": "3",
@@ -8245,8 +8224,7 @@
   "formula": {
    "type": "best5",
    "weights": {},
-   "bonusSixth": false,
-   "note": "最佳5科"
+   "bonusSixth": false
   },
   "requirements": {
    "chinese": "3",
@@ -8296,8 +8274,7 @@
     "m1": 1.2,
     "m2": 1.2
    },
-   "bonusSixth": false,
-   "note": "1.2x英文+1.2x數學+1.2x M1/M2(取其一)+最佳2科"
+   "bonusSixth": false
   },
   "requirements": {
    "chinese": "3",
@@ -8348,8 +8325,7 @@
   "formula": {
    "type": "best5",
    "weights": {},
-   "bonusSixth": false,
-   "note": "最佳5科"
+   "bonusSixth": false
   },
   "requirements": {
    "chinese": "3",
@@ -8398,7 +8374,7 @@
     "maths": 1.5
    },
    "bonusSixth": true,
-   "note": "1.5x英文+1.5x數學+最佳3科+0.2x第六科"
+   "bonusRate": 0.2
   },
   "requirements": {
    "chinese": "3",
@@ -8454,7 +8430,7 @@
     "maths": 1.5
    },
    "bonusSixth": true,
-   "note": "1.5x英文+1.5x數學+最佳3科+0.2x第六科"
+   "bonusRate": 0.2
   },
   "requirements": {
    "chinese": "3",
@@ -8510,7 +8486,7 @@
     "maths": 1.5
    },
    "bonusSixth": true,
-   "note": "1.5x英文+1.5x數學+最佳3科+0.2x第六科"
+   "bonusRate": 0.2
   },
   "requirements": {
    "chinese": "3",
@@ -8566,7 +8542,7 @@
     "maths": 1.5
    },
    "bonusSixth": true,
-   "note": "1.5x英文+1.5x數學+最佳4科+0.2x第七科"
+   "bonusRate": 0.2
   },
   "requirements": {
    "chinese": "3",
@@ -8620,10 +8596,23 @@
    "type": "best6",
    "weights": {
     "english": 2,
-    "maths": 2
+    "maths": 2,
+    "m1": 2,
+    "m2": 2
    },
+   "weightGroups": [
+    {
+     "subjects": [
+      "biology",
+      "chemistry",
+      "physics"
+     ],
+     "weight": 2,
+     "label": "理科最佳一科"
+    }
+   ],
    "bonusSixth": false,
-   "note": "2x英文+2x數學/M1/M2+2x最佳理科+最佳3科；M1/M2為替代選項"
+   "detail": "M1／M2 為替代選項"
   },
   "requirements": {
    "chinese": "3",
@@ -8696,7 +8685,7 @@
     "m2": 1.25
    },
    "bonusSixth": true,
-   "note": "1.5x英文+1.25x數學+1.25x M1/M2(取其一)+最佳3科+0.2x第七科"
+   "bonusRate": 0.2
   },
   "requirements": {
    "chinese": "3",
@@ -8752,7 +8741,7 @@
     "maths": 1.5
    },
    "bonusSixth": true,
-   "note": "1.5x英文+1.5x數學+最佳4科+0.2x第七科"
+   "bonusRate": 0.2
   },
   "requirements": {
    "chinese": "3",
@@ -8807,8 +8796,19 @@
     "english": 1,
     "maths": 1.5
    },
+   "weightGroups": [
+    {
+     "subjects": [
+      "biology",
+      "chemistry",
+      "physics"
+     ],
+     "weight": 1.5,
+     "label": "理科最佳一科"
+    }
+   ],
    "bonusSixth": false,
-   "note": "英文+1.5x數學+1.5x最佳理科+最佳2科(部分科目x1.5)"
+   "estimate": true
   },
   "requirements": {
    "chinese": "3",
@@ -8868,8 +8868,7 @@
   "formula": {
    "type": "best6",
    "weights": {},
-   "bonusSixth": false,
-   "note": "最佳6科"
+   "bonusSixth": false
   },
   "requirements": {
    "chinese": "3",
@@ -8933,8 +8932,7 @@
     "english": 1,
     "maths": 1
    },
-   "bonusSixth": false,
-   "note": "英文+數學+最佳3科"
+   "bonusSixth": false
   },
   "requirements": {
    "chinese": "3",
@@ -9001,7 +8999,7 @@
     "maths": 1.5
    },
    "bonusSixth": false,
-   "note": "英文+1.5x數學+最佳2科(部分科目x1.5)+最佳科目"
+   "estimate": true
   },
   "requirements": {
    "chinese": "3",
@@ -9067,7 +9065,7 @@
    "type": "best5",
    "weights": {},
    "bonusSixth": true,
-   "note": "最佳5科+第六科加分，課程專屬科目加權未逐科核實故weights留空"
+   "estimate": true
   },
   "requirements": {
    "chinese": "3",
@@ -9130,7 +9128,7 @@
    "type": "best5",
    "weights": {},
    "bonusSixth": true,
-   "note": "最佳5科+第六科加分，課程專屬科目加權未逐科核實故weights留空"
+   "estimate": true
   },
   "requirements": {
    "chinese": "3",
@@ -9193,7 +9191,7 @@
    "type": "best5",
    "weights": {},
    "bonusSixth": true,
-   "note": "最佳5科+第六科加分，課程專屬科目加權未逐科核實故weights留空"
+   "estimate": true
   },
   "requirements": {
    "chinese": "3",
@@ -9256,7 +9254,7 @@
    "type": "best5",
    "weights": {},
    "bonusSixth": true,
-   "note": "最佳5科+第六科加分，課程專屬科目加權未逐科核實故weights留空"
+   "estimate": true
   },
   "requirements": {
    "chinese": "3",
@@ -9319,7 +9317,7 @@
    "type": "best5",
    "weights": {},
    "bonusSixth": true,
-   "note": "最佳5科+第六科加分，課程專屬科目加權未逐科核實故weights留空"
+   "estimate": true
   },
   "requirements": {
    "chinese": "3",
@@ -9385,7 +9383,7 @@
    "type": "best5",
    "weights": {},
    "bonusSixth": true,
-   "note": "最佳5科+第六科加分，課程專屬科目加權未逐科核實故weights留空"
+   "estimate": true
   },
   "requirements": {
    "chinese": "3",
@@ -9450,7 +9448,7 @@
    "type": "best5",
    "weights": {},
    "bonusSixth": true,
-   "note": "最佳5科+第六科加分，課程專屬科目加權未逐科核實故weights留空"
+   "estimate": true
   },
   "requirements": {
    "chinese": "3",
@@ -9515,7 +9513,7 @@
    "type": "best5",
    "weights": {},
    "bonusSixth": true,
-   "note": "最佳5科+第六科加分，課程專屬科目加權未逐科核實故weights留空"
+   "estimate": true
   },
   "requirements": {
    "chinese": "3",
@@ -9580,7 +9578,7 @@
    "type": "best5",
    "weights": {},
    "bonusSixth": true,
-   "note": "最佳5科+第六科加分，課程專屬科目加權未逐科核實故weights留空"
+   "estimate": true
   },
   "requirements": {
    "chinese": "3",
@@ -9645,7 +9643,7 @@
    "type": "best5",
    "weights": {},
    "bonusSixth": true,
-   "note": "最佳5科+第六科加分，課程專屬科目加權未逐科核實故weights留空"
+   "estimate": true
   },
   "requirements": {
    "chinese": "3",
@@ -9710,7 +9708,7 @@
    "type": "best5",
    "weights": {},
    "bonusSixth": true,
-   "note": "最佳5科+第六科加分，課程專屬科目加權未逐科核實故weights留空"
+   "estimate": true
   },
   "requirements": {
    "chinese": "3",
@@ -9775,7 +9773,7 @@
    "type": "best5",
    "weights": {},
    "bonusSixth": true,
-   "note": "最佳5科+第六科加分，課程專屬科目加權未逐科核實故weights留空"
+   "estimate": true
   },
   "requirements": {
    "chinese": "3",
@@ -9840,7 +9838,7 @@
    "type": "best5",
    "weights": {},
    "bonusSixth": true,
-   "note": "最佳5科+第六科加分，課程專屬科目加權未逐科核實故weights留空"
+   "estimate": true
   },
   "requirements": {
    "chinese": "3",
@@ -9905,7 +9903,7 @@
    "type": "best5",
    "weights": {},
    "bonusSixth": true,
-   "note": "最佳5科+第六科加分，課程專屬科目加權未逐科核實故weights留空"
+   "estimate": true
   },
   "requirements": {
    "chinese": "3",
@@ -9958,7 +9956,7 @@
    "type": "best5",
    "weights": {},
    "bonusSixth": true,
-   "note": "最佳5科+第六科加分，課程專屬科目加權未逐科核實故weights留空"
+   "estimate": true
   },
   "requirements": {
    "chinese": "3",
@@ -10011,7 +10009,7 @@
    "type": "best5",
    "weights": {},
    "bonusSixth": true,
-   "note": "最佳5科+第六科加分，課程專屬科目加權未逐科核實故weights留空"
+   "estimate": true
   },
   "requirements": {
    "chinese": "3",
@@ -10064,7 +10062,7 @@
    "type": "best5",
    "weights": {},
    "bonusSixth": true,
-   "note": "最佳5科+第六科加分，課程專屬科目加權未逐科核實故weights留空"
+   "estimate": true
   },
   "requirements": {
    "chinese": "3",
@@ -10117,7 +10115,7 @@
    "type": "best5",
    "weights": {},
    "bonusSixth": true,
-   "note": "最佳5科+第六科加分，課程專屬科目加權未逐科核實故weights留空"
+   "estimate": true
   },
   "requirements": {
    "chinese": "3",
@@ -10170,7 +10168,7 @@
    "type": "best5",
    "weights": {},
    "bonusSixth": true,
-   "note": "最佳5科+第六科加分，課程專屬科目加權未逐科核實故weights留空"
+   "estimate": true
   },
   "requirements": {
    "chinese": "3",
@@ -10223,7 +10221,7 @@
    "type": "best5",
    "weights": {},
    "bonusSixth": true,
-   "note": "最佳5科+第六科加分，課程專屬科目加權未逐科核實故weights留空"
+   "estimate": true
   },
   "requirements": {
    "chinese": "3",
@@ -10276,7 +10274,7 @@
    "type": "best5",
    "weights": {},
    "bonusSixth": true,
-   "note": "最佳5科+第六科加分，課程專屬科目加權未逐科核實故weights留空"
+   "estimate": true
   },
   "requirements": {
    "chinese": "3",
@@ -10322,7 +10320,7 @@
    "type": "best5",
    "weights": {},
    "bonusSixth": true,
-   "note": "最佳5科+第六科加分，課程專屬科目加權未逐科核實故weights留空"
+   "estimate": true
   },
   "requirements": {
    "chinese": "3",
@@ -10368,7 +10366,7 @@
    "type": "best5",
    "weights": {},
    "bonusSixth": true,
-   "note": "最佳5科+第六科加分，課程專屬科目加權未逐科核實故weights留空"
+   "estimate": true
   },
   "requirements": {
    "chinese": "3",
@@ -10433,7 +10431,7 @@
    "type": "best5",
    "weights": {},
    "bonusSixth": true,
-   "note": "最佳5科+第六科加分，課程專屬科目加權未逐科核實故weights留空"
+   "estimate": true
   },
   "requirements": {
    "chinese": "3",
@@ -10496,7 +10494,7 @@
    "type": "best5",
    "weights": {},
    "bonusSixth": true,
-   "note": "最佳5科+第六科加分，課程專屬科目加權未逐科核實故weights留空"
+   "estimate": true
   },
   "requirements": {
    "chinese": "3",
@@ -10549,7 +10547,7 @@
    "type": "best5",
    "weights": {},
    "bonusSixth": true,
-   "note": "最佳5科+第六科加分，課程專屬科目加權未逐科核實故weights留空"
+   "estimate": true
   },
   "requirements": {
    "chinese": "3",
@@ -10612,7 +10610,7 @@
    "type": "best5",
    "weights": {},
    "bonusSixth": true,
-   "note": "最佳5科+第六科加分，課程專屬科目加權未逐科核實故weights留空"
+   "estimate": true
   },
   "requirements": {
    "chinese": "3",
@@ -10665,7 +10663,7 @@
    "type": "best5",
    "weights": {},
    "bonusSixth": true,
-   "note": "最佳5科+第六科加分，課程專屬科目加權未逐科核實故weights留空"
+   "estimate": true
   },
   "requirements": {
    "chinese": "3",
@@ -10718,7 +10716,7 @@
    "type": "best5",
    "weights": {},
    "bonusSixth": true,
-   "note": "最佳5科+第六科加分，課程專屬科目加權未逐科核實故weights留空"
+   "estimate": true
   },
   "requirements": {
    "chinese": "3",
@@ -10784,10 +10782,11 @@
    "type": "best5",
    "weights": {
     "chinese": 1.5,
-    "english": 1.5
+    "english": 1.5,
+    "chineseHistory": 1.5,
+    "litChinese": 1.5
    },
-   "bonusSixth": false,
-   "note": "最佳5科（7分制，5**=7）；加權：chinesex1.5、englishx1.5；中史/中國文學x1.5"
+   "bonusSixth": false
   },
   "requirements": {
    "chinese": "3",
@@ -10804,7 +10803,7 @@
   "careers": "教育、出版、文化及傳媒",
   "url": "https://www.jupas.edu.hk/en/programme/lingnanu/JS7101/",
   "verifiedAt": "2026-12-19",
-  "sourceNote": "2025 LQ/Median源自JUPAS《2025 JUPAS Admissions Scores》嶺南大學部分（af_2025_JUPAS.pdf）；比重源自嶺大JUPAS Admissions文件2025 Entry科目比重表；UQ未公佈故null",
+  "sourceNote": "2025 LQ/Median源自JUPAS《2025 JUPAS Admissions Scores》嶺南大學部分；比重源自嶺大JUPAS Admissions文件2025 Entry科目比重表；UQ未公布",
   "requirementsDetail": {
    "chinese": "3",
    "english": "3",
@@ -10839,10 +10838,11 @@
     "biology": 1.25,
     "chemistry": 1.25,
     "economics": 1.25,
-    "physics": 1.25
+    "physics": 1.25,
+    "geography": 1.5
    },
    "bonusSixth": false,
-   "note": "最佳5科（7分制，5**=7）；加權：englishx2、mathsx1.5、m1x1.5、m2x1.5、biologyx1.25、chemistryx1.25、economicsx1.25、physicsx1.25；地理x1.5；多科選修x1.25"
+   "estimate": true
   },
   "requirements": {
    "chinese": "3",
@@ -10859,7 +10859,7 @@
   "careers": "可持續發展及政策研究",
   "url": "https://www.jupas.edu.hk/en/programme/lingnanu/JS7123/",
   "verifiedAt": "2026-12-19",
-  "sourceNote": "2025 LQ/Median源自JUPAS《2025 JUPAS Admissions Scores》嶺南大學部分（af_2025_JUPAS.pdf）；比重源自嶺大JUPAS Admissions文件2025 Entry科目比重表；UQ未公佈故null",
+  "sourceNote": "2025 LQ/Median源自JUPAS《2025 JUPAS Admissions Scores》嶺南大學部分；比重源自嶺大JUPAS Admissions文件2025 Entry科目比重表；UQ未公布",
   "requirementsDetail": {
    "chinese": "3",
    "english": "3",
@@ -10888,10 +10888,11 @@
    "type": "best5",
    "weights": {
     "chinese": 1.5,
-    "english": 1.5
+    "english": 1.5,
+    "ict": 1.5,
+    "visualArts": 1.5
    },
-   "bonusSixth": false,
-   "note": "最佳5科（7分制，5**=7）；加權：chinesex1.5、englishx1.5；ICT/視覺藝術x1.5"
+   "bonusSixth": false
   },
   "requirements": {
    "chinese": "3",
@@ -10908,7 +10909,7 @@
   "careers": "動畫、遊戲及數碼媒體",
   "url": "https://www.jupas.edu.hk/en/programme/lingnanu/JS7133/",
   "verifiedAt": "2026-12-19",
-  "sourceNote": "2025 LQ/Median源自JUPAS《2025 JUPAS Admissions Scores》嶺南大學部分（af_2025_JUPAS.pdf）；比重源自嶺大JUPAS Admissions文件2025 Entry科目比重表；UQ未公佈故null",
+  "sourceNote": "2025 LQ/Median源自JUPAS《2025 JUPAS Admissions Scores》嶺南大學部分；比重源自嶺大JUPAS Admissions文件2025 Entry科目比重表；UQ未公布",
   "requirementsDetail": {
    "chinese": "3",
    "english": "3",
@@ -10937,10 +10938,11 @@
    "type": "best5",
    "weights": {
     "chinese": 1.5,
-    "english": 2
+    "english": 2,
+    "litChinese": 1.5,
+    "litEnglish": 1.5
    },
-   "bonusSixth": false,
-   "note": "最佳5科（7分制，5**=7）；加權：chinesex1.5、englishx2；中國文學/英語文學x1.5；現課程名稱或已更新，以JUPAS頁為準"
+   "bonusSixth": false
   },
   "requirements": {
    "chinese": "3",
@@ -10957,7 +10959,7 @@
   "careers": "翻譯、企業傳訊及出版",
   "url": "https://www.jupas.edu.hk/en/programme/lingnanu/JS7204/",
   "verifiedAt": "2026-12-19",
-  "sourceNote": "2025 LQ/Median源自JUPAS《2025 JUPAS Admissions Scores》嶺南大學部分（af_2025_JUPAS.pdf）；比重源自嶺大JUPAS Admissions文件2025 Entry科目比重表；UQ未公佈故null",
+  "sourceNote": "2025 LQ/Median源自JUPAS《2025 JUPAS Admissions Scores》嶺南大學部分；比重源自嶺大JUPAS Admissions文件2025 Entry科目比重表；UQ未公布",
   "requirementsDetail": {
    "chinese": "3",
    "english": "3",
@@ -10988,10 +10990,10 @@
     "english": 2,
     "maths": 2,
     "m1": 1.5,
-    "m2": 1.5
+    "m2": 1.5,
+    "bafs": 1.5
    },
-   "bonusSixth": false,
-   "note": "最佳5科（7分制，5**=7）；加權：englishx2、mathsx2、m1x1.5、m2x1.5；企業、會計與財務概論x1.5"
+   "bonusSixth": false
   },
   "requirements": {
    "chinese": "3",
@@ -11008,7 +11010,7 @@
   "careers": "會計、審計及公司秘書",
   "url": "https://www.jupas.edu.hk/en/programme/lingnanu/JS7211/",
   "verifiedAt": "2026-12-19",
-  "sourceNote": "2025 LQ/Median源自JUPAS《2025 JUPAS Admissions Scores》嶺南大學部分（af_2025_JUPAS.pdf）；比重源自嶺大JUPAS Admissions文件2025 Entry科目比重表；UQ未公佈故null",
+  "sourceNote": "2025 LQ/Median源自JUPAS《2025 JUPAS Admissions Scores》嶺南大學部分；比重源自嶺大JUPAS Admissions文件2025 Entry科目比重表；UQ未公布",
   "requirementsDetail": {
    "chinese": "3",
    "english": "3",
@@ -11039,10 +11041,10 @@
     "english": 2,
     "maths": 2,
     "m1": 1.5,
-    "m2": 1.5
+    "m2": 1.5,
+    "ict": 1.5
    },
-   "bonusSixth": false,
-   "note": "最佳5科（7分制，5**=7）；加權：englishx2、mathsx2、m1x1.5、m2x1.5；ICTx1.5"
+   "bonusSixth": false
   },
   "requirements": {
    "chinese": "3",
@@ -11059,7 +11061,7 @@
   "careers": "商業分析、資訊系統及電子商務",
   "url": "https://www.jupas.edu.hk/en/programme/lingnanu/JS7212/",
   "verifiedAt": "2026-12-19",
-  "sourceNote": "2025 LQ/Median源自JUPAS《2025 JUPAS Admissions Scores》嶺南大學部分（af_2025_JUPAS.pdf）；比重源自嶺大JUPAS Admissions文件2025 Entry科目比重表；UQ未公佈故null",
+  "sourceNote": "2025 LQ/Median源自JUPAS《2025 JUPAS Admissions Scores》嶺南大學部分；比重源自嶺大JUPAS Admissions文件2025 Entry科目比重表；UQ未公布",
   "requirementsDetail": {
    "chinese": "3",
    "english": "3",
@@ -11091,10 +11093,11 @@
     "maths": 2,
     "m1": 1.5,
     "m2": 1.5,
-    "economics": 1.5
+    "economics": 1.5,
+    "bafs": 1.5,
+    "ict": 1.5
    },
-   "bonusSixth": false,
-   "note": "最佳5科（7分制，5**=7）；加權：englishx2、mathsx2、m1x1.5、m2x1.5、economicsx1.5；企業、會計與財務概論/ICTx1.5"
+   "bonusSixth": false
   },
   "requirements": {
    "chinese": "3",
@@ -11111,7 +11114,7 @@
   "careers": "銀行、投資及財務管理",
   "url": "https://www.jupas.edu.hk/en/programme/lingnanu/JS7213/",
   "verifiedAt": "2026-12-19",
-  "sourceNote": "2025 LQ/Median源自JUPAS《2025 JUPAS Admissions Scores》嶺南大學部分（af_2025_JUPAS.pdf）；比重源自嶺大JUPAS Admissions文件2025 Entry科目比重表；UQ未公佈故null",
+  "sourceNote": "2025 LQ/Median源自JUPAS《2025 JUPAS Admissions Scores》嶺南大學部分；比重源自嶺大JUPAS Admissions文件2025 Entry科目比重表；UQ未公布",
   "requirementsDetail": {
    "chinese": "3",
    "english": "3",
@@ -11143,10 +11146,11 @@
     "maths": 2,
     "m1": 1.5,
     "m2": 1.5,
-    "economics": 1.5
+    "economics": 1.5,
+    "bafs": 1.5,
+    "ict": 1.5
    },
-   "bonusSixth": false,
-   "note": "最佳5科（7分制，5**=7）；加權：englishx2、mathsx2、m1x1.5、m2x1.5、economicsx1.5；企業、會計與財務概論/ICTx1.5"
+   "bonusSixth": false
   },
   "requirements": {
    "chinese": "3",
@@ -11163,7 +11167,7 @@
   "careers": "人力資源及組織發展",
   "url": "https://www.jupas.edu.hk/en/programme/lingnanu/JS7214/",
   "verifiedAt": "2026-12-19",
-  "sourceNote": "2025 LQ/Median源自JUPAS《2025 JUPAS Admissions Scores》嶺南大學部分（af_2025_JUPAS.pdf）；比重源自嶺大JUPAS Admissions文件2025 Entry科目比重表；UQ未公佈故null",
+  "sourceNote": "2025 LQ/Median源自JUPAS《2025 JUPAS Admissions Scores》嶺南大學部分；比重源自嶺大JUPAS Admissions文件2025 Entry科目比重表；UQ未公布",
   "requirementsDetail": {
    "chinese": "3",
    "english": "3",
@@ -11195,10 +11199,11 @@
     "maths": 2,
     "m1": 1.5,
     "m2": 1.5,
-    "economics": 1.5
+    "economics": 1.5,
+    "bafs": 1.5,
+    "ict": 1.5
    },
-   "bonusSixth": false,
-   "note": "最佳5科（7分制，5**=7）；加權：englishx2、mathsx2、m1x1.5、m2x1.5、economicsx1.5；企業、會計與財務概論/ICTx1.5"
+   "bonusSixth": false
   },
   "requirements": {
    "chinese": "3",
@@ -11215,7 +11220,7 @@
   "careers": "市場推廣、品牌及數碼營銷",
   "url": "https://www.jupas.edu.hk/en/programme/lingnanu/JS7215/",
   "verifiedAt": "2026-12-19",
-  "sourceNote": "2025 LQ/Median源自JUPAS《2025 JUPAS Admissions Scores》嶺南大學部分（af_2025_JUPAS.pdf）；比重源自嶺大JUPAS Admissions文件2025 Entry科目比重表；UQ未公佈故null",
+  "sourceNote": "2025 LQ/Median源自JUPAS《2025 JUPAS Admissions Scores》嶺南大學部分；比重源自嶺大JUPAS Admissions文件2025 Entry科目比重表；UQ未公布",
   "requirementsDetail": {
    "chinese": "3",
    "english": "3",
@@ -11247,10 +11252,10 @@
     "maths": 2,
     "m1": 2,
     "m2": 2,
-    "economics": 1.5
+    "economics": 1.5,
+    "ict": 1.5
    },
-   "bonusSixth": false,
-   "note": "最佳5科（7分制，5**=7）；加權：englishx2、mathsx2、m1x2、m2x2、economicsx1.5；ICTx1.5"
+   "bonusSixth": false
   },
   "requirements": {
    "chinese": "3",
@@ -11267,7 +11272,7 @@
   "careers": "保險、風險管理及金融",
   "url": "https://www.jupas.edu.hk/en/programme/lingnanu/JS7216/",
   "verifiedAt": "2026-12-19",
-  "sourceNote": "2025 LQ/Median源自JUPAS《2025 JUPAS Admissions Scores》嶺南大學部分（af_2025_JUPAS.pdf）；比重源自嶺大JUPAS Admissions文件2025 Entry科目比重表；UQ未公佈故null",
+  "sourceNote": "2025 LQ/Median源自JUPAS《2025 JUPAS Admissions Scores》嶺南大學部分；比重源自嶺大JUPAS Admissions文件2025 Entry科目比重表；UQ未公布",
   "requirementsDetail": {
    "chinese": "3",
    "english": "3",
@@ -11300,10 +11305,11 @@
     "m1": 2,
     "m2": 2,
     "chemistry": 2,
-    "physics": 1.25
+    "physics": 1.25,
+    "ict": 2.0
    },
    "bonusSixth": false,
-   "note": "最佳5科（7分制，5**=7）；加權：englishx2、mathsx2、m1x2、m2x2、chemistryx2、physicsx1.25；ICTx2；數學必修須達3級"
+   "detail": "數學必修須達3級"
   },
   "requirements": {
    "chinese": "3",
@@ -11320,7 +11326,7 @@
   "careers": "數據科學及人工智能",
   "url": "https://www.jupas.edu.hk/en/programme/lingnanu/JS7225/",
   "verifiedAt": "2026-12-19",
-  "sourceNote": "2025 LQ/Median源自JUPAS《2025 JUPAS Admissions Scores》嶺南大學部分（af_2025_JUPAS.pdf）；比重源自嶺大JUPAS Admissions文件2025 Entry科目比重表；UQ未公佈故null",
+  "sourceNote": "2025 LQ/Median源自JUPAS《2025 JUPAS Admissions Scores》嶺南大學部分；比重源自嶺大JUPAS Admissions文件2025 Entry科目比重表；UQ未公布",
   "requirementsDetail": {
    "chinese": "3",
    "english": "3",
@@ -11358,8 +11364,7 @@
     "m2": 1.5,
     "economics": 1.5
    },
-   "bonusSixth": false,
-   "note": "最佳5科（7分制，5**=7）；加權：englishx2、mathsx1.5、m1x1.5、m2x1.5、economicsx1.5"
+   "bonusSixth": false
   },
   "requirements": {
    "chinese": "3",
@@ -11376,7 +11381,7 @@
   "careers": "經濟分析、銀行及公共政策",
   "url": "https://www.jupas.edu.hk/en/programme/lingnanu/JS7301/",
   "verifiedAt": "2026-12-19",
-  "sourceNote": "2025 LQ/Median源自JUPAS《2025 JUPAS Admissions Scores》嶺南大學部分（af_2025_JUPAS.pdf）；比重源自嶺大JUPAS Admissions文件2025 Entry科目比重表；UQ未公佈故null",
+  "sourceNote": "2025 LQ/Median源自JUPAS《2025 JUPAS Admissions Scores》嶺南大學部分；比重源自嶺大JUPAS Admissions文件2025 Entry科目比重表；UQ未公布",
   "requirementsDetail": {
    "chinese": "3",
    "english": "3",
@@ -11407,10 +11412,12 @@
     "english": 2,
     "maths": 1.5,
     "m1": 1.5,
-    "m2": 1.5
+    "m2": 1.5,
+    "chineseHistory": 1.5,
+    "geography": 1.5,
+    "history": 1.5
    },
-   "bonusSixth": false,
-   "note": "最佳5科（7分制，5**=7）；加權：englishx2、mathsx1.5、m1x1.5、m2x1.5；中史/地理/歷史x1.5"
+   "bonusSixth": false
   },
   "requirements": {
    "chinese": "3",
@@ -11427,7 +11434,7 @@
   "careers": "公共服務、政策研究及國際組織",
   "url": "https://www.jupas.edu.hk/en/programme/lingnanu/JS7302/",
   "verifiedAt": "2026-12-19",
-  "sourceNote": "2025 LQ/Median源自JUPAS《2025 JUPAS Admissions Scores》嶺南大學部分（af_2025_JUPAS.pdf）；比重源自嶺大JUPAS Admissions文件2025 Entry科目比重表；UQ未公佈故null",
+  "sourceNote": "2025 LQ/Median源自JUPAS《2025 JUPAS Admissions Scores》嶺南大學部分；比重源自嶺大JUPAS Admissions文件2025 Entry科目比重表；UQ未公布",
   "requirementsDetail": {
    "chinese": "3",
    "english": "3",
@@ -11458,8 +11465,7 @@
     "english": 2,
     "maths": 1.5
    },
-   "bonusSixth": false,
-   "note": "最佳5科（7分制，5**=7）；加權：englishx2、mathsx1.5"
+   "bonusSixth": false
   },
   "requirements": {
    "chinese": "3",
@@ -11476,7 +11482,7 @@
   "careers": "心理服務、人力資源及社會服務",
   "url": "https://www.jupas.edu.hk/en/programme/lingnanu/JS7303/",
   "verifiedAt": "2026-12-19",
-  "sourceNote": "2025 LQ/Median源自JUPAS《2025 JUPAS Admissions Scores》嶺南大學部分（af_2025_JUPAS.pdf）；比重源自嶺大JUPAS Admissions文件2025 Entry科目比重表；UQ未公佈故null",
+  "sourceNote": "2025 LQ/Median源自JUPAS《2025 JUPAS Admissions Scores》嶺南大學部分；比重源自嶺大JUPAS Admissions文件2025 Entry科目比重表；UQ未公布",
   "requirementsDetail": {
    "chinese": "3",
    "english": "3",
@@ -11507,8 +11513,7 @@
     "english": 2,
     "maths": 1.5
    },
-   "bonusSixth": false,
-   "note": "最佳5科（7分制，5**=7）；加權：englishx2、mathsx1.5"
+   "bonusSixth": false
   },
   "requirements": {
    "chinese": "3",
@@ -11525,7 +11530,7 @@
   "careers": "社會研究、政策及非牟利機構",
   "url": "https://www.jupas.edu.hk/en/programme/lingnanu/JS7304/",
   "verifiedAt": "2026-12-19",
-  "sourceNote": "2025 LQ/Median源自JUPAS《2025 JUPAS Admissions Scores》嶺南大學部分（af_2025_JUPAS.pdf）；比重源自嶺大JUPAS Admissions文件2025 Entry科目比重表；UQ未公佈故null",
+  "sourceNote": "2025 LQ/Median源自JUPAS《2025 JUPAS Admissions Scores》嶺南大學部分；比重源自嶺大JUPAS Admissions文件2025 Entry科目比重表；UQ未公布",
   "requirementsDetail": {
    "chinese": "3",
    "english": "3",
@@ -11553,10 +11558,11 @@
   "formula": {
    "type": "best5",
    "weights": {
-    "english": 1.5
+    "english": 1.5,
+    "ethicsReligion": 1.5,
+    "healthManagement": 1.5
    },
-   "bonusSixth": false,
-   "note": "最佳5科（7分制，5**=7）；加權：englishx1.5；倫理與宗教/健康管理與社會關懷x1.5"
+   "bonusSixth": false
   },
   "requirements": {
    "chinese": "3",
@@ -11573,7 +11579,7 @@
   "careers": "醫療行政及社會服務管理",
   "url": "https://www.jupas.edu.hk/en/programme/lingnanu/JS7305/",
   "verifiedAt": "2026-12-19",
-  "sourceNote": "2025 LQ/Median源自JUPAS《2025 JUPAS Admissions Scores》嶺南大學部分（af_2025_JUPAS.pdf）；比重源自嶺大JUPAS Admissions文件2025 Entry科目比重表；UQ未公佈故null",
+  "sourceNote": "2025 LQ/Median源自JUPAS《2025 JUPAS Admissions Scores》嶺南大學部分；比重源自嶺大JUPAS Admissions文件2025 Entry科目比重表；UQ未公布",
   "requirementsDetail": {
    "chinese": "3",
    "english": "3",
@@ -11606,8 +11612,7 @@
     "m1": 1.5,
     "m2": 1.5
    },
-   "bonusSixth": false,
-   "note": "最佳5科（7分制，5**=7）；加權：englishx2、mathsx1.5、m1x1.5、m2x1.5"
+   "bonusSixth": false
   },
   "requirements": {
    "chinese": "3",
@@ -11624,7 +11629,7 @@
   "careers": "政策研究及公共服務",
   "url": "https://www.jupas.edu.hk/en/programme/lingnanu/JS7306/",
   "verifiedAt": "2026-12-19",
-  "sourceNote": "2025 LQ/Median源自JUPAS《2025 JUPAS Admissions Scores》嶺南大學部分（af_2025_JUPAS.pdf）；比重源自嶺大JUPAS Admissions文件2025 Entry科目比重表；UQ未公佈故null",
+  "sourceNote": "2025 LQ/Median源自JUPAS《2025 JUPAS Admissions Scores》嶺南大學部分；比重源自嶺大JUPAS Admissions文件2025 Entry科目比重表；UQ未公布",
   "requirementsDetail": {
    "chinese": "3",
    "english": "3",
@@ -11655,10 +11660,10 @@
     "english": 2,
     "maths": 1.5,
     "m1": 1.5,
-    "m2": 1.5
+    "m2": 1.5,
+    "ict": 1.5
    },
-   "bonusSixth": false,
-   "note": "最佳5科（7分制，5**=7）；加權：englishx2、mathsx1.5、m1x1.5、m2x1.5；ICTx1.5"
+   "bonusSixth": false
   },
   "requirements": {
    "chinese": "3",
@@ -11675,7 +11680,7 @@
   "careers": "數據分析及社會研究",
   "url": "https://www.jupas.edu.hk/en/programme/lingnanu/JS7307/",
   "verifiedAt": "2026-12-19",
-  "sourceNote": "2025 LQ/Median源自JUPAS《2025 JUPAS Admissions Scores》嶺南大學部分（af_2025_JUPAS.pdf）；比重源自嶺大JUPAS Admissions文件2025 Entry科目比重表；UQ未公佈故null",
+  "sourceNote": "2025 LQ/Median源自JUPAS《2025 JUPAS Admissions Scores》嶺南大學部分；比重源自嶺大JUPAS Admissions文件2025 Entry科目比重表；UQ未公布",
   "requirementsDetail": {
    "chinese": "3",
    "english": "3",
@@ -11704,10 +11709,10 @@
    "type": "best5",
    "weights": {
     "chinese": 1.5,
-    "english": 2.5
+    "english": 2.5,
+    "litEnglish": 1.5
    },
-   "bonusSixth": false,
-   "note": "最佳5科（7分制，5**=7）；加權：chinesex1.5、englishx2.5；英語文學x1.5"
+   "bonusSixth": false
   },
   "requirements": {
    "chinese": "3",
@@ -11724,7 +11729,7 @@
   "careers": "教育、傳媒、出版及企業傳訊",
   "url": "https://www.jupas.edu.hk/en/programme/lingnanu/JS7503/",
   "verifiedAt": "2026-12-19",
-  "sourceNote": "2025 LQ/Median源自JUPAS《2025 JUPAS Admissions Scores》嶺南大學部分（af_2025_JUPAS.pdf）；比重源自嶺大JUPAS Admissions文件2025 Entry科目比重表；UQ未公佈故null",
+  "sourceNote": "2025 LQ/Median源自JUPAS《2025 JUPAS Admissions Scores》嶺南大學部分；比重源自嶺大JUPAS Admissions文件2025 Entry科目比重表；UQ未公布",
   "requirementsDetail": {
    "chinese": "3",
    "english": "3",
@@ -11755,8 +11760,7 @@
     "chinese": 1.5,
     "english": 2
    },
-   "bonusSixth": false,
-   "note": "最佳5科（7分制，5**=7）；加權：chinesex1.5、englishx2"
+   "bonusSixth": false
   },
   "requirements": {
    "chinese": "3",
@@ -11773,7 +11777,7 @@
   "careers": "文化機構、傳媒及社會創新",
   "url": "https://www.jupas.edu.hk/en/programme/lingnanu/JS7606/",
   "verifiedAt": "2026-12-19",
-  "sourceNote": "2025 LQ/Median源自JUPAS《2025 JUPAS Admissions Scores》嶺南大學部分（af_2025_JUPAS.pdf）；比重源自嶺大JUPAS Admissions文件2025 Entry科目比重表；UQ未公佈故null",
+  "sourceNote": "2025 LQ/Median源自JUPAS《2025 JUPAS Admissions Scores》嶺南大學部分；比重源自嶺大JUPAS Admissions文件2025 Entry科目比重表；UQ未公布",
   "requirementsDetail": {
    "chinese": "3",
    "english": "3",
@@ -11802,10 +11806,11 @@
    "type": "best5",
    "weights": {
     "chinese": 1.5,
-    "english": 2
+    "english": 2,
+    "chineseHistory": 1.2,
+    "history": 1.2
    },
-   "bonusSixth": false,
-   "note": "最佳5科（7分制，5**=7）；加權：chinesex1.5、englishx2；中史/歷史x1.2"
+   "bonusSixth": false
   },
   "requirements": {
    "chinese": "3",
@@ -11822,7 +11827,7 @@
   "careers": "教育、博物館、出版及公共服務",
   "url": "https://www.jupas.edu.hk/en/programme/lingnanu/JS7709/",
   "verifiedAt": "2026-12-19",
-  "sourceNote": "2025 LQ/Median源自JUPAS《2025 JUPAS Admissions Scores》嶺南大學部分（af_2025_JUPAS.pdf）；比重源自嶺大JUPAS Admissions文件2025 Entry科目比重表；UQ未公佈故null",
+  "sourceNote": "2025 LQ/Median源自JUPAS《2025 JUPAS Admissions Scores》嶺南大學部分；比重源自嶺大JUPAS Admissions文件2025 Entry科目比重表；UQ未公布",
   "requirementsDetail": {
    "chinese": "3",
    "english": "3",
@@ -11854,8 +11859,7 @@
     "english": 2,
     "maths": 1.5
    },
-   "bonusSixth": false,
-   "note": "最佳5科（7分制，5**=7）；加權：chinesex1.5、englishx2、mathsx1.5"
+   "bonusSixth": false
   },
   "requirements": {
    "chinese": "3",
@@ -11872,7 +11876,7 @@
   "careers": "教育、公共政策及專業服務",
   "url": "https://www.jupas.edu.hk/en/programme/lingnanu/JS7802/",
   "verifiedAt": "2026-12-19",
-  "sourceNote": "2025 LQ/Median源自JUPAS《2025 JUPAS Admissions Scores》嶺南大學部分（af_2025_JUPAS.pdf）；比重源自嶺大JUPAS Admissions文件2025 Entry科目比重表；UQ未公佈故null",
+  "sourceNote": "2025 LQ/Median源自JUPAS《2025 JUPAS Admissions Scores》嶺南大學部分；比重源自嶺大JUPAS Admissions文件2025 Entry科目比重表；UQ未公布",
   "requirementsDetail": {
    "chinese": "3",
    "english": "3",
@@ -11901,10 +11905,11 @@
    "type": "best5",
    "weights": {
     "chinese": 2,
-    "english": 2
+    "english": 2,
+    "ict": 1.5,
+    "visualArts": 1.5
    },
-   "bonusSixth": false,
-   "note": "最佳5科（7分制，5**=7）；加權：chinesex2、englishx2；ICT/視覺藝術x1.5"
+   "bonusSixth": false
   },
   "requirements": {
    "chinese": "3",
@@ -11921,7 +11926,7 @@
   "careers": "電影、媒體及創意產業",
   "url": "https://www.jupas.edu.hk/en/programme/lingnanu/JS7905/",
   "verifiedAt": "2026-12-19",
-  "sourceNote": "2025 LQ/Median源自JUPAS《2025 JUPAS Admissions Scores》嶺南大學部分（af_2025_JUPAS.pdf）；比重源自嶺大JUPAS Admissions文件2025 Entry科目比重表；UQ未公佈故null",
+  "sourceNote": "2025 LQ/Median源自JUPAS《2025 JUPAS Admissions Scores》嶺南大學部分；比重源自嶺大JUPAS Admissions文件2025 Entry科目比重表；UQ未公布",
   "requirementsDetail": {
    "chinese": "3",
    "english": "3",
@@ -11950,8 +11955,8 @@
    "type": "best5",
    "weights": {},
    "bonusSixth": false,
-   "note": "最佳5科加權總分；科目比重以理大課程頁為準；理大以加權總分（約Best5換算分×10）公布，科目比重未逐科核實，分數為估算",
-   "scoreFactor": 10
+   "scoreFactor": 10,
+   "estimate": true
   },
   "requirements": {
    "chinese": "3",
@@ -11997,8 +12002,8 @@
    "type": "best5",
    "weights": {},
    "bonusSixth": false,
-   "note": "最佳5科加權總分；科目比重以理大課程頁為準；理大以加權總分（約Best5換算分×10）公布，科目比重未逐科核實，分數為估算",
-   "scoreFactor": 10
+   "scoreFactor": 10,
+   "estimate": true
   },
   "requirements": {
    "chinese": "3",
@@ -12044,8 +12049,8 @@
    "type": "best5",
    "weights": {},
    "bonusSixth": false,
-   "note": "最佳5科加權總分；科目比重以理大課程頁為準；理大以加權總分（約Best5換算分×10）公布，科目比重未逐科核實，分數為估算",
-   "scoreFactor": 10
+   "scoreFactor": 10,
+   "estimate": true
   },
   "requirements": {
    "chinese": "3",
@@ -12091,8 +12096,8 @@
    "type": "best5",
    "weights": {},
    "bonusSixth": false,
-   "note": "最佳5科加權總分；科目比重以理大課程頁為準；理大以加權總分（約Best5換算分×10）公布，科目比重未逐科核實，分數為估算",
-   "scoreFactor": 10
+   "scoreFactor": 10,
+   "estimate": true
   },
   "requirements": {
    "chinese": "3",
@@ -12138,8 +12143,8 @@
    "type": "best5",
    "weights": {},
    "bonusSixth": false,
-   "note": "最佳5科加權總分；科目比重以理大課程頁為準；理大以加權總分（約Best5換算分×10）公布，科目比重未逐科核實，分數為估算",
-   "scoreFactor": 10
+   "scoreFactor": 10,
+   "estimate": true
   },
   "requirements": {
    "chinese": "3",
@@ -12185,8 +12190,8 @@
    "type": "best5",
    "weights": {},
    "bonusSixth": true,
-   "note": "最佳5科加權總分；科目比重以理大課程頁為準；第6科達3級或以上另有加分；理大以加權總分（約Best5換算分×10）公布，科目比重未逐科核實，分數為估算",
-   "scoreFactor": 10
+   "scoreFactor": 10,
+   "estimate": true
   },
   "requirements": {
    "chinese": "3",
@@ -12232,8 +12237,8 @@
    "type": "best5",
    "weights": {},
    "bonusSixth": false,
-   "note": "最佳5科加權總分；科目比重以理大課程頁為準；理大以加權總分（約Best5換算分×10）公布，科目比重未逐科核實，分數為估算",
-   "scoreFactor": 10
+   "scoreFactor": 10,
+   "estimate": true
   },
   "requirements": {
    "chinese": "3",
@@ -12279,8 +12284,8 @@
    "type": "best5",
    "weights": {},
    "bonusSixth": false,
-   "note": "最佳5科加權總分；科目比重以理大課程頁為準；理大以加權總分（約Best5換算分×10）公布，科目比重未逐科核實，分數為估算",
-   "scoreFactor": 10
+   "scoreFactor": 10,
+   "estimate": true
   },
   "requirements": {
    "chinese": "3",
@@ -12326,8 +12331,8 @@
    "type": "best5",
    "weights": {},
    "bonusSixth": false,
-   "note": "最佳5科加權總分；科目比重以理大課程頁為準；理大以加權總分（約Best5換算分×10）公布，科目比重未逐科核實，分數為估算",
-   "scoreFactor": 10
+   "scoreFactor": 10,
+   "estimate": true
   },
   "requirements": {
    "chinese": "3",
@@ -12373,8 +12378,8 @@
    "type": "best5",
    "weights": {},
    "bonusSixth": false,
-   "note": "最佳5科加權總分；科目比重以理大課程頁為準；理大以加權總分（約Best5換算分×10）公布，科目比重未逐科核實，分數為估算",
-   "scoreFactor": 10
+   "scoreFactor": 10,
+   "estimate": true
   },
   "requirements": {
    "chinese": "3",
@@ -12420,8 +12425,8 @@
    "type": "best5",
    "weights": {},
    "bonusSixth": false,
-   "note": "最佳5科加權總分；科目比重以理大課程頁為準；理大以加權總分（約Best5換算分×10）公布，科目比重未逐科核實，分數為估算",
-   "scoreFactor": 10
+   "scoreFactor": 10,
+   "estimate": true
   },
   "requirements": {
    "chinese": "3",
@@ -12467,8 +12472,8 @@
    "type": "best5",
    "weights": {},
    "bonusSixth": false,
-   "note": "最佳5科加權總分；科目比重以理大課程頁為準；理大以加權總分（約Best5換算分×10）公布，科目比重未逐科核實，分數為估算",
-   "scoreFactor": 10
+   "scoreFactor": 10,
+   "estimate": true
   },
   "requirements": {
    "chinese": "3",
@@ -12514,8 +12519,8 @@
    "type": "best5",
    "weights": {},
    "bonusSixth": false,
-   "note": "最佳5科加權總分；科目比重以理大課程頁為準；理大以加權總分（約Best5換算分×10）公布，科目比重未逐科核實，分數為估算",
-   "scoreFactor": 10
+   "scoreFactor": 10,
+   "estimate": true
   },
   "requirements": {
    "chinese": "3",
@@ -12561,8 +12566,8 @@
    "type": "best5",
    "weights": {},
    "bonusSixth": false,
-   "note": "最佳5科加權總分；科目比重以理大課程頁為準；理大以加權總分（約Best5換算分×10）公布，科目比重未逐科核實，分數為估算",
-   "scoreFactor": 10
+   "scoreFactor": 10,
+   "estimate": true
   },
   "requirements": {
    "chinese": "3",
@@ -12608,8 +12613,8 @@
    "type": "best5",
    "weights": {},
    "bonusSixth": false,
-   "note": "最佳5科加權總分；科目比重以理大課程頁為準；理大以加權總分（約Best5換算分×10）公布，科目比重未逐科核實，分數為估算",
-   "scoreFactor": 10
+   "scoreFactor": 10,
+   "estimate": true
   },
   "requirements": {
    "chinese": "3",
@@ -12655,8 +12660,8 @@
    "type": "chinese+english+best3",
    "weights": {},
    "bonusSixth": true,
-   "note": "中文+英文+最佳3科加權總分；第6科達3級或以上另有加分；比重以理大課程頁為準；理大以加權總分（約Best5換算分×10）公布，科目比重未逐科核實，分數為估算",
-   "scoreFactor": 10
+   "scoreFactor": 10,
+   "estimate": true
   },
   "requirements": {
    "chinese": "3",
@@ -12702,8 +12707,8 @@
    "type": "best5",
    "weights": {},
    "bonusSixth": true,
-   "note": "最佳5科加權總分；科目比重以理大課程頁為準；第6科達3級或以上另有加分；理大以加權總分（約Best5換算分×10）公布，科目比重未逐科核實，分數為估算",
-   "scoreFactor": 10
+   "scoreFactor": 10,
+   "estimate": true
   },
   "requirements": {
    "chinese": "3",
@@ -12749,8 +12754,8 @@
    "type": "best5",
    "weights": {},
    "bonusSixth": false,
-   "note": "最佳5科加權總分；科目比重以理大課程頁為準；理大以加權總分（約Best5換算分×10）公布，科目比重未逐科核實，分數為估算",
-   "scoreFactor": 10
+   "scoreFactor": 10,
+   "estimate": true
   },
   "requirements": {
    "chinese": "3",
@@ -12796,8 +12801,8 @@
    "type": "best5",
    "weights": {},
    "bonusSixth": false,
-   "note": "最佳5科加權總分；科目比重以理大課程頁為準；理大以加權總分（約Best5換算分×10）公布，科目比重未逐科核實，分數為估算",
-   "scoreFactor": 10
+   "scoreFactor": 10,
+   "estimate": true
   },
   "requirements": {
    "chinese": "3",
@@ -12843,8 +12848,8 @@
    "type": "best5",
    "weights": {},
    "bonusSixth": true,
-   "note": "最佳5科加權總分；科目比重以理大課程頁為準；第6科達3級或以上另有加分；理大以加權總分（約Best5換算分×10）公布，科目比重未逐科核實，分數為估算",
-   "scoreFactor": 10
+   "scoreFactor": 10,
+   "estimate": true
   },
   "requirements": {
    "chinese": "3",
@@ -12890,8 +12895,8 @@
    "type": "best5",
    "weights": {},
    "bonusSixth": false,
-   "note": "最佳5科加權總分；科目比重以理大課程頁為準；理大以加權總分（約Best5換算分×10）公布，科目比重未逐科核實，分數為估算",
-   "scoreFactor": 10
+   "scoreFactor": 10,
+   "estimate": true
   },
   "requirements": {
    "chinese": "3",
@@ -12937,8 +12942,8 @@
    "type": "best5",
    "weights": {},
    "bonusSixth": true,
-   "note": "最佳5科加權總分；科目比重以理大課程頁為準；第6科達3級或以上另有加分；理大以加權總分（約Best5換算分×10）公布，科目比重未逐科核實，分數為估算",
-   "scoreFactor": 10
+   "scoreFactor": 10,
+   "estimate": true
   },
   "requirements": {
    "chinese": "3",
@@ -12984,8 +12989,8 @@
    "type": "best5",
    "weights": {},
    "bonusSixth": false,
-   "note": "最佳5科加權總分；科目比重以理大課程頁為準；理大以加權總分（約Best5換算分×10）公布，科目比重未逐科核實，分數為估算",
-   "scoreFactor": 10
+   "scoreFactor": 10,
+   "estimate": true
   },
   "requirements": {
    "chinese": "3",
@@ -13031,8 +13036,8 @@
    "type": "best5",
    "weights": {},
    "bonusSixth": true,
-   "note": "最佳5科加權總分；科目比重以理大課程頁為準；第6科達3級或以上另有加分；理大以加權總分（約Best5換算分×10）公布，科目比重未逐科核實，分數為估算",
-   "scoreFactor": 10
+   "scoreFactor": 10,
+   "estimate": true
   },
   "requirements": {
    "chinese": "3",
@@ -13078,8 +13083,8 @@
    "type": "best5",
    "weights": {},
    "bonusSixth": true,
-   "note": "最佳5科加權總分；科目比重以理大課程頁為準；第6科達3級或以上另有加分；理大以加權總分（約Best5換算分×10）公布，科目比重未逐科核實，分數為估算",
-   "scoreFactor": 10
+   "scoreFactor": 10,
+   "estimate": true
   },
   "requirements": {
    "chinese": "3",
@@ -13125,8 +13130,8 @@
    "type": "best5",
    "weights": {},
    "bonusSixth": true,
-   "note": "最佳5科加權總分；科目比重以理大課程頁為準；第6科達3級或以上另有加分；理大以加權總分（約Best5換算分×10）公布，科目比重未逐科核實，分數為估算",
-   "scoreFactor": 10
+   "scoreFactor": 10,
+   "estimate": true
   },
   "requirements": {
    "chinese": "3",
@@ -13172,8 +13177,8 @@
    "type": "best5",
    "weights": {},
    "bonusSixth": false,
-   "note": "最佳5科加權總分；科目比重以理大課程頁為準；理大以加權總分（約Best5換算分×10）公布，科目比重未逐科核實，分數為估算",
-   "scoreFactor": 10
+   "scoreFactor": 10,
+   "estimate": true
   },
   "requirements": {
    "chinese": "3",
@@ -13219,8 +13224,8 @@
    "type": "best5",
    "weights": {},
    "bonusSixth": false,
-   "note": "最佳5科加權總分；科目比重以理大課程頁為準；理大以加權總分（約Best5換算分×10）公布，科目比重未逐科核實，分數為估算",
-   "scoreFactor": 10
+   "scoreFactor": 10,
+   "estimate": true
   },
   "requirements": {
    "chinese": "3",
@@ -13266,8 +13271,8 @@
    "type": "best5",
    "weights": {},
    "bonusSixth": false,
-   "note": "最佳5科加權總分；科目比重以理大課程頁為準；理大以加權總分（約Best5換算分×10）公布，科目比重未逐科核實，分數為估算",
-   "scoreFactor": 10
+   "scoreFactor": 10,
+   "estimate": true
   },
   "requirements": {
    "chinese": "3",
@@ -13313,8 +13318,8 @@
    "type": "best5",
    "weights": {},
    "bonusSixth": false,
-   "note": "最佳5科加權總分；科目比重以理大課程頁為準；理大以加權總分（約Best5換算分×10）公布，科目比重未逐科核實，分數為估算",
-   "scoreFactor": 10
+   "scoreFactor": 10,
+   "estimate": true
   },
   "requirements": {
    "chinese": "3",
@@ -13360,8 +13365,8 @@
    "type": "best5",
    "weights": {},
    "bonusSixth": false,
-   "note": "最佳5科加權總分；科目比重以理大課程頁為準；理大以加權總分（約Best5換算分×10）公布，科目比重未逐科核實，分數為估算",
-   "scoreFactor": 10
+   "scoreFactor": 10,
+   "estimate": true
   },
   "requirements": {
    "chinese": "3",
@@ -13407,8 +13412,8 @@
    "type": "best5",
    "weights": {},
    "bonusSixth": true,
-   "note": "最佳5科加權總分；科目比重以理大課程頁為準；第6科達3級或以上另有加分；理大以加權總分（約Best5換算分×10）公布，科目比重未逐科核實，分數為估算",
-   "scoreFactor": 10
+   "scoreFactor": 10,
+   "estimate": true
   },
   "requirements": {
    "chinese": "3",
@@ -13454,8 +13459,8 @@
    "type": "best5",
    "weights": {},
    "bonusSixth": false,
-   "note": "最佳5科加權總分；科目比重以理大課程頁為準；理大以加權總分（約Best5換算分×10）公布，科目比重未逐科核實，分數為估算",
-   "scoreFactor": 10
+   "scoreFactor": 10,
+   "estimate": true
   },
   "requirements": {
    "chinese": "3",
