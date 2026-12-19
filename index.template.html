@@ -352,13 +352,32 @@ textarea.copy-edit{width:100%;min-height:150px;padding:12px;border:1.5px solid v
 .guide-source{border-top:1px dashed var(--line);margin-top:14px;padding-top:10px;font-size:13.5px;color:var(--muted)}
 .key-date a{font-weight:750}
 @media (max-width:760px){.scroll-hint{display:block}.matrix{font-size:13.5px}.matrix th,.matrix td{min-width:138px;padding:10px}.matrix td:first-child,.matrix th:first-child{min-width:92px}}
+/* v2.3 新手父母+升小閉環 */
+.decision-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:14px 0 22px}
+.timeline{list-style:none;margin:14px 0;padding:0}
+.timeline li{border-left:3px solid var(--line);padding:10px 0 10px 16px;position:relative}
+.timeline li::before{content:"";position:absolute;left:-8px;top:16px;width:13px;height:13px;border-radius:50%;background:#fff;border:3px solid var(--mint-2)}
+.timeline li.now{border-left-color:var(--orange)}
+.timeline li.now::before{border-color:var(--orange);background:var(--orange)}
+.timeline li.past{opacity:.55}
+.timeline .when{font-weight:800;color:var(--deep)}
+.timeline .docs{font-size:13.5px;color:var(--muted)}
+.this-year{background:#fff4e8;border:1.5px solid var(--orange);border-radius:12px;padding:12px 14px;margin:12px 0;font-weight:700}
+.wizard-steps{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.wizard-steps span{padding:5px 11px;border-radius:999px;background:var(--mint);font-size:13px;font-weight:700;color:var(--muted)}
+.wizard-steps span.active{background:var(--deep);color:#fff}
+.score-result{background:var(--mint);border-radius:12px;padding:14px;margin-top:12px}
+.check-grid{display:grid;gap:8px;margin:10px 0}
+.check-grid label{display:flex;gap:9px;align-items:flex-start;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer}
+.tag.nclass{background:#ffe8d6;color:#9a4a00}
+@media (max-width:900px){.decision-grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
 <header class="topbar">
   <div class="topbar-inner">
     <div class="logo"><span class="logo-mark">升</span>升學全週期</div>
-    <span class="sample-badge">全港官方公開數據 · v2.2</span>
+    <span class="sample-badge">全港官方公開數據 · v2.3</span>
     <nav class="topnav" aria-label="主導航">
       <button data-nav="home" class="active">首頁</button>
       <button data-nav="calculators">算分器</button>
@@ -384,6 +403,47 @@ textarea.copy-edit{width:100%;min-height:150px;padding:12px;border:1.5px solid v
       </div>
     </div>
 
+
+    <h2 class="section-title">第一次找學校？由這裡開始</h2>
+    <p class="section-sub">新手父母唔使一次過睇晒所有篩選：先知今年要做什麼，再一步步揀學校。</p>
+    <div class="decision-grid">
+      <div class="panel" id="baby-timeline-panel">
+        <h3>👶 輸入寶寶出生日期，即知今年要做什麼</h3>
+        <p class="source-note">出生日期只存這部裝置（可存入孩子檔案），不會上傳。時間按教育局年度慣例推算，正式日期以教育局公布為準。</p>
+        <div class="grade-grid">
+          <div class="field"><label for="baby-birthdate">寶寶出生日期</label>
+            <input type="date" id="baby-birthdate"></div>
+          <div class="field"><label>&nbsp;</label>
+            <button class="btn" id="baby-timeline-btn" style="width:100%">生成報名時間軸</button></div>
+        </div>
+        <div id="baby-timeline-result" aria-live="polite"></div>
+      </div>
+      <div class="panel" id="wizard-panel">
+        <h3>🧭 一步步揀幼稚園</h3>
+        <p class="source-note">先定地區和接送範圍，再選半日／全日、預算、教學語言，最後先入學校名單。</p>
+        <div id="wizard-box"></div>
+      </div>
+    </div>
+
+    <h2 class="section-title" id="p1-tools-title">🎒 升小家長：查校網 → 計分 → 短名單</h2>
+    <p class="section-sub">唔使離開網站，完成小一報名決策：先查住址校網，再自評自行分配分數，最後追蹤短名單知每間幾時報名。</p>
+    <div class="decision-grid">
+      <div class="panel">
+        <h3>📍 按住址查校網</h3>
+        <p class="source-note">輸入屋苑、街道或港鐵站（只在本地處理，不上傳）。地標映射為約數，準確校網請以教育局查冊為準。</p>
+        <div class="field"><label for="net-lookup-input">屋苑／街道／地標</label>
+          <input type="text" id="net-lookup-input" placeholder="例：太古城、日出康城、沙田第一城" autocomplete="off"></div>
+        <button class="btn" id="net-lookup-btn">查校網</button>
+        <div id="net-lookup-result" aria-live="polite"></div>
+      </div>
+      <div class="panel">
+        <h3>🧮 小一自行分配計分自評</h3>
+        <p class="source-note">按教育局計分辦法準則：甲類必收（兄姊在該校就讀／父母在該校任職）不計分；乙類計分最高 35 分，關係項五選一、宗教／社團二選一。</p>
+        <div id="discretionary-box"></div>
+        <div id="discretionary-result" aria-live="polite"></div>
+      </div>
+    </div>
+
     <h2 class="section-title">按孩子年齡開始</h2>
     <p class="section-sub">全週期 2–18 歲，由低年齡往高年齡排。</p>
     <div class="journey">
@@ -392,6 +452,13 @@ textarea.copy-edit{width:100%;min-height:150px;padding:12px;border:1.5px solid v
         <h3>幼稚園 / 學前班</h3>
         <p>按地區篩選 N 班與 K1–K3，比較是否參加幼稚園教育計劃、半日／全日學費、師生比例與升讀小學去向。</p>
         <button class="btn" data-goto-schools="kindergarten">查幼稚園</button>
+      </article>
+      <article class="journey-card">
+        <div class="age">6–10 歲 · 小一入學階段</div>
+        <h3>小一入學：校網與自行分配</h3>
+        <p>查住址所屬校網、自評自行分配計分、建立短名單並追蹤每間小學的報名截止與開放日。</p>
+        <button class="btn" data-scroll-p1="1">查校網＋計分</button>
+        <button class="btn secondary" data-goto-schools="primary">睇全港小學</button>
       </article>
       <article class="journey-card">
         <div class="age">10–12 歲 · 升中階段</div>
@@ -650,7 +717,9 @@ textarea.copy-edit{width:100%;min-height:150px;padding:12px;border:1.5px solid v
         <div style="display:flex;gap:9px;flex-wrap:wrap;margin-top:14px">
           <button class="btn secondary small" data-nav="schools">去學校庫加入</button>
           <button class="btn secondary small" data-nav="tutoring">去補習庫加入</button>
+          <button class="btn small" id="share-shortlist">📤 分享短名單俾配偶</button>
         </div>
+        <p class="source-note">分享內容包含追蹤學校名單、對比要點（地區／校網、學費）與各自報名截止日期及直達連結。</p>
       </div>
 
       <div class="panel">
@@ -1066,6 +1135,8 @@ document.addEventListener("click", e => {
 
 /* ---------- 學校 ---------- */
 let levelFilter = "";
+let langFilter = "";
+let netFilter = "";
 let schoolPage = 0;
 const SCHOOL_PAGE_SIZE = 20;
 function scrollToSchools(){ $("#view-schools").scrollIntoView({behavior:"smooth"}); }
@@ -1096,6 +1167,7 @@ function schoolCard(s){
   const tags = [`<span class="tag">${LEVEL_LABEL[s.level]}</span>`, `<span class="tag grey">${esc(s.district)}</span>`];
   if (s.schoolNet) tags.push(`<span class="tag grey">${esc(s.schoolNet)} 校網</span>`);
   if (isSpecialSchool(s)) tags.push(`<span class="tag special">♿ 特殊學校</span>`);
+  if (hasPreNursery(s)) tags.push(`<span class="tag nclass">🍼 設 N 班</span>`);
   if (s.enrichment?.status === "closed") tags.push(`<span class="tag orange">⚠️ 已停辦</span>`);
   if (s.enrichment) tags.push(`<span class="tag green">深度資料</span>`);
   if (ec) tags.push(ec.joinsKindergartenEducationScheme
@@ -1142,7 +1214,16 @@ function schoolFilterState(){
   return {q:$("#school-search").value.trim(), districts:selectedDistricts.school,
     schemeOnly:$("#scheme-only").checked, session:$("#session-filter").value,
     tuitionMax:$("#tuition-max").value, funding:$("#funding-filter").value,
-    gender:$("#gender-filter").value, religion:$("#religion-filter").value, level:levelFilter};
+    gender:$("#gender-filter").value, religion:$("#religion-filter").value, level:levelFilter,
+    lang:langFilter, net:netFilter};
+}
+function schoolLangText(s){
+  const e = s.enrichment || {};
+  return [e.mediumOfInstruction || "", e.teachingLanguage || "",
+    (s.mediumOfInstruction || []).join("、")].join(" ");
+}
+function hasPreNursery(s){
+  return s.level === "pre_nursery" || s.category === "幼稚園暨幼兒中心";
 }
 function filterSchools(f){
   return DATA.schools.filter(s =>
@@ -1155,7 +1236,9 @@ function filterSchools(f){
     (f.tuitionMax === "" || (tuitionMin(s) !== null && tuitionMin(s) <= Number(f.tuitionMax))) &&
     (!f.funding || s.fundingType === f.funding) &&
     (!f.gender || s.gender === f.gender) &&
-    (!f.religion || (f.religion === "none" ? !s.religion : s.religion === f.religion))
+    (!f.religion || (f.religion === "none" ? !s.religion : s.religion === f.religion)) &&
+    (!f.net || String(s.schoolNet) === String(f.net)) &&
+    (!f.lang || schoolLangText(s).includes(f.lang))
   );
 }
 function zeroResultHint(f){
@@ -1164,7 +1247,7 @@ function zeroResultHint(f){
     ["級別", {...f, level:""}], ["券校條件", {...f, schemeOnly:false}],
     ["半日／全日時段", {...f, session:""}], ["學費上限", {...f, tuitionMax:""}],
     ["資助種類", {...f, funding:""}], ["學生性別", {...f, gender:""}],
-    ["宗教背景", {...f, religion:""}]
+    ["宗教背景", {...f, religion:""}], ["教學語言", {...f, lang:""}], ["校網", {...f, net:""}]
   ];
   const hits = relax.map(([label, rf]) => [label, filterSchools(rf).length])
     .filter(([, n]) => n > 0).sort((a,b) => b[1] - a[1]);
@@ -1210,7 +1293,9 @@ function renderSchools(){
   const pageCount = Math.max(1, Math.ceil(list.length / SCHOOL_PAGE_SIZE));
   schoolPage = Math.min(schoolPage, pageCount - 1);
   const shown = list.slice(schoolPage * SCHOOL_PAGE_SIZE, (schoolPage + 1) * SCHOOL_PAGE_SIZE);
-  $("#school-count").textContent = `共篩選出 ${list.length} 間學校（官方公開數據）`;
+  $("#school-count").textContent = levelFilter === "pre_nursery"
+    ? `共 ${list.length} 間設 N 班的幼稚園暨幼兒中心（N 班與 K1–K3 分開計算；官方公開數據）`
+    : `共篩選出 ${list.length} 間學校（官方公開數據）`;
   $("#school-pager").innerHTML = list.length > SCHOOL_PAGE_SIZE
     ? `<button type="button" id="school-prev" ${schoolPage === 0 ? "disabled" : ""}>上一頁</button><span>第 ${schoolPage + 1} / ${pageCount} 頁</span><button type="button" id="school-next" ${schoolPage >= pageCount - 1 ? "disabled" : ""}>下一頁</button>` : "";
   $("#school-prev")?.addEventListener("click", () => { schoolPage--; renderSchools(); scrollToSchools(); });
@@ -1304,7 +1389,7 @@ function clearSchoolFilters(){
   $("#scheme-pill").classList.remove("active"); $("#scheme-pill").setAttribute("aria-pressed","false");
   ["session-filter","tuition-max","funding-filter","gender-filter","religion-filter"]
     .forEach(id => $("#" + id).value = "");
-  levelFilter = ""; $$("#level-chips .chip").forEach(c => c.classList.toggle("active", c.dataset.level === ""));
+  levelFilter = ""; langFilter = ""; netFilter = ""; $$("#level-chips .chip").forEach(c => c.classList.toggle("active", c.dataset.level === ""));
   schoolPage = 0; renderSchools();
 }
 function clearTutoringFilters(){
@@ -1485,6 +1570,7 @@ function schoolDetailHtml(s){
   if (s.gender) tags.push(`<span class="tag grey">${esc(s.gender)}</span>`);
   if (s.religion) tags.push(`<span class="tag grey">${esc(s.religion)}</span>`);
   if (isSpecialSchool(s)) tags.push(`<span class="tag special">♿ 特殊學校</span>`);
+  if (hasPreNursery(s)) tags.push(`<span class="tag nclass">🍼 設 N 班</span>`);
   if (e.status === "closed") tags.push(`<span class="tag orange">⚠️ 已停辦</span>`);
   if (s.enrichment) tags.push(`<span class="tag green">深度資料</span>`);
   const website = e.officialWebsite || (s.website
@@ -1535,7 +1621,13 @@ function schoolDetailHtml(s){
     ["報名／面試安排", e.admissionInfo ? esc(e.admissionInfo) : pendingHtml(e)],
     ["截止日期", e.admissionDeadline ? esc(e.admissionDeadline) : pendingHtml(e)],
     ["收生名額", e.admissionQuota ? esc(e.admissionQuota) : pendingHtml(e)],
-    ["收生要求", e.admissionRequirements ? esc(e.admissionRequirements) : pendingHtml(e)]
+    ["收生要求", e.admissionRequirements ? esc(e.admissionRequirements) : pendingHtml(e)],
+    ...(s.level === "primary" ? [
+      ["小一學額", e.admissionQuota ? esc(e.admissionQuota) : pendingHtml(e)],
+      ["開放日／簡介會", e.openDayDate ? esc(e.openDayDate)
+        + ` <button type="button" class="btn small secondary" data-open-day="${esc(s.id)}">＋ 加入任務／倒數</button>` : pendingHtml(e)],
+      ["直屬／一條龍中學", e.throughTrainInfo ? esc(e.throughTrainInfo) : pendingHtml(e)]
+    ] : [])
   ]);
   const destinations = detailKv([
     ["升學去向／戰績", esc(e.feederSchoolsOrAchievements || "")],
@@ -1551,6 +1643,12 @@ function schoolDetailHtml(s){
     ["校車", esc(e.schoolBusInfo || "")],
     ["午膳", esc(e.lunchInfo || "")]
   ]);
+  const preNursery = hasPreNursery(s) ? detailKv([
+    ["是否設 N 班", "✅ 設 N 班（依據：教育局類別「幼稚園暨幼兒中心」；實際開班以學校公布為準）"],
+    ["N 班收生年齡", "一般招收 2 歲至 2 歲 8 個月的幼兒（各校安排不同，以學校公布為準）"],
+    ["N 班學費／名額", e.preNurseryInfo ? esc(e.preNurseryInfo) : pendingHtml(e)],
+    ["與 K1 分別", "N 班不屬幼稚園教育計劃資助範圍，須自費；K1 須年滿 2 歲 8 個月並持註冊證入讀。"]
+  ]) : "";
   const reputation = `<p class="detail-text">暫無家長評價整理。本站不會以模板文字冒充口碑；校風資料請參閱上方辦學宗旨、教學情況與學校官網。</p>`;
   const sections = [
     detailSection("📌", "基本資料", basic),
@@ -1559,6 +1657,7 @@ function schoolDetailHtml(s){
     detailSection("👩‍🏫", "教學情況", teaching),
     detailSection("🗣️", "教學語言", language),
     detailSection("💰", "學費", fees),
+    detailSection("🍼", "N 班資料", preNursery),
     detailSection("📝", "收生安排", admission),
     detailSection("🎓", "升學去向", destinations),
     detailSection("🏫", "校園生活", campus),
@@ -2146,7 +2245,7 @@ function defaultProfile(alias = "小孩 A"){
   return {
     id:"child-" + Date.now() + "-" + Math.random().toString(36).slice(2, 8),
     schemaVersion:2,
-    profile:{alias, stage:"primary", district:"", schoolNet:"", targetLabel:"升中派位", targetDate:""},
+    profile:{alias, stage:"primary", district:"", schoolNet:"", targetLabel:"升中派位", targetDate:"", birthDate:""},
     abilities:{academic:60, language:55, artsSports:50, stem:55, service:40},
     tracked:{schools:[], tutoring:[]},
     tasks:TASK_TEMPLATES.primary.map((title,i) => ({id:"task-" + (i+1), title, dueDate:"", done:false})),
@@ -2177,6 +2276,7 @@ function normalizeProfile(raw, fallbackAlias = "小孩 A"){
   if (!data || typeof data !== "object") return base;
   const out = {...base, ...data};
   out.profile = {...base.profile, ...(data.profile || {})};
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(out.profile.birthDate || "")) out.profile.birthDate = "";
   out.abilities = {...base.abilities, ...(data.abilities || {})};
   for (const a of ABILITIES)
     out.abilities[a.id] = Math.min(100, Math.max(0, Number(out.abilities[a.id]) || 0));
@@ -2443,6 +2543,8 @@ function renderDashboard(){
   $("#profile-school-net").value = p.schoolNet || "";
   $("#target-label").value = p.targetLabel;
   $("#target-date").value = p.targetDate;
+  const birthInp = $("#baby-birthdate");
+  if (birthInp && p.birthDate && birthInp.value !== p.birthDate){ birthInp.value = p.birthDate; renderBabyTimeline(); }
 
   const days = daysUntil(p.targetDate);
   $("#countdown-days").textContent = days === null ? "—" : Math.max(days, 0);
@@ -2566,6 +2668,325 @@ function bindDashboard(){
     saveProfile(); renderDashboard();
   });
 
+/* ---------- v2.3 新手父母＋升小家長報名決策閉環 ---------- */
+function parseBirthDate(str){
+const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(str || ""));
+if (!m) return null;
+const y = +m[1], mo = +m[2], d = +m[3];
+const dt = new Date(y, mo - 1, d);
+if (dt.getFullYear()!== y || dt.getMonth()!== mo - 1 || dt.getDate()!== d) return null;
+return {y, mo, d};
+}
+/* K1：入學年9月1日須年滿2歲8個月（即入學年前兩年12月31日或之前出生） */
+function k1EntryYear(birth){
+let y = birth.y + 2;
+const sep = new Date(y, 8, 1);
+const ageMonths = (sep.getFullYear() - birth.y) * 12 + (8 - (birth.mo - 1))
+- (birth.d > 1? 1: 0);
+if (ageMonths < 32) y += 1;
+return y;
+}
+function buildTimeline(birthStr, today){
+const b = parseBirthDate(birthStr);
+if (!b) return null;
+const now = today || new Date();
+const k1 = k1EntryYear(b), nYear = b.y + 2, p1 = k1 + 3;
+const steps = [
+{when:`${nYear - 1} 年 9–12 月（各校不同）`, year:nYear - 1, month:9,
+title:`報讀 N 班（如有需要，${nYear} 年 9 月入學）`,
+desc:"N 班招收約 2 歲幼兒，不屬幼稚園教育計劃資助，須自費；唔讀 N 班亦可直接報 K1。",
+docs:"出世紙副本、針卡（免疫接種記錄）、住址證明、相片"},
+{when:`${k1 - 1} 年 9–11 月`, year:k1 - 1, month:9,
+title:"申請幼稚園入學註冊證",
+desc:"向教育局申請電子註冊證，係入讀參加計劃幼稚園 K1 的憑證，一人一證。",
+docs:"出世紙、家長身份證明、住址證明"},
+{when:`${k1 - 1} 年 9–12 月（各校不同）`, year:k1 - 1, month:9,
+title:`向心儀幼稚園報名 K1（${k1} 年 9 月入學）`,
+desc:"多數幼稚園秋天接受報名並安排親子面見；先用本站引導列短名單逐間查截止日期。",
+docs:"報名表、出世紙副本、針卡、住址證明、相片、報名費"},
+{when:`${k1} 年 1 月（統一註冊期）`, year:k1, month:1,
+title:"K1 統一註冊留位",
+desc:"帶註冊證到獲取錄幼稚園辦理註冊並繳註冊費，逾期學位或不獲保留。",
+docs:"註冊證（電子二維碼）、註冊費"},
+{when:`${k1} 年 9 月`, year:k1, month:9, title:"入讀 K1",
+desc:"其後 K2（" + (k1 + 1) + " 年）、K3（" + (k1 + 2) + " 年）逐年升班。", docs:"校服、書包、午膳／校車安排"},
+{when:`${p1 - 1} 年 9 月`, year:p1 - 1, month:9,
+title:"小一自行分配學位申請",
+desc:"可向一間官立／資助小學申請，不受校網限制；甲類必收、乙類按計分準則（最高 35 分）。",
+docs:"申請表、出世紙、住址證明、關係／宗教證明（如適用）"},
+{when:`${p1 - 1} 年 11 月`, year:p1 - 1, month:11, title:"自行分配結果公布及註冊",
+desc:"獲取錄須按指定日期到校註冊；未獲取錄自動進入統一派位。", docs:"結果通知、註冊文件"},
+{when:`${p1} 年 1 月`, year:p1, month:1, title:"統一派位選校",
+desc:"按住址所屬校網選校：甲部可選任何校網，乙部選本校網學校。", docs:"選校表、住址證明"},
+{when:`${p1} 年 6 月`, year:p1, month:6, title:"統一派位結果公布及註冊",
+desc:"到獲派小學註冊；如有需要可準備叩門。", docs:"派位結果、成績表（如叩門）"},
+{when:`${p1} 年 9 月`, year:p1, month:9, title:"入讀小一", desc:"展開小學階段，之後小五起呈分試。", docs:"校服、書包"}
+];
+for (const st of steps){
+const start = new Date(st.year, st.month - 1, 1);
+const end = new Date(st.year, st.month + 2, 0);
+st.status = now > end? "past": (now >= new Date(st.year, st.month - 3, 1)? "now": "future");
+st.thisYear = st.year === now.getFullYear() && st.status!== "past";
+}
+const upcoming = steps.filter(x => x.status!== "past");
+return {birth:b, k1Year:k1, nYear, p1Year:p1, steps,
+thisYear: steps.filter(x => x.thisYear),
+next: upcoming[0] || null};
+}
+function addTasksDedup(items){
+const existing = new Set(profileState.tasks.map(x => x.title));
+let added = 0;
+items.forEach((it, i) => {
+if (!existing.has(it.title)){
+profileState.tasks.push({id:"task-" + Date.now() + "-" + i,
+title:it.title.slice(0, 60), dueDate:it.dueDate || "", done:false});
+added++;
+}
+});
+if (added){ saveProfile(); renderDashboard();}
+return added;
+}
+let lastTimeline = null;
+function renderBabyTimeline(){
+const val = $("#baby-birthdate").value;
+const box = $("#baby-timeline-result");
+const tl = buildTimeline(val);
+if (!tl){ box.innerHTML = `<p class="source-note">請先選擇寶寶出生日期。</p>`; return;}
+lastTimeline = tl;
+const focus = tl.thisYear.length? tl.thisYear: (tl.next? [tl.next]: []);
+const focusHtml = focus.length
+? `<div class="this-year">📌 今年要做：${focus.map(x => esc(x.title) + "（" + esc(x.when) + "）").join("；")}</div>`
+: `<div class="this-year">📌 時間軸步驟已全部過去，可到「我的」規劃下一階段。</div>`;
+box.innerHTML = focusHtml
++ `<p class="source-note">預計：N 班 ${tl.nYear} 年 · K1 ${tl.k1Year} 年 9 月 · 小一 ${tl.p1Year} 年 9 月。日期按教育局年度慣例推算，正式日期以<a href="https://www.edb.gov.hk" target="_blank" rel="noopener noreferrer">教育局公布</a>為準。</p>`
++ `<ul class="timeline">${tl.steps.map(x => `<li class="${x.status}">
+<div class="when">${esc(x.when)}${x.thisYear? " · 今年": ""}</div>
+<b>${esc(x.title)}</b><div>${esc(x.desc)}</div>
+<div class="docs">📎 準備文件：${esc(x.docs)}</div></li>`).join("")}</ul>`
++ `<div style="display:flex;gap:9px;flex-wrap:wrap">
+<button class="btn small" id="timeline-to-tasks">📘 將未過期步驟加入「我的」任務</button>
+<button class="btn small secondary" id="timeline-save-birth">存出生日期入孩子檔案（只存本地）</button></div>`;
+$("#timeline-to-tasks").addEventListener("click", () => {
+const items = tl.steps.filter(x => x.status!== "past").map(x => ({
+title:`${x.title}（${x.when}）`,
+dueDate:`${x.year}-${String(x.month).padStart(2, "0")}-01`}));
+const added = addTasksDedup(items);
+toast(added? `已加入 ${added} 個時間軸任務到「我的」。`: "時間軸任務已全部在清單中。");
+});
+$("#timeline-save-birth").addEventListener("click", () => {
+profileState.profile.birthDate = val;
+saveProfile();
+toast(`已存入「${profileState.profile.alias}」檔案（只存這部裝置）。`);
+});
+}
+/* ---------- 步驟式引導 ---------- */
+const wizard = {step:1, districts:new Set(), session:"", budget:"", lang:""};
+function renderWizard(){
+const box = $("#wizard-box"); if (!box) return;
+const heads = ["1 地區接送", "2 半日／全日", "3 預算", "4 教學語言", "5 睇名單"];
+let body = "";
+if (wizard.step === 1){
+body = `<p><b>邊區方便接送？</b>（可多選，唔揀即全港）</p>
+<div class="district-chips">${Object.keys(DISTRICT_NETS).map(d =>
+`<button type="button" data-wiz-district="${d}" class="${wizard.districts.has(d)? "active": ""}">${d}</button>`).join("")}</div>`;
+} else if (wizard.step === 2){
+body = `<p><b>半日定全日？</b></p><div class="check-grid">${[
+["", "未決定，半日全日都睇"], ["half-day", "半日制"], ["full-day", "全日制"]]
+.map(([v, l]) => `<label><input type="radio" name="wiz-session" value="${v}" ${wizard.session === v? "checked": ""}> ${l}</label>`).join("")}</div>`;
+} else if (wizard.step === 3){
+body = `<p><b>每年學費預算上限？</b></p><div class="check-grid">${[
+["", "不限"], ["0", "免費（券校半日）"], ["20000", "HK$20,000 以下"],
+["50000", "HK$50,000 以下"], ["100000", "HK$100,000 以下"]]
+.map(([v, l]) => `<label><input type="radio" name="wiz-budget" value="${v}" ${wizard.budget === v? "checked": ""}> ${l}</label>`).join("")}</div>`;
+} else if (wizard.step === 4){
+body = `<p><b>教學語言偏好？</b>（按深度資料關鍵字篩選，未有資料的學校會被篩走，可之後清除）</p>
+<div class="check-grid">${[["", "不限"], ["中文", "中文為主"], ["英文", "英文為主"],
+["普通話", "普通話"], ["三語", "三語教學"]]
+.map(([v, l]) => `<label><input type="radio" name="wiz-lang" value="${v}" ${wizard.lang === v? "checked": ""}> ${l}</label>`).join("")}</div>`;
+} else {
+body = `<p><b>你嘅條件：</b>${[...wizard.districts].join("、") || "全港"} ·
+${wizard.session === "half-day"? "半日制": wizard.session === "full-day"? "全日制": "半日／全日"} ·
+學費 ${wizard.budget === ""? "不限": wizard.budget === "0"? "免費": "HK$" + Number(wizard.budget).toLocaleString() + " 以下"} ·
+語言 ${wizard.lang || "不限"}</p>
+<button class="btn" id="wizard-apply">睇符合條件的幼稚園名單 →</button>`;
+}
+box.innerHTML = `<div class="wizard-steps">${heads.map((h, i) =>
+`<span class="${wizard.step === i + 1? "active": ""}">${h}</span>`).join("")}</div>`
++ body
++ `<div style="display:flex;gap:9px;margin-top:12px">
+${wizard.step > 1? `<button class="btn small ghost" id="wizard-back">← 上一步</button>`: ""}
+${wizard.step < 5? `<button class="btn small" id="wizard-next">下一步 →</button>
+<button class="btn small ghost" id="wizard-skip">跳過此步</button>`: ""}
+</div>`;
+box.querySelectorAll("[data-wiz-district]").forEach(b => b.addEventListener("click", () => {
+const d = b.dataset.wizDistrict;
+wizard.districts.has(d)? wizard.districts.delete(d): wizard.districts.add(d);
+renderWizard();
+}));
+const grab = () => {
+const s = box.querySelector("input[name=wiz-session]:checked");
+if (s) wizard.session = s.value;
+const b = box.querySelector("input[name=wiz-budget]:checked");
+if (b) wizard.budget = b.value;
+const l = box.querySelector("input[name=wiz-lang]:checked");
+if (l) wizard.lang = l.value;
+};
+$("#wizard-next")?.addEventListener("click", () => { grab(); wizard.step++; renderWizard();});
+$("#wizard-skip")?.addEventListener("click", () => { wizard.step++; renderWizard();});
+$("#wizard-back")?.addEventListener("click", () => { grab(); wizard.step--; renderWizard();});
+$("#wizard-apply")?.addEventListener("click", applyWizard);
+}
+function applyWizard(){
+selectedDistricts.school = new Set(wizard.districts);
+renderDistrictChips("school");
+$("#session-filter").value = wizard.session;
+$("#tuition-max").value = wizard.budget;
+langFilter = wizard.lang; netFilter = "";
+levelFilter = "kindergarten";
+$$("#level-chips.chip").forEach(c => c.classList.toggle("active", c.dataset.level === "kindergarten"));
+schoolPage = 0; renderSchools(); showView("schools");
+toast("已按你的條件篩選幼稚園，可再用左邊篩選微調。");
+}
+/* ---------- 查校網 ---------- */
+function lookupSchoolNet(query){
+const q = String(query || "").trim();
+if (!q) return [];
+return LANDMARKS.filter(l => l.name.includes(q) || q.includes(l.name)).slice(0, 6);
+}
+function renderNetLookup(){
+const q = $("#net-lookup-input").value;
+const hits = lookupSchoolNet(q);
+const box = $("#net-lookup-result");
+if (!q.trim()){ box.innerHTML = `<p class="source-note">請輸入屋苑、街道或港鐵站名稱。</p>`; return;}
+if (!hits.length){
+box.innerHTML = `<p class="source-note">搵唔到「${esc(q)}」的地標映射。試下輸入附近港鐵站或大型屋苑名；準確校網請到<a href="https://www.edb.gov.hk" target="_blank" rel="noopener noreferrer">教育局</a>查冊核實。</p>`;
+return;
+}
+box.innerHTML = hits.map(l => `<div class="score-result">
+<b>${esc(landmarkLabel(l))}</b><br>
+<span class="source-note">地標映射為約數，同一屋苑不同座數校網可能不同，準確校網以教育局查冊為準。</span><br>
+<button class="btn small" style="margin-top:8px" data-net-schools="${l.schoolNet}" data-net-district="${esc(l.district)}">睇 ${l.schoolNet} 校網小學名單 →</button>
+</div>`).join("");
+box.querySelectorAll("[data-net-schools]").forEach(b => b.addEventListener("click", () => {
+netFilter = b.dataset.netSchools; langFilter = "";
+selectedDistricts.school = new Set([b.dataset.netDistrict]);
+renderDistrictChips("school");
+levelFilter = "primary";
+$$("#level-chips.chip").forEach(c => c.classList.toggle("active", c.dataset.level === "primary"));
+schoolPage = 0; renderSchools(); showView("schools");
+}));
+}
+/* ---------- 自行分配計分自評 ---------- */
+const DISCRETIONARY_RELATION = [
+["staff-kg-sec", "父／母全職在與該小學同一校址的幼稚園或中學部工作", 20],
+["sibling-sec", "兄／姊在與該小學同一校址的中學部就讀", 20],
+["director", "父／母為該小學的校董", 20],
+["alumni", "父／母或兄／姊為該小學畢業生", 10],
+["firstborn", "首名出生子女（家庭最年長子女）", 5],
+["none", "以上皆不適用", 0]
+];
+function scoreDiscretionary(sel){
+if (sel.mustAdmit) return {mustAdmit:true, total:null,
+strategy:"甲類必收：兄姊在該校就讀或父母在該校任職，屬必獲取錄類別（約佔三成學額），唔使計分。記得預備關係證明文件，並向學校確認申請安排。"};
+const rel = DISCRETIONARY_RELATION.find(([id]) => id === sel.relation);
+const relScore = rel? rel[2]: 0;
+const faithScore = sel.faith && sel.faith!== "none"? 5: 0;
+const ageScore = sel.ageEligible? 10: 0;
+const total = relScore + faithScore + ageScore;
+let strategy;
+if (total >= 30) strategy = "分數屬高水平：可以博心儀熱門學校，但同分超額仍要抽籤，唔好當保證取錄；同時準備統一派位選校策略做後備。";
+else if (total >= 20) strategy = "分數中上：心儀學校可以一試，但要認真比較該校往年自行分配競爭情況（向學校查詢），並預備穩陣的統一派位選擇。";
+else if (total >= 15) strategy = "多數家長屬呢個分數段（首名子女＋適齡＝15 分，加宗教／社團＝20 分），同分抽籤機會大。策略上揀一間真心想入、競爭唔好太誇張的學校博，統一派位先係主戰場。";
+else strategy = "分數偏低：自行分配當額外機會，唔好押注熱門學校；集中做好統一派位校網選校次序，先係最影響結果的一步。";
+return {mustAdmit:false, total, relScore, faithScore, ageScore, strategy};
+}
+function renderDiscretionary(){
+const box = $("#discretionary-box"); if (!box) return;
+box.innerHTML = `<div class="check-grid">
+<label><input type="checkbox" id="disc-must"> 甲類必收：兄／姊正在該小學就讀，或父／母在該小學任職</label>
+${DISCRETIONARY_RELATION.map(([id, label, pts]) =>
+`<label><input type="radio" name="disc-relation" value="${id}" ${id === "none"? "checked": ""}> ${label}（${pts} 分）</label>`).join("")}
+<label><input type="radio" name="disc-faith" value="religion"> 與該校辦學團體有相同宗教信仰（5 分）</label>
+<label><input type="radio" name="disc-faith" value="society"> 父／母為該校主辦社團成員（5 分）</label>
+<label><input type="radio" name="disc-faith" value="none" checked> 宗教／社團皆不適用（0 分）</label>
+<label><input type="checkbox" id="disc-age" checked> 適齡兒童（入學年 9 月開課時滿 5 歲 8 個月至 7 歲，教育局按出生日期自動計算）（10 分）</label>
+</div>
+<button class="btn" id="disc-calc">計我有幾多分</button>
+<p class="source-note">準則來源：教育局《小一入學統籌辦法》計分辦法準則，關係項五選一、宗教／社團二選一，最高 35 分；正式申請前請到<a href="https://www.edb.gov.hk" target="_blank" rel="noopener noreferrer">教育局</a>核實當屆準則。</p>`;
+$("#disc-calc").addEventListener("click", () => {
+const r = scoreDiscretionary({
+mustAdmit: $("#disc-must").checked,
+relation: box.querySelector("input[name=disc-relation]:checked")?.value || "none",
+faith: box.querySelector("input[name=disc-faith]:checked")?.value || "none",
+ageEligible: $("#disc-age").checked
+});
+$("#discretionary-result").innerHTML = `<div class="score-result">
+${r.mustAdmit? "<b>甲類必收類別</b>": `<b>你的自行分配分數：${r.total} / 35 分</b>
+<br><span class="source-note">關係 ${r.relScore} ＋ 宗教／社團 ${r.faithScore} ＋ 適齡 ${r.ageScore}</span>`}
+<p style="margin:8px 0 0">${esc(r.strategy)}</p>
+<p class="source-note">分數只用於同一學校申請者排序，同分超額抽籤；本站不杜撰個別學校收生分數線。</p></div>`;
+});
+}
+/* ---------- 短名單分享 ---------- */
+function shortlistShareText(schools, origin){
+const base = origin || (location.origin + location.pathname);
+const lines = ["一齊睇下呢幾間："];
+schools.forEach((s, i) => {
+const e = s.enrichment || {};
+lines.push(`${i + 1}. ${s.nameZh}（${LEVEL_LABEL[s.level] || s.level} · ${s.district || ""}${s.schoolNet? " · " + s.schoolNet + "校網": ""}）`);
+lines.push(` 學費：${isFreeSchool(s)? "免學費（官立／資助）": (tuitionMin(s) === null || tuitionMin(s) === undefined? "待更新": money(tuitionMin(s)) + "/年起")}`);
+lines.push(` 報名截止：${e.admissionDeadline || "待更新（請向學校查詢）"}`);
+if (e.openDayDate) lines.push(` 開放日：${e.openDayDate}`);
+lines.push(` 詳情：${base}#/school/${encodeURIComponent(s.id)}`);
+});
+lines.push("資料來自教育局公開數據及本站深度整理，正式日期以學校公布為準。");
+return lines.join("\n");
+}
+async function shareShortlist(){
+const schools = profileState.tracked.schools
+.map(id => DATA.schools.find(s => s.id === id)).filter(Boolean);
+if (!schools.length){ toast("短名單係空嘅，先去學校庫追蹤幾間心儀學校。"); return;}
+const text = shortlistShareText(schools);
+if (navigator.share){
+try { await navigator.share({title:"學校短名單｜升學全週期", text}); return;} catch(e){}
+}
+try { await navigator.clipboard.writeText(text); toast("已複製短名單，貼俾配偶就得。");}
+catch(e){ toast(text);}
+}
+/* ---------- v2.3 綁定 ---------- */
+$("#baby-timeline-btn")?.addEventListener("click", renderBabyTimeline);
+$("#baby-birthdate")?.addEventListener("change", renderBabyTimeline);
+$("#net-lookup-btn")?.addEventListener("click", renderNetLookup);
+$("#net-lookup-input")?.addEventListener("keydown", e => { if (e.key === "Enter") renderNetLookup();});
+$("#share-shortlist")?.addEventListener("click", shareShortlist);
+document.addEventListener("click", e => {
+if (e.target.closest("[data-scroll-p1]"))
+$("#p1-tools-title")?.scrollIntoView({behavior:"smooth"});
+const od = e.target.closest("[data-open-day]");
+if (od){
+const s = DATA.schools.find(x => x.id === od.dataset.openDay);
+if (!s) return;
+const dateText = s.enrichment?.openDayDate || "";
+const m = /(\d{4})-(\d{2})-(\d{2})/.exec(dateText);
+const added = addTasksDedup([{title:`${s.nameZh} 開放日（${dateText}）`,
+dueDate:m? m[0]: ""}]);
+if (m &&!(profileState.customCountdowns || []).some(c => c.title.includes(s.nameZh) && c.date === m[0])){
+profileState.customCountdowns = profileState.customCountdowns || [];
+profileState.customCountdowns.push({id:"cd-" + Date.now(),
+title:`${s.nameZh} 開放日`.slice(0, 40), date:m[0]});
+saveProfile(); renderDashboard();
+}
+toast(added? "已加入任務／倒數到「我的」。": "呢個開放日已在任務清單中。");
+}
+});
+renderWizard();
+renderDiscretionary();
+if (profileState.profile.birthDate){
+const inp = $("#baby-birthdate");
+if (inp){ inp.value = profileState.profile.birthDate; renderBabyTimeline();}
+}
+
+
 /* ---------- 升學指南與引導任務 ---------- */
 const GUIDE_PUBLISHED = "2026-12-19";
 const GUIDES = [
@@ -2578,6 +2999,9 @@ const GUIDES = [
  {id:"s1", src:"edb", stage:"primary", icon:"🏫", title:"升中派位全攻略", sub:"呈分試、自行分配、統一派位",
   body:`<p><b>1. 呈分試</b>：小五下學期、小六上及下學期三次校內成績，經教育局調整後決定派位組別。本網站算分器支援新制 88844222 與舊制 999632。</p><p><b>2. 自行分配（約 1 月）</b>：可申請最多兩間中學，不受校網限制，學校按成績與面試取錄。</p><p><b>3. 統一派位（約 4–5 月選校、7 月放榜）</b>：按校網與組別派位。</p><p><b>4. 選校策略</b>：先用算分器估組別傾向，再按地區、資助種類、性別、宗教篩選學校並對比。</p><p class="source-note">正式日期以教育局公布為準。</p>`,
   tasks:["用呈分試算分器估算加權總分與組別傾向","按地區與種類列出心儀中學並加入對比","參加心儀中學開放日／簡介會","1 月遞交自行分配學位申請（最多兩間）","4–5 月填寫統一派位選校表","7 月查派位結果並到校註冊"]},
+ {id:"criteria", src:"edb", stage:"pre_nursery", icon:"🧭", title:"選校準則教學：點睇先唔會揀錯", sub:"校車、師生比、券校、教學理念逐樣講",
+  body:`<p><b>1. 校車點睇</b>：先問三件事——有冇校車到你屋企附近、車程幾耐、收費幾多。車程太長，幼兒每日來回會好攰；接送範圍往往比名氣更影響日常。詳情頁「校車」欄有就顯示，未有就直接問學校。</p><p><b>2. 師生比點睇</b>：數字越細，代表每位老師照顧越少小朋友，一般互動較多；但要連同班級人數、助教安排一齊睇，唔好只睇一個數字。參加幼稚園教育計劃的幼稚園，師生比例要求為 1:11 或更佳。</p><p><b>3. 券校係乜</b>：「券校」即參加幼稚園教育計劃的幼稚園，獲政府資助，半日制原則上免費、全日制學費較低；唔等於全日免費，報名前要分開睇半日／全日學費。</p><p><b>4. 教學理念點比較</b>：唔好只睇口號。去開放日觀察：小朋友係自由探索定跟足時間表、老師點同小朋友說話、戶外活動有幾多、功課量合唔合你家庭節奏。理念啱唔啱你小朋友性格，比排名重要。</p><p><b>5. 半日定全日</b>：屋企有人照顧、想多啲親子時間可揀半日；雙職家庭或想小朋友早啲適應群體生活可考慮全日。留意午睡、膳食同接送時間配唔配合。</p><p class="source-note">正式安排以教育局及個別學校公布為準。</p>`,
+  tasks:["列出接送範圍內 3–5 間幼稚園並加入追蹤","逐間查校車路線、車程與收費","比較師生比、半日／全日學費","參加開放日觀察教學理念是否合適","按預算與時段收窄短名單"]},
  {id:"dse", src:"jupas", stage:"secondary", icon:"🎓", title:"DSE / JUPAS 升大學指南", sub:"選科、計分、排位策略",
   body:`<p><b>1. JUPAS 申請</b>：中六學生經大學聯合招生辦法申請 9 間院校課程，按課程計分公式（8.5 分制／7 分制、加權、最佳五科等）排序。</p><p><b>2. 計分</b>：用本網站 DSE/JUPAS 計分器對比目標課程歷年 LQ／Median／UQ，留意最低入學要求。</p><p><b>3. 排位</b>：Band A 填最心儀課程，兼顧穩陣選擇；放榜後可改選。</p><p><b>4. 其他出路</b>：自資學位、副學位、職業專才教育、海外升學同樣值得了解。</p><p class="source-note">課程要求與日期以 JUPAS 及各院校公布為準。</p>`,
   tasks:["用 DSE/JUPAS 計分器對比目標課程收生分數","列出心儀課程並查最低入學要求","完成 JUPAS 申請與課程排位","準備個人陳述與比賽／活動記錄","DSE 放榜後按成績改選課程","查 JUPAS 放榜結果並確認學位"]}
