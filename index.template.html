@@ -285,7 +285,7 @@ textarea.copy-edit{width:100%;min-height:150px;padding:12px;border:1.5px solid v
 .detail-pct{margin-top:6px}
 .detail-foot,.detail-pending{grid-column:1/-1;text-align:center;margin:2px 0 0}
 .detail-pending{background:#fff3e6;border:1.5px dashed #f0a35e;color:#9a5a12;border-radius:12px;padding:10px;font-weight:700}
-/* v2.1 詳情面板圖表+地圖+新聞 */
+/* v2.1.1 詳情面板圖表+地圖+新聞 */
 .detail-wide{grid-column:1/-1}
 .class-table{width:100%;border-collapse:collapse;font-size:14.5px}
 .class-table th{background:var(--mint);color:var(--deep);padding:7px 4px;font-weight:800;border:1px solid var(--mint-2)}
@@ -342,7 +342,7 @@ textarea.copy-edit{width:100%;min-height:150px;padding:12px;border:1.5px solid v
 <header class="topbar">
   <div class="topbar-inner">
     <div class="logo"><span class="logo-mark">升</span>升學全週期</div>
-    <span class="sample-badge">全港官方公開數據 · v2.1</span>
+    <span class="sample-badge">全港官方公開數據 · v2.1.1</span>
     <nav class="topnav" aria-label="主導航">
       <button data-nav="home" class="active">首頁</button>
       <button data-nav="calculators">算分器</button>
@@ -544,7 +544,7 @@ textarea.copy-edit{width:100%;min-height:150px;padding:12px;border:1.5px solid v
   <!-- 補習 -->
   <section class="view" id="view-tutoring">
     <h2 class="section-title" style="margin-top:4px">補習社資料庫</h2>
-    <p class="section-sub">教育局持牌註冊非正規課程私立學校名單，學費與教學風格由家長匿名回報統計。</p>
+    <p class="section-sub">教育局持牌註冊非正規課程私立學校名單；課程、學費與師資等深度資料每日整理更新，未公開者會如實標示。</p>
     <div class="layout-3">
       <aside class="panel">
         <h3>篩選</h3>
@@ -1202,7 +1202,7 @@ function tuitionPercentileHtml(s){
     <p class="source-note">學費高於全港 ${pct}% 同學段學校（共 ${peers.length} 間有公開學費，官方數據計算）</p></div>`;
 }
 
-/* ---------- v2.1 詳情面板圖表+地圖+新聞 ---------- */
+/* ---------- v2.1.1 詳情面板圖表+地圖+新聞 ---------- */
 function parseClassCounts(str){
   if (!str || typeof str !== "string") return null;
   const parts = str.split(/[、,，;；]/).map(x => x.trim()).filter(Boolean);
