@@ -401,7 +401,7 @@ textarea.copy-edit{width:100%;min-height:150px;padding:12px;border:1.5px solid v
 <header class="topbar">
   <div class="topbar-inner">
     <div class="logo"><span class="logo-mark">升</span>升學全週期</div>
-    <span class="sample-badge">全港官方公開數據 · v2.5.3</span>
+    <span class="sample-badge">全港官方公開數據 · v2.5.4</span>
     <button type="button" class="active-child-pill" id="active-child-pill" title="目前孩子，撳去「我的」切換">👧 目前：小孩 A</button>
     <nav class="topnav" aria-label="主導航">
       <button data-nav="home" class="active">首頁</button>
@@ -1322,7 +1322,7 @@ function schoolFilterState(){
     schemeOnly:$("#scheme-only").checked, session:$("#session-filter").value,
     tuitionMax:$("#tuition-max").value, funding:$("#funding-filter").value,
     gender:$("#gender-filter").value, religion:$("#religion-filter").value, level:levelFilter,
-    lang:langFilter, net:netFilter};
+    lang:langFilter, net:netFilter, landmark:activeLandmark.school};
 }
 function schoolLangText(s){
   const e = s.enrichment || {};
@@ -1333,10 +1333,11 @@ function hasPreNursery(s){
   return s.level === "pre_nursery" || s.category === "幼稚園暨幼兒中心";
 }
 function filterSchools(f){
+  const lm = f.landmark !== undefined ? f.landmark : activeLandmark.school;
   return DATA.schools.filter(s =>
     (!f.level || s.level === f.level || (f.level === "pre_nursery" && s.category === "幼稚園暨幼兒中心")) &&
     (!f.districts.size || f.districts.has(s.district)) &&
-    (!activeLandmark.school || !activeLandmark.school.schoolNet || String(s.schoolNet) === String(activeLandmark.school.schoolNet) || s.district === activeLandmark.school.district && !s.schoolNet) &&
+    (!lm || !lm.schoolNet || String(s.schoolNet) === String(lm.schoolNet) || s.district === lm.district && !s.schoolNet) &&
     (!f.q || s.nameZh.includes(f.q) || (s.nameEn || "").toLowerCase().includes(f.q.toLowerCase())) &&
     (!f.schemeOnly || (s.earlyChildhood && s.earlyChildhood.joinsKindergartenEducationScheme)) &&
     (!f.session || (s.earlyChildhood && s.earlyChildhood.tuitionBySession.some(t => t.session === f.session))) &&
@@ -1354,7 +1355,8 @@ function zeroResultHint(f){
     ["級別", {...f, level:""}], ["券校條件", {...f, schemeOnly:false}],
     ["半日／全日時段", {...f, session:""}], ["學費上限", {...f, tuitionMax:""}],
     ["資助種類", {...f, funding:""}], ["學生性別", {...f, gender:""}],
-    ["宗教背景", {...f, religion:""}], ["教學語言", {...f, lang:""}], ["校網", {...f, net:""}]
+    ["宗教背景", {...f, religion:""}], ["教學語言", {...f, lang:""}], ["校網", {...f, net:""}],
+    ["地標", {...f, landmark:null}]
   ];
   const hits = relax.map(([label, rf]) => [label, filterSchools(rf).length])
     .filter(([, n]) => n > 0).sort((a,b) => b[1] - a[1]);
@@ -1547,14 +1549,16 @@ function detailActions(type, x){
     <button class="btn small ghost" data-detail-share="${type}:${esc(x.id)}" data-share-name="${esc(x.nameZh)}">📤 分享</button>`;
 }
 function tuitionPercentileHtml(s){
+  /* 免費／免學費（學費 0）唔計百分位：只喺本校有真實學費 > 0 先計算，
+     同學段比較樣本亦只計有真實學費 > 0 的學校。 */
   const mine = tuitionMin(s);
-  if (mine === null || mine === undefined || !Array.isArray(DATA.schools)) return "";
+  if (typeof mine !== "number" || !(mine > 0) || !Array.isArray(DATA.schools)) return "";
   const peers = DATA.schools.filter(x => x.level === s.level)
-    .map(tuitionMin).filter(v => v !== null && v !== undefined);
+    .map(tuitionMin).filter(v => typeof v === "number" && v > 0);
   if (peers.length < 10) return "";
   const pct = Math.round(peers.filter(v => v <= mine).length / peers.length * 100);
   return `<div class="detail-pct"><div class="score-bar"><span class="me" style="left:${pct}%">📍</span></div>
-    <p class="source-note">學費高於全港 ${pct}% 同學段學校（共 ${peers.length} 間有公開學費，官方數據計算）</p></div>`;
+    <p class="source-note">學費高於全港 ${pct}% 同學段有學費學校（共 ${peers.length} 間有公開學費，官方數據計算）</p></div>`;
 }
 
 /* ---------- v2.2 詳情面板圖表+地圖+新聞 ---------- */
@@ -2735,22 +2739,40 @@ function keyDateEntriesForChild(child){
   if (grade && GRADE_KEY_DATES[grade]) return GRADE_KEY_DATES[grade];
   return KEY_DATES[stageOfChild(child)] || [];
 }
-function nextKeyDatesForChild(child, today){
-  const now = today ? new Date(today) : new Date(); now.setHours(0,0,0,0);
-  return keyDateEntriesForChild(child).map(([title,month,day,src]) => {
-    let d = new Date(now.getFullYear(), month - 1, day);
-    if (d < now) d = new Date(now.getFullYear() + 1, month - 1, day);
-    const iso = d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
-    return {title, date:d, dateStr:iso, days:Math.round((d - now) / 86400000), src};
-  }).sort((a,b) => a.days - b.days);
-}
-function daysUntilFrom(dateStr, today){
+/* 統一本地日期工具（P0-4）：全站同一事件只用一個日期來源。
+   嚴禁以 toISOString() 顯示本地日期——本地午夜轉 UTC 會差一天（香港 UTC+8）。 */
+function parseLocalDate(dateStr){
   if (!/^\d{4}-\d{2}-\d{2}$/.test(dateStr || "")) return null;
   const [y,m,d] = dateStr.split("-").map(Number);
-  const target = new Date(y, m-1, d);
-  if (target.getFullYear() !== y || target.getMonth() !== m-1 || target.getDate() !== d) return null;
-  const now = today ? new Date(today) : new Date(); now.setHours(0,0,0,0);
-  return Math.round((target - now) / 86400000);
+  const dt = new Date(y, m - 1, d);
+  if (dt.getFullYear() !== y || dt.getMonth() !== m - 1 || dt.getDate() !== d) return null;
+  return dt;
+}
+function formatLocalDate(dt){
+  const d = dt instanceof Date ? dt : new Date(dt);
+  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0")
+    + "-" + String(d.getDate()).padStart(2, "0");
+}
+function todayLocal(today){
+  const now = today ? new Date(today) : new Date();
+  now.setHours(0, 0, 0, 0);
+  return now;
+}
+function daysUntilFrom(dateStr, today){
+  const target = parseLocalDate(dateStr);
+  if (!target) return null;
+  return Math.round((target - todayLocal(today)) / 86400000);
+}
+function nextAnnualDate(month, day, today){
+  const now = todayLocal(today);
+  let d = new Date(now.getFullYear(), month - 1, day);
+  if (d < now) d = new Date(now.getFullYear() + 1, month - 1, day);
+  return {date:d, dateStr:formatLocalDate(d), days:daysUntilFrom(formatLocalDate(d), now)};
+}
+function nextKeyDatesForChild(child, today){
+  return keyDateEntriesForChild(child).map(([title,month,day,src]) =>
+    ({title, ...nextAnnualDate(month, day, today), src})
+  ).sort((a,b) => a.days - b.days);
 }
 /* 全家事件：任務（未完成、有到期日）＋自訂倒數＋目標日期＋關鍵日期 */
 function childEvents(child, today){
@@ -2799,7 +2821,7 @@ function nextEventOfChild(child, today){
 }
 /* 唯讀分享：只含暱稱/年級/事件標題日期，編碼入 URL fragment，唔經伺服器 */
 function buildFamilySharePayload(children, today){
-  return {v:1, generated:new Date(today || Date.now()).toISOString().slice(0,10),
+  return {v:1, generated:formatLocalDate(today ? new Date(today) : new Date()),
     children:(children || []).map(c => ({
       a:String(c.profile?.alias || "").slice(0,20),
       g:gradeLabelOfChild(c),
@@ -3259,14 +3281,7 @@ function radarSvg(){
 }
 
 /* ---------- 儀表板渲染 ---------- */
-function daysUntil(dateStr){
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(dateStr || "")) return null;
-  const [y,m,d] = dateStr.split("-").map(Number);
-  const target = new Date(y, m-1, d);
-  if (target.getFullYear() !== y || target.getMonth() !== m-1 || target.getDate() !== d) return null;
-  const now = new Date(); now.setHours(0,0,0,0);
-  return Math.round((target - now) / 86400000);
-}
+function daysUntil(dateStr){ return daysUntilFrom(dateStr); }
 function renderChildTabs(){
   $("#child-tabs").innerHTML = workspaceState.children.map(c =>
     `<button class="child-tab ${c.id === workspaceState.activeChildId ? "active" : ""}"
@@ -3307,18 +3322,15 @@ const KEY_DATES = {
   secondary:[["DSE 開考（參考）",4,1,"hkeaa"],["DSE 放榜（參考）",7,15,"hkeaa"],["JUPAS 改選截止（參考）",7,18,"jupas"]]
 };
 function nextKeyDates(stage){
-  const now = new Date(); now.setHours(0,0,0,0);
-  return (KEY_DATES[stage] || []).map(([title,month,day,src]) => {
-    let d = new Date(now.getFullYear(), month - 1, day);
-    if (d < now) d = new Date(now.getFullYear() + 1, month - 1, day);
-    return {title, date:d, days:Math.round((d - now) / 86400000), src};
-  }).sort((a,b) => a.days - b.days);
+  return (KEY_DATES[stage] || []).map(([title,month,day,src]) =>
+    ({title, ...nextAnnualDate(month, day), src})
+  ).sort((a,b) => a.days - b.days);
 }
 function scrollToResume(){ showView("mine"); openResume(); }
 function renderKeyDates(){
   const items = nextKeyDatesForChild(profileState).map(k => {
     const [label, url] = OFFICIAL_LINKS[k.src] || OFFICIAL_LINKS.edb;
-    return `<div class="key-date"><div>${esc(k.title)}</div><b>${k.days}</b> 天<div class="source-note">${k.date.toISOString().slice(0,10)} · 來源：${label}年度慣例推算 · <a href="${url}" target="_blank" rel="noopener noreferrer">官方核實 ↗</a></div></div>`;
+    return `<div class="key-date"><div>${esc(k.title)}</div><b>${k.days}</b> 天<div class="source-note">${esc(k.dateStr)} · 來源：${label}年度慣例推算 · <a href="${url}" target="_blank" rel="noopener noreferrer">官方核實 ↗</a></div></div>`;
   });
   for (const c of profileState.customCountdowns || []){
     const days = daysUntil(c.date);
@@ -3569,7 +3581,7 @@ function renderScoreHistory(){
 function saveScoreToProfile(entry, child){
   const target = child || profileState;
   target.scoreHistory = target.scoreHistory || [];
-  target.scoreHistory.push({id:"score-" + Date.now(), date:new Date().toISOString().slice(0,10), ...entry});
+  target.scoreHistory.push({id:"score-" + Date.now(), date:formatLocalDate(new Date()), ...entry});
   saveProfile(); renderDashboard();
   toast(`已存入「${childDisplayName(target)}」檔案（只存本地），可在「我的」睇趨勢。`);
 }
@@ -3652,15 +3664,15 @@ if (!b) return null;
 const now = today || new Date();
 const k1 = k1EntryYear(b), nYear = b.y + 2, p1 = k1 + 3;
 const steps = [
-{when:`${nYear - 1} 年 9–12 月（各校不同）`, year:nYear - 1, month:9,
+{when:`${nYear - 1} 年 9–12 月（各校不同）`, year:nYear - 1, month:9, endMonth:12,
 title:`報讀 N 班（如有需要，${nYear} 年 9 月入學）`,
 desc:"N 班招收約 2 歲幼兒，不屬幼稚園教育計劃資助，須自費；唔讀 N 班亦可直接報 K1。",
 docs:"出世紙副本、針卡（免疫接種記錄）、住址證明、相片"},
-{when:`${k1 - 1} 年 9–11 月`, year:k1 - 1, month:9,
+{when:`${k1 - 1} 年 9–11 月`, year:k1 - 1, month:9, endMonth:11,
 title:"申請幼稚園入學註冊證",
 desc:"向教育局申請電子註冊證，係入讀參加計劃幼稚園 K1 的憑證，一人一證。",
 docs:"出世紙、家長身份證明、住址證明"},
-{when:`${k1 - 1} 年 9–12 月（各校不同）`, year:k1 - 1, month:9,
+{when:`${k1 - 1} 年 9–12 月（各校不同）`, year:k1 - 1, month:9, endMonth:12,
 title:`向心儀幼稚園報名 K1（${k1} 年 9 月入學）`,
 desc:"多數幼稚園秋天接受報名並安排親子面見；先用本站引導列短名單逐間查截止日期。",
 docs:"報名表、出世紙副本、針卡、住址證明、相片、報名費"},
@@ -3682,15 +3694,25 @@ desc:"按住址所屬校網選校：甲部可選任何校網，乙部選本校�
 desc:"到獲派小學註冊；如有需要可準備叩門。", docs:"派位結果、成績表（如叩門）"},
 {when:`${p1} 年 9 月`, year:p1, month:9, title:"入讀小一", desc:"展開小學階段，之後小五起呈分試。", docs:"校服、書包"}
 ];
+const todayDate = todayLocal(now);
 for (const st of steps){
 const start = new Date(st.year, st.month - 1, 1);
-const end = new Date(st.year, st.month + 2, 0);
-st.status = now > end? "past": (now >= new Date(st.year, st.month - 3, 1)? "now": "future");
-st.thisYear = st.year === now.getFullYear() && st.status!== "past";
+const end = new Date(st.year, st.endMonth || st.month, 0); /* 期間最後一日 */
+st.startDate = formatLocalDate(start);
+st.endDate = formatLocalDate(end);
+st.status = todayDate > end? "past": (today >= new Date(st.year, st.month - 3, 1)? "now": "future");
+st.expired = st.status === "past";
+st.thisYear = st.year === todayDate.getFullYear() && !st.expired;
 }
-const upcoming = steps.filter(x => x.status!== "past");
+/* 「今年要做」只列未來 12 個月內且未過期事項（進行中亦計） */
+const horizon = new Date(todayDate.getFullYear() + 1, todayDate.getMonth(), todayDate.getDate());
+const focus = steps.filter(x => !x.expired && parseLocalDate(x.startDate) <= horizon);
+const focusAllThisYear = focus.length > 0 && focus.every(x => x.year === todayDate.getFullYear());
+const upcoming = steps.filter(x => !x.expired);
 return {birth:b, k1Year:k1, nYear, p1Year:p1, steps,
 thisYear: steps.filter(x => x.thisYear),
+focus,
+focusTitle: focusAllThisYear? `今年要做（${todayDate.getFullYear()} 年）`: "未來 12 個月要做",
 next: upcoming[0] || null};
 }
 function addTasksDedup(items, child){
@@ -3714,14 +3736,14 @@ const box = $("#baby-timeline-result");
 const tl = buildTimeline(val);
 if (!tl){ box.innerHTML = `<p class="source-note">請先選擇寶寶出生日期。</p>`; return;}
 lastTimeline = tl;
-const focus = tl.thisYear.length? tl.thisYear: (tl.next? [tl.next]: []);
+const focus = tl.focus || [];
 const focusHtml = focus.length
-? `<div class="this-year">📌 今年要做：${focus.map(x => esc(x.title) + "（" + esc(x.when) + "）").join("；")}</div>`
-: `<div class="this-year">📌 時間軸步驟已全部過去，可到「我的」規劃下一階段。</div>`;
+? `<div class="this-year">📌 ${esc(tl.focusTitle)}：${focus.map(x => esc(x.title) + "（" + esc(x.when) + "）").join("；")}</div>`
+: `<div class="this-year">📌 未來 12 個月暫無時間軸事項${tl.next? "，下一件係「" + esc(tl.next.title) + "」（" + esc(tl.next.when) + "）": "，時間軸步驟已全部過去"}，可到「我的」規劃下一階段。</div>`;
 box.innerHTML = focusHtml
 + `<p class="source-note">預計：N 班 ${tl.nYear} 年 · K1 ${tl.k1Year} 年 9 月 · 小一 ${tl.p1Year} 年 9 月。日期按教育局年度慣例推算，正式日期以<a href="https://www.edb.gov.hk" target="_blank" rel="noopener noreferrer">教育局公布</a>為準。</p>`
 + `<ul class="timeline">${tl.steps.map(x => `<li class="${x.status}">
-<div class="when">${esc(x.when)}${x.thisYear? " · 今年": ""}</div>
+<div class="when">${esc(x.when)}${x.expired? ' · <span class="tag grey">已過期</span>': x.status === "now"? ' · <span class="tag orange">進行中／即將開始</span>': x.thisYear? " · 今年": ""}</div>
 <b>${esc(x.title)}</b><div>${esc(x.desc)}</div>
 <div class="docs">📎 準備文件：${esc(x.docs)}</div></li>`).join("")}</ul>`
 + `<div style="display:flex;gap:9px;flex-wrap:wrap">
@@ -3754,6 +3776,23 @@ toast(`已存入「${childDisplayName(child)}」檔案（只存這部裝置）�
 }
 /* ---------- 步驟式引導 ---------- */
 const wizard = {step:1, districts:new Set(), session:"", budget:"", lang:""};
+/* 引導計數與最終名單用同一套 filterSchools＋同一份篩選狀態（P0-4）：
+   applyWizard 會清除所有引導以外嘅殘留篩選，令顯示數量＝最終名單數量。 */
+function wizardFilterState(){
+return {q:"", districts:new Set(wizard.districts), schemeOnly:false,
+session:wizard.session, tuitionMax:wizard.budget, funding:"", gender:"",
+religion:"", level:"kindergarten", lang:wizard.lang, net:"", landmark:null};
+}
+function wizardCount(){
+if (!schoolsLoaded) return null;
+return filterSchools(wizardFilterState()).length;
+}
+function wizardCountHtml(){
+const n = wizardCount();
+return `<p class="source-note" id="wizard-count">${n === null
+? "學校數據載入中，載入後會顯示符合條件數量…"
+: `目前符合條件：<b>${n} 間幼稚園</b>（與最終名單同一篩選計算）`}</p>`;
+}
 function renderWizard(){
 const box = $("#wizard-box"); if (!box) return;
 const heads = ["1 地區接送", "2 半日／全日", "3 預算", "4 教學語言", "5 睇名單"];
@@ -3785,7 +3824,7 @@ ${wizard.session === "half-day"? "半日制": wizard.session === "full-day"? "�
 }
 box.innerHTML = `<div class="wizard-steps">${heads.map((h, i) =>
 `<span class="${wizard.step === i + 1? "active": ""}">${h}</span>`).join("")}</div>`
-+ body
++ wizardCountHtml() + body
 + `<div style="display:flex;gap:9px;margin-top:12px">
 ${wizard.step > 1? `<button class="btn small ghost" id="wizard-back">← 上一步</button>`: ""}
 ${wizard.step < 5? `<button class="btn small" id="wizard-next">下一步 →</button>
@@ -3804,19 +3843,30 @@ if (b) wizard.budget = b.value;
 const l = box.querySelector("input[name=wiz-lang]:checked");
 if (l) wizard.lang = l.value;
 };
+box.querySelectorAll("input[type=radio]").forEach(r =>
+r.addEventListener("change", () => { grab(); renderWizard(); }));
 $("#wizard-next")?.addEventListener("click", () => { grab(); wizard.step++; renderWizard();});
 $("#wizard-skip")?.addEventListener("click", () => { wizard.step++; renderWizard();});
 $("#wizard-back")?.addEventListener("click", () => { grab(); wizard.step--; renderWizard();});
 $("#wizard-apply")?.addEventListener("click", applyWizard);
 }
 function applyWizard(){
+/* 清除引導以外殘留篩選，令最終名單＝引導顯示數量（P0-4 修 70 對 76） */
+$("#school-search").value = "";
+$("#scheme-only").checked = false;
+$("#scheme-pill").classList.remove("active");
+$("#scheme-pill").setAttribute("aria-pressed", "false");
+$("#funding-filter").value = "";
+$("#gender-filter").value = "";
+$("#religion-filter").value = "";
+activeLandmark.school = null; showActiveFilter("school");
 selectedDistricts.school = new Set(wizard.districts);
 renderDistrictChips("school");
 $("#session-filter").value = wizard.session;
 $("#tuition-max").value = wizard.budget;
 langFilter = wizard.lang; netFilter = "";
 levelFilter = "kindergarten";
-$$("#level-chips.chip").forEach(c => c.classList.toggle("active", c.dataset.level === "kindergarten"));
+$$("#level-chips .chip").forEach(c => c.classList.toggle("active", c.dataset.level === "kindergarten"));
 schoolPage = 0; renderSchools(); showView("schools");
 toast("已按你的條件篩選幼稚園，可再用左邊篩選微調。");
 }
@@ -4069,7 +4119,7 @@ function applyGuideTasks(g){
     const blob = new Blob([JSON.stringify(backup, null, 2)], {type:"application/json"});
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = `child-profile-backup-${new Date().toISOString().slice(0,10)}.json`;
+    a.download = `child-profile-backup-${formatLocalDate(new Date())}.json`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
     toast(`已匯出全部 ${workspaceState.children.length} 個孩子的 .json 存檔，請自行妥善保管。`);
@@ -4386,7 +4436,7 @@ async function loadSchools(){
     if (!Array.isArray(list) || !list.length) throw new Error("schools empty");
     DATA.schools = list.map(mapSchool);
     schoolsLoaded = true;
-    renderSchools(); renderCompare(); updateTray(); renderDashboard(); renderMatchResults();
+    renderSchools(); renderCompare(); updateTray(); renderDashboard(); renderMatchResults(); renderWizard();
     if (pendingRouteDetail && pendingRouteDetail.type === "school"){
       const id = pendingRouteDetail.id; pendingRouteDetail = null;
       if (DATA.schools.some(x => x.id === id)) openDetail("school", id, {noPush:true});
