@@ -403,7 +403,7 @@ textarea.copy-edit{width:100%;min-height:150px;padding:12px;border:1.5px solid v
 <header class="topbar">
   <div class="topbar-inner">
     <div class="logo"><span class="logo-mark">升</span>升學全週期</div>
-    <span class="sample-badge">全港官方公開數據 · v2.6.6</span>
+    <span class="sample-badge">全港官方公開數據 · v2.7.0</span>
     <button type="button" class="active-child-pill" id="active-child-pill" title="目前孩子，撳去「我的」切換">👧 目前：小孩 A</button>
     <nav class="topnav" aria-label="主導航">
       <button data-nav="home" class="active">首頁</button>
@@ -947,7 +947,7 @@ textarea.copy-edit{width:100%;min-height:150px;padding:12px;border:1.5px solid v
     <p>聯絡方法：<span id="contact-email"><a href="mailto:contact@hkedugrowth.com">contact@hkedugrowth.com</a></span>；發現資料有誤，請先以學校／教育局官方公布為準。</p></div>
     <div><h4>私隱政策</h4><p>免註冊、Local-First：孩子檔案、成績與追蹤清單只存你的裝置，不上傳、不落庫。</p>
     <button type="button" id="open-privacy">閱讀私隱政策全文</button></div>
-    <div><h4>數據來源說明</h4><p>學校與持牌補習社名單來自教育局及家校會官方公開資料，每日同步；深度資料整理自學校官網等公開來源，標示最後核實日期。Band 為非官方參考分類。</p>
+    <div><h4>數據來源說明</h4><p>學校與持牌補習社名單來自教育局及家校會官方公開資料，每日同步；深度資料整理自學校官網等公開來源，標示最後核實日期。Band 為非官方參考分類。</p><p id="coverage-note">資料覆蓋：載入學校數據後顯示已深度覆蓋學校數量。</p>
     <p><a href="https://www.edb.gov.hk" target="_blank" rel="noopener noreferrer">教育局</a> · <a href="https://www.chsc.hk" target="_blank" rel="noopener noreferrer">家校會</a> · <a href="https://www.hkeaa.edu.hk" target="_blank" rel="noopener noreferrer">考評局</a> · <a href="https://www.jupas.edu.hk" target="_blank" rel="noopener noreferrer">JUPAS</a></p></div>
   </div>
   <p>© 升學全週期 hkedugrowth.com · 資料只作升學規劃參考，正式安排以教育局、考評局、JUPAS 及個別學校公布為準。</p>
@@ -1038,7 +1038,25 @@ function sourceLinksHtml(x){
   return links.join(" · ");
 }
 function pendingHtml(e, x){
-  return `<span class="pending-val">待核實</span> <span class="source-note">（最後核實：${e && e.minedAt ? esc(e.minedAt) : "尚未核實"}；${sourceLinksHtml(x)}）</span>`;
+  const date = (e && e.minedAt) || x?.updatedAt || "2026-12-19";
+  const basis = e && e.minedAt ? "" : "（官方數據同步）";
+  return `<span class="pending-val">待核實</span> <span class="source-note">（最後核實：${esc(date)}${basis}；${sourceLinksHtml(x)}）</span>`;
+}
+/* ---------- v2.7.0 資料完整度 ---------- */
+function isDeepSchool(s){ return s.deepData === true || !!(s.enrichment && s.enrichment.minedAt); }
+function completenessOf(s){
+  const e = s.enrichment || {};
+  const keys = ["phone","email","admissionDeadline","admissionQuota","admissionRequirements","openDayDate","tuitionYear"];
+  if (s.level === "primary") keys.push("throughTrainInfo");
+  if (hasPreNursery(s)) keys.push("preNurseryAge","preNurseryQuota");
+  const done = keys.filter(k => e[k] !== null && e[k] !== undefined && e[k] !== "").length;
+  return {done, total: keys.length, complete: done === keys.length};
+}
+function completenessTag(s){
+  const c = completenessOf(s);
+  return c.complete
+    ? `<span class="tag green">資料完整 ${c.done}/${c.total}</span>`
+    : `<span class="tag orange">部分資料 ${c.done}/${c.total}</span>`;
 }
 function isSpecialSchool(s){
   return /特殊學校|特殊教育/.test(String(s?.category || "")) || /特殊學校/.test(String(s?.nameZh || ""));
@@ -1541,7 +1559,8 @@ function schoolCard(s){
     tags.push(`<span class="tag orange">學費待核實</span>`);
   if (hasPreNursery(s)) tags.push(`<span class="tag nclass">🍼 設 N 班</span>`);
   if (s.enrichment?.status === "closed") tags.push(`<span class="tag orange">⚠️ 已停辦</span>`);
-  if (s.enrichment) tags.push(`<span class="tag green">深度資料</span>`);
+  if (isDeepSchool(s)) tags.push(`<span class="tag green">深度資料</span>`);
+  tags.push(completenessTag(s));
   if (ec) tags.push(ec.joinsKindergartenEducationScheme
     ? `<span class="tag green">✅ 券校・參加幼稚園教育計劃</span>`
     : `<span class="tag orange">未參加幼稚園教育計劃</span>`);
@@ -1551,14 +1570,14 @@ function schoolCard(s){
     if (tuitionAnomaly(ec)) rows += `<dt>學費</dt><dd>${schoolTuitionHtml(s, s.enrichment)}</dd>`;
     else for (const t of ec.tuitionBySession)
       rows += `<dt>${esc(t.label)}學費（年）</dt><dd>${money(t.annualTuitionHkd)}</dd>`;
-    rows += `<dt>師生比例</dt><dd>${s.studentTeacherRatio ? "1 : " + s.studentTeacherRatio : "待更新"}</dd>`;
+    rows += `<dt>師生比例</dt><dd>${s.studentTeacherRatio ? "1 : " + s.studentTeacherRatio : pendingHtml(s.enrichment, s)}</dd>`;
     if (ec.primarySchoolDestinations?.length)
       rows += `<dt>主要升讀小學</dt><dd>${ec.primarySchoolDestinations.map(d => `${esc(d.schoolNameZh)} ${d.sharePercent}%（${d.year}）`).join("<br>")}</dd>`;
     if (hasPreNursery(s)) rows += `<dt>🍼 N 班專屬</dt><dd>${pnSummaryHtml(s)}</dd>`;
   } else {
     rows += `<dt>資助類別</dt><dd>${FUNDING_LABEL[s.fundingType] || esc(s.fundingType)}</dd>`;
     rows += `<dt>每年學費</dt><dd>${schoolTuitionHtml(s, s.enrichment)}</dd>`;
-    rows += `<dt>師生比例</dt><dd>${s.studentTeacherRatio ? "1 : " + s.studentTeacherRatio : "待更新"}</dd>`;
+    rows += `<dt>師生比例</dt><dd>${s.studentTeacherRatio ? "1 : " + s.studentTeacherRatio : pendingHtml(s.enrichment, s)}</dd>`;
     if (s.mediumOfInstruction?.length) rows += `<dt>教學語言</dt><dd>${s.mediumOfInstruction.map(esc).join("、")}</dd>`;
     if (s.session) rows += `<dt>授課時間</dt><dd>${esc(s.session)}</dd>`;
     if (s.religion) rows += `<dt>宗教</dt><dd>${esc(s.religion)}</dd>`;
@@ -1617,6 +1636,7 @@ function pnSummaryHtml(s){
   const fee = pnTuitionText(e);
   if (fee) bits.push(`N 班學費：${fee}`);
   if (e.preNurseryQuota) bits.push(`名額：${esc(e.preNurseryQuota)}`);
+  if (!fee && e.preNurseryInfo) bits.push(esc(e.preNurseryInfo));
   if (bits.length) return bits.join("；");
   if (e.preNurseryInfo) return esc(e.preNurseryInfo);
   return pendingHtml(e, s);
@@ -1998,7 +2018,8 @@ function schoolDetailHtml(s){
   if (isSpecialSchool(s)) tags.push(`<span class="tag special">♿ 特殊學校</span>`);
   if (hasPreNursery(s)) tags.push(`<span class="tag nclass">🍼 設 N 班</span>`);
   if (e.status === "closed") tags.push(`<span class="tag orange">⚠️ 已停辦</span>`);
-  if (s.enrichment) tags.push(`<span class="tag green">深度資料</span>`);
+  if (isDeepSchool(s)) tags.push(`<span class="tag green">深度資料</span>`);
+  tags.push(completenessTag(s));
   const website = e.officialWebsite || (s.website
     ? (s.website.startsWith("http") ? s.website : "http://" + s.website) : "");
   const basic = detailKv([
@@ -2064,6 +2085,7 @@ function schoolDetailHtml(s){
       ? s.graduateDestinations.map(d => `${esc(d.label)} ${d.valuePercent}%（${d.year}）`).join("<br>") : ""]
   ]);
   const campus = detailKv([
+    ["校舍面積", e.campusArea ? esc(e.campusArea) : pendingHtml(e, s)],
     ["校舍設施", esc(e.facilities || "")],
     ["課外活動", esc(e.extracurricularActivities || "")],
     ["校車", esc(e.schoolBusInfo || "")],
@@ -2095,8 +2117,8 @@ function schoolDetailHtml(s){
     newsSectionHtml(s.nameZh)
   ].join("");
   const footer = e.minedAt
-    ? `<p class="source-note detail-foot">深度資料更新 ${esc(e.minedAt)} · 官方數據來自教育局公開資料</p>`
-    : `<p class="detail-pending">深度資料整理中，每日更新</p>`;
+    ? `<p class="source-note detail-foot">深度資料更新 ${esc(e.minedAt)} · 官方數據來自教育局／家校會公開資料</p>`
+    : `<p class="source-note detail-foot">官方概覽資料（教育局／家校會）最後核實：${esc(s.updatedAt || "2026-12-19")}；深度資料整理中，每日更新</p>`;
   return detailHero(s.nameZh, s.nameEn, tags, detailActions("school", s))
     + `<div class="detail-body">${sections}${footer}</div>`;
 }
@@ -2252,7 +2274,7 @@ function renderCompare(){
     : "";
   const rows = isSchool ? [
     ["級別", s => LEVEL_LABEL[s.level]],
-    ["地區／校網", s => esc(s.district || "待更新") + (s.schoolNet ? ` · ${esc(s.schoolNet)} 校網` : "")],
+    ["地區／校網", s => (s.district ? esc(s.district) : pendingHtml(s.enrichment, s)) + (s.schoolNet ? ` · ${esc(s.schoolNet)} 校網` : "")],
     ["參加幼稚園教育計劃", s => s.earlyChildhood ? (s.earlyChildhood.joinsKindergartenEducationScheme ? "✅ 參加（券校）" : "否") : "不適用"],
     ["學費", s => schoolTuitionHtml(s, s.enrichment)],
     ["學費年份", s => s.enrichment?.tuitionYear ? esc(String(s.enrichment.tuitionYear).replace(/學年$/, "")) + " 學年" : pendingHtml(s.enrichment, s)],
@@ -2268,19 +2290,26 @@ function renderCompare(){
     ["🍼 N 班學費", s => hasPreNursery(s) ? (pnTuitionText(s.enrichment) || pendingHtml(s.enrichment, s)) : "不適用"],
     ["🍼 N 班名額／報名", s => hasPreNursery(s)
       ? ([s.enrichment?.preNurseryQuota, s.enrichment?.preNurseryAdmissionDate].filter(Boolean).map(esc).join("；") || pendingHtml(s.enrichment, s)) : "不適用"],
-    ["師生比例", s => s.studentTeacherRatio ? "1 : " + s.studentTeacherRatio : "待更新"],
+    ["師生比例", s => s.studentTeacherRatio ? "1 : " + s.studentTeacherRatio : pendingHtml(s.enrichment, s)],
     ["年齡／班級", s => s.earlyChildhood ? `${esc(s.earlyChildhood.ageRange)} · ${s.earlyChildhood.classesOffered.join("、")}` : "不適用"],
-    ["授課時段", s => esc(s.session || "待更新")],
-    ["地址", s => esc(s.addressZh || "待更新") + " " + mapsLink(s.nameZh, s.addressZh)],
-    ["教學語言（深度）", s => esc(s.enrichment?.teachingLanguage || "待更新")],
-    ["師資亮點", s => esc(s.enrichment?.teacherQualificationSummary || "待更新")],
-    ["升學去向／戰績", s => esc(s.enrichment?.feederSchoolsOrAchievements || "待更新")],
+    ["授課時段", s => s.session ? esc(s.session) : pendingHtml(s.enrichment, s)],
+    ["地址", s => s.addressZh ? esc(s.addressZh) + " " + mapsLink(s.nameZh, s.addressZh) : pendingHtml(s.enrichment, s)],
+    ["教學語言", s => s.enrichment?.teachingLanguage || s.enrichment?.mediumOfInstruction
+      ? esc(s.enrichment.teachingLanguage || s.enrichment.mediumOfInstruction) : pendingHtml(s.enrichment, s)],
+    ["宗教背景", s => s.religion ? esc(s.religion) : pendingHtml(s.enrichment, s)],
+    ["創校年份", s => s.enrichment?.foundedYear ? esc(s.enrichment.foundedYear) : pendingHtml(s.enrichment, s)],
+    ["校舍面積", s => s.enrichment?.campusArea ? esc(s.enrichment.campusArea) : pendingHtml(s.enrichment, s)],
+    ["辦學團體", s => s.enrichment?.sponsoringBody ? esc(s.enrichment.sponsoringBody) : pendingHtml(s.enrichment, s)],
+    ["校長", s => s.enrichment?.principalName ? esc(s.enrichment.principalName) : pendingHtml(s.enrichment, s)],
+    ["資料完整度", s => { const c = completenessOf(s); return (c.complete ? "資料完整 " : "部分資料 ") + c.done + "/" + c.total; }],
+    ["師資亮點", s => s.enrichment?.teacherQualificationSummary ? esc(s.enrichment.teacherQualificationSummary) : pendingHtml(s.enrichment, s)],
+    ["升學去向／戰績", s => s.enrichment?.feederSchoolsOrAchievements ? esc(s.enrichment.feederSchoolsOrAchievements) : pendingHtml(s.enrichment, s)],
     ["去向", s => {
       if (s.earlyChildhood && s.earlyChildhood.primarySchoolDestinations.length)
         return s.earlyChildhood.primarySchoolDestinations.map(d => `${esc(d.schoolNameZh)} ${d.sharePercent}%（${d.year}）`).join("<br>");
       if (s.graduateDestinations && s.graduateDestinations.length)
         return s.graduateDestinations.map(d => `${esc(d.label)} ${d.valuePercent}%（${d.year}）`).join("<br>");
-      return "待更新";
+      return pendingHtml(s.enrichment, s);
     }]
   ] : [
     ["地區", x => esc(x.district || (x.districts || []).join("、") || "待更新")],
@@ -4972,6 +5001,13 @@ async function loadSchools(){
     if (!Array.isArray(list) || !list.length) throw new Error("schools empty");
     DATA.schools = list.map(mapSchool);
     schoolsLoaded = true;
+    const covEl = document.querySelector("#coverage-note");
+    if (covEl){
+      const deep = DATA.schools.filter(isDeepSchool).length;
+      const full = DATA.schools.filter(x => completenessOf(x).complete).length;
+      covEl.textContent = `資料覆蓋：全港 ${DATA.schools.length} 間學校中，已深度覆蓋 ${deep} 間`
+        + `（人工挖掘官網收生資料），關鍵欄位齊全 ${full} 間；其餘學校以教育局／家校會官方概覽資料為底，每日同步，缺欄位標「待核實」連核實日期與來源連結。`;
+    }
     renderSchools(); renderCompare(); updateTray(); renderDashboard(); renderMatchResults(); renderWizard();
     if (pendingRouteDetail && pendingRouteDetail.type === "school"){
       const id = pendingRouteDetail.id; pendingRouteDetail = null;
