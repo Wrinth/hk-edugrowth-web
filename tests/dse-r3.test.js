@@ -1,4 +1,4 @@
-/* v2.7.6 R3 驗收：示例分數與跨孩子沿用。
+/* v2.7.7 R3 驗收：示例分數與跨孩子沿用。
    新檔案呈分/DSE 無冒充預填、兩孩子互不影響、清空待輸入、
    示例標示出現/消失/恢復。用法：node tests/dse-r3.test.js */
 "use strict";
@@ -79,6 +79,6 @@ ok(tpl.includes("而家係示例分數，改成你嘅預計等級先可以存入
 /* 改分退出示例（標示消失）兩邊一致 */
 ok(tpl.includes("exitPrimaryExampleMode();") && tpl.includes("exitDseExampleMode();"),
   "改分退出示例模式");
-ok(tpl.includes("v2.7.6"), "徽章版本");
+ok(tpl.includes("v2.7.7"), "徽章版本");
 
 console.log(`R3 tests: ${checks} checks PASS`);

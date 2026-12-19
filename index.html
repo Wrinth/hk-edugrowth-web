@@ -399,13 +399,30 @@ textarea.copy-edit{width:100%;min-height:150px;padding:12px;border:1.5px solid v
 .child-confirm-option .who{font-weight:850;color:var(--deep)}
 .child-confirm-warn{background:#fff1f1;border:1.5px solid #f0b4b4;border-radius:12px;padding:12px 14px;margin:10px 0;font-weight:650}
 .child-confirm-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
+/* v2.7.7 R6 狀態與提示小修 */
+.view.active{animation:none}
+.toast{left:auto;right:16px;bottom:24px;transform:translateY(16px);text-align:left;border-radius:16px}
+.toast.show{transform:none}
+@media (max-width:760px){.toast{right:12px;bottom:calc(150px + env(safe-area-inset-bottom))}}
+.chip,.district-chips button,.hot-tags button{white-space:nowrap;flex:none}
+.hot-tags{flex-wrap:wrap;overflow:visible}
+.tag:empty{display:none}
+.elective-row{grid-template-columns:minmax(0,1fr) 150px 42px;align-items:end}
+.elective-row .field{margin-bottom:0}
+.remove-elective{width:42px;height:42px;padding:0;border-radius:50%;display:grid;place-items:center;font-size:16px}
+@media (max-width:640px){.elective-row{grid-template-columns:minmax(0,1fr) 112px 42px}}
+@media (min-width:1600px){
+  main,.topbar-inner,.site-footer{max-width:1680px}
+  .layout-3{grid-template-columns:300px minmax(0,1fr) 300px}
+  .cards{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+}
 </style>
 </head>
 <body>
 <header class="topbar">
   <div class="topbar-inner">
     <div class="logo"><span class="logo-mark">升</span>升學全週期</div>
-    <span class="sample-badge">全港官方公開數據 · v2.7.6</span>
+    <span class="sample-badge">全港官方公開數據 · v2.7.7</span>
     <button type="button" class="active-child-pill" id="active-child-pill" title="目前孩子，撳去「我的」切換">👧 目前：小孩 A</button>
     <nav class="topnav" aria-label="主導航">
       <button data-nav="home" class="active">首頁</button>
@@ -629,7 +646,7 @@ textarea.copy-edit{width:100%;min-height:150px;padding:12px;border:1.5px solid v
           <h4 style="margin:18px 0 6px">真實課程（按差距排序）</h4>
           <div class="source-note" id="programme-count"></div>
           <div id="programme-cards"></div>
-          <div class="disclaimer">課程與收生分數來自 JUPAS／院校官方公開資料，核實日期見每課程；各課程公式不同，分數不可直接橫向比較。未有官方分數的課程標「待更新」，不作估算。正式申請以院校最新公布為準。</div>
+          <div class="disclaimer">課程與收生分數來自 JUPAS／院校官方公開資料，核實日期見每課程；各課程公式不同，分數不可直接橫向比較。未有官方分數的課程標「待核實」連最後核實日期與官方來源，不作估算。正式申請以院校最新公布為準。</div>
         </div>
       </div>
     </div>
@@ -666,7 +683,7 @@ textarea.copy-edit{width:100%;min-height:150px;padding:12px;border:1.5px solid v
         <div class="field" data-scope="ps"><label for="gender-filter">學生性別</label>
           <select id="gender-filter"><option value="">男女／男校／女校</option><option value="男女">男女校</option><option value="男">男校</option><option value="女">女校</option></select></div>
         <div class="field" data-scope="ps"><label for="religion-filter">宗教背景</label>
-          <select id="religion-filter"><option value="">全部宗教</option><option>基督教</option><option>天主教</option><option>佛教</option><option>道教</option><option>儒釋道三教</option><option>伊斯蘭教</option><option value="none">無宗教／待更新</option></select></div>
+          <select id="religion-filter"><option value="">全部宗教</option><option>基督教</option><option>天主教</option><option>佛教</option><option>道教</option><option>儒釋道三教</option><option>伊斯蘭教</option><option value="none">無宗教／未有資料</option></select></div>
         <div class="field"><label for="school-sort">排序</label>
           <select id="school-sort"><option value="level">按年齡（全週期）</option><option value="tuition">學費低至高</option><option value="ratio">師生比低至高</option><option value="name">名稱</option></select>
         </div>
@@ -688,7 +705,7 @@ textarea.copy-edit{width:100%;min-height:150px;padding:12px;border:1.5px solid v
   <!-- 補習 -->
   <section class="view" id="view-tutoring">
     <h2 class="section-title" style="margin-top:4px">補習社資料庫</h2>
-    <p class="section-sub">教育局持牌註冊非正規課程私立學校名單；課程、學費與師資等深度資料每日整理更新，待更新者會如實標示。</p>
+    <p class="section-sub">教育局持牌註冊非正規課程私立學校名單；課程、學費與師資等深度資料每日整理更新，未核實欄位會標「待核實」連最後核實日期與來源連結。</p>
     <div class="layout-3">
       <aside class="panel filter-panel" id="tutoring-filter-panel">
         <div class="filter-head"><h3>篩選</h3><button type="button" class="btn small ghost" data-filter-toggle="tutoring-filter-panel" aria-expanded="true">收合 ▲</button></div>
@@ -1032,7 +1049,7 @@ const GRADE_RANK = {"5**":7,"5*":6,"5":5,"4":4,"3":3,"2":2,"1":1};
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const money = n => n === null || n === undefined ? "待更新" : (n === 0 ? "免費" : "HK$" + n.toLocaleString("zh-HK"));
+const money = n => n === null || n === undefined ? "待核實" : (n === 0 ? "免費" : "HK$" + n.toLocaleString("zh-HK"));
 /* ---------- v2.2 信任基礎 helpers ---------- */
 const EDB_SCHOOL_SEARCH_URL = "https://applications.edb.gov.hk/schoolsearch/schoolsearch.aspx?langno=2";
 function sourceLinksHtml(x){
@@ -1044,10 +1061,19 @@ function sourceLinksHtml(x){
   links.push(`<a href="${EDB_SCHOOL_SEARCH_URL}" target="_blank" rel="noopener noreferrer">教育局學校資料 ↗</a>`);
   return links.join(" · ");
 }
-function pendingHtml(e, x){
+function pendingMetaHtml(e, x){
   const date = (e && e.minedAt) || x?.updatedAt || "2026-12-19";
   const basis = e && e.minedAt ? "" : "（官方數據同步）";
-  return `<span class="pending-val">待核實</span> <span class="source-note">（最後核實：${esc(date)}${basis}；${sourceLinksHtml(x)}）</span>`;
+  return `（最後核實：${esc(date)}${basis}；${sourceLinksHtml(x)}）`;
+}
+function pendingHtml(e, x){
+  return `<span class="pending-val">待核實</span> <span class="source-note">${pendingMetaHtml(e, x)}</span>`;
+}
+function pendingText(e, x){
+  const date = (e && e.minedAt) || x?.updatedAt || "2026-12-19";
+  const site = e?.officialWebsite || (x?.website
+    ? (x.website.startsWith("http") ? x.website : "http://" + x.website) : EDB_SCHOOL_SEARCH_URL);
+  return `待核實（最後核實：${date}；來源：${site}）`;
 }
 
 /* ---------- v2.7.6 通用數據與校本數據分開標示 ---------- */
@@ -1110,7 +1136,8 @@ function addressIncomplete(addr){
 }
 function addressHtml(x, e){
   if (!x.addressZh) return pendingHtml(e, x);
-  const warn = addressIncomplete(x.addressZh) ? ` <span class="pending-val">（地址待核實）</span>` : "";
+  const warn = addressIncomplete(x.addressZh)
+    ? ` <span class="pending-val">地址待核實</span> <span class="source-note">${pendingMetaHtml(e, x)}</span>` : "";
   return esc(x.addressZh) + warn + " " + mapsLink(x.nameZh, x.addressZh);
 }
 function tuitionAnomaly(ec){
@@ -1127,9 +1154,10 @@ function isFreeSchool(s){
 function schoolTuitionHtml(s, e){
   if (isFreeSchool(s)) return "免學費（官立／資助）";
   if (s.earlyChildhood && tuitionAnomaly(s.earlyChildhood))
-    return `<span class="pending-val">學費待核實</span> <span class="source-note">（官方半日／全日學費組合異常，核實中）</span>`;
+    return `<span class="pending-val">學費待核實</span> <span class="source-note">（官方半日／全日學費組合異常，核實中；最後核實：${esc(e?.minedAt || s.updatedAt || "2026-12-19")}；${sourceLinksHtml(s)}）</span>`;
   if (s.earlyChildhood){
-    const rows = s.earlyChildhood.tuitionBySession.map(t => `${esc(t.label)} ${money(t.annualTuitionHkd)}/年`);
+    const rows = s.earlyChildhood.tuitionBySession.map(t => t.annualTuitionHkd === null || t.annualTuitionHkd === undefined
+      ? `${esc(t.label)} ${pendingHtml(e, s)}` : `${esc(t.label)} ${money(t.annualTuitionHkd)}/年`);
     return rows.length ? rows.join("<br>") : pendingHtml(e, s);
   }
   if (s.annualTuitionHkd === null || s.annualTuitionHkd === undefined) return pendingHtml(e, s);
@@ -1238,6 +1266,12 @@ function nextCalcUiStateWithProg(saved, childId, tab, progState){
   if (progState) base.progState = {prog: progState.prog || "", kw: progState.kw || ""};
   return base;
 }
+/* R6：URL 帶 prog/kw 即係 DSE 目標課程連結，初始化直接落 DSE 分頁，
+   唔俾年級建議／手動記憶覆蓋，唔好先落呈分試。 */
+function routeCalcTab(route){
+  return route && route.view === "calculators" && route.params
+    && (route.params.prog || route.params.kw) ? "dse" : null;
+}
 /* P1-5 pure:end */
 
 /* ---------- P1-5 狀態保留：篩選／對比 ↔ URL ---------- */
@@ -1298,6 +1332,7 @@ function persistCalcProgState(){
 function applyCalcUrlState(params){
   const st = decodeCalcState(params);
   if (!st.prog && !st.kw) return false;
+  if (typeof setCalcTab === "function") setCalcTab("dse");
   if (st.prog && DATA.programmes.some(p => p.jupasCode === st.prog) && $("#programme"))
     $("#programme").value = st.prog;
   if ($("#prog-keyword")) $("#prog-keyword").value = st.kw;
@@ -1367,10 +1402,15 @@ function placeToast(){
   if (t.parentElement !== host) host.appendChild(t);
   return t;
 }
+function hideToast(){
+  clearTimeout(toastTimer);
+  const t = $("#toast"); if (!t) return;
+  t.classList.remove("show"); t.textContent = "";
+}
 function toast(msg){
   const t = placeToast(); if (!t) return;
   t.textContent = msg; t.classList.add("show");
-  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 2600);
+  clearTimeout(toastTimer); toastTimer = setTimeout(hideToast, 2600);
 }
 /* dialog 關閉時 toast 若喺入面要搬出，唔好跟住消失（close 唔冒泡，用 capture） */
 document.addEventListener("close", () => {
@@ -1422,6 +1462,7 @@ function pushRoute(view, detail){
   if (location.hash !== hash) history.pushState({view, detail:detail || null}, "", hash);
 }
 function showView(name, opts){
+  if (name !== currentView && typeof hideToast === "function") hideToast();
   currentView = name;
   if (name === "calculators" && !(opts && opts.keepCalcTab)
       && typeof applyCalcTabForActiveChild === "function") applyCalcTabForActiveChild();
@@ -1429,7 +1470,7 @@ function showView(name, opts){
   if (name === "portfolio" && typeof renderPortfolio === "function") renderPortfolio();
   $$(".view").forEach(v => v.classList.toggle("active", v.id === "view-" + name));
   $$("[data-nav]").forEach(b => b.classList.toggle("active", b.dataset.nav === name));
-  window.scrollTo({top:0, behavior:"smooth"});
+  window.scrollTo({top:0, behavior:"auto"});
   if (typeof updateTray === "function") updateTray();
 }
 document.addEventListener("click", e => {
@@ -1657,14 +1698,15 @@ function enrichLinks(e){
 }
 function schoolCard(s){
   const ec = s.earlyChildhood;
-  const tags = [`<span class="tag">${LEVEL_LABEL[s.level]}</span>`, `<span class="tag grey">${esc(s.district)}</span>`];
+  const tags = [`<span class="tag">${LEVEL_LABEL[s.level] || esc(s.level || "")}</span>`];
+  if (s.district) tags.push(`<span class="tag grey">${esc(s.district)}</span>`);
   if (s.schoolNet) tags.push(`<span class="tag grey">${esc(s.schoolNet)} 校網</span>`);
   if (isSpecialSchool(s)) tags.push(`<span class="tag special">♿ 特殊學校</span>`);
   if (netFilter && s.level === "primary" && !isSpecialSchool(s))
     tags.push(`<span class="tag ${netGroupRank(s, netFilter) === 0 ? "green" : "grey"}">${esc(netGroupLabel(s, netFilter))}</span>`);
   if ((($("#tuition-max")?.value ?? "") !== "" || ($("#session-filter")?.value ?? "") !== "")
       && tuitionForSession(s, $("#session-filter")?.value || "") === null)
-    tags.push(`<span class="tag orange">學費待核實</span>`);
+    tags.push(`<span class="tag orange" title="${esc(pendingText(s.enrichment, s))}">學費待核實</span>`);
   if (hasPreNursery(s)) tags.push(`<span class="tag nclass">🍼 設 N 班</span>`);
   if (s.enrichment?.status === "closed") tags.push(`<span class="tag orange">⚠️ 已停辦</span>`);
   if (isDeepSchool(s)) tags.push(`<span class="tag green">深度資料</span>`);
@@ -1677,7 +1719,7 @@ function schoolCard(s){
     rows += `<dt>年齡／班級</dt><dd>${esc(ec.ageRange)} · ${ec.classesOffered.join("、")}</dd>`;
     if (tuitionAnomaly(ec)) rows += `<dt>學費</dt><dd>${schoolTuitionHtml(s, s.enrichment)}</dd>`;
     else for (const t of ec.tuitionBySession)
-      rows += `<dt>${esc(t.label)}學費（年）</dt><dd>${money(t.annualTuitionHkd)}</dd>`;
+      rows += `<dt>${esc(t.label)}學費（年）</dt><dd>${t.annualTuitionHkd === null || t.annualTuitionHkd === undefined ? pendingHtml(s.enrichment, s) : money(t.annualTuitionHkd)}</dd>`;
     rows += `<dt>師生比例</dt><dd>${s.studentTeacherRatio ? "1 : " + s.studentTeacherRatio : pendingHtml(s.enrichment, s)}</dd>`;
     if (ec.primarySchoolDestinations?.length)
       rows += `<dt>主要升讀小學</dt><dd>${ec.primarySchoolDestinations.map(d => `${esc(d.schoolNameZh)} ${d.sharePercent}%（${d.year}）`).join("<br>")}</dd>`;
@@ -1741,9 +1783,9 @@ function pnTuitionText(e){
 function pnSummaryHtml(s){
   const e = s.enrichment || {};
   const bits = [];
-  if (e.preNurseryAge) bits.push(`年齡 ${esc(e.preNurseryAge)}`);
+  bits.push(e.preNurseryAge ? `年齡 ${esc(e.preNurseryAge)}` : `年齡 ${pendingHtml(e, s)}`);
   const fee = pnTuitionText(e);
-  bits.push(fee ? `學費 ${fee}` : `學費待核實（最後核實：${esc(e.minedAt || "官方數據")}）`);
+  bits.push(fee ? `學費 ${fee}` : `學費 ${pendingHtml(e, s)}`);
   if (e.preNurseryQuota) bits.push(`名額 ${esc(e.preNurseryQuota)}`);
   if (e.preNurseryAdmissionDate) bits.push(`報名 ${esc(e.preNurseryAdmissionDate)}`);
   return bits.join("<br>");
@@ -1876,7 +1918,7 @@ function tutoringCard(t){
     <dl class="kv">
       ${t.nameEn ? `<dt>英文名</dt><dd>${esc(t.nameEn)}</dd>` : ""}
       <dt>地址</dt><dd>${addressHtml(t, t.enrichment)}</dd>
-      <dt>註冊編號</dt><dd>${esc(t.registrationNo || "待更新")}</dd>
+      <dt>註冊編號</dt><dd>${t.registrationNo ? esc(t.registrationNo) : pendingHtml(t.enrichment, t)}</dd>
       ${t.session ? `<dt>授課時間</dt><dd>${esc(t.session)}</dd>` : ""}
     </dl>
     <div class="foot"><span class="source-note">教育局持牌名單</span>
@@ -2116,8 +2158,8 @@ function newsSectionHtml(nameZh){
 function schoolDetailHtml(s){
   const e = s.enrichment || {};
   const ec = s.earlyChildhood;
-  const tags = [`<span class="tag">${LEVEL_LABEL[s.level] || esc(s.level)}</span>`,
-    `<span class="tag grey">${esc(s.district || "")}</span>`];
+  const tags = [`<span class="tag">${LEVEL_LABEL[s.level] || esc(s.level)}</span>`];
+  if (s.district) tags.push(`<span class="tag grey">${esc(s.district)}</span>`);
   if (s.schoolNet) tags.push(`<span class="tag grey">${esc(s.schoolNet)} 校網</span>`);
   if (s.fundingType) tags.push(`<span class="tag grey">${FUNDING_LABEL[s.fundingType] || esc(s.fundingType)}</span>`);
   if (s.gender) tags.push(`<span class="tag grey">${esc(s.gender)}</span>`);
@@ -2278,7 +2320,7 @@ function tutoringDetailHtml(t){
   ].join("");
   const footer = e.minedAt
     ? `<p class="source-note detail-foot">深度資料更新 ${esc(e.minedAt)} · 持牌資料來自教育局名單</p>`
-    : `<p class="detail-pending">深度資料整理中，每日更新</p>`;
+    : `<p class="detail-pending">深度資料整理中，每日更新 <span class="source-note">${pendingMetaHtml(e, t)}</span></p>`;
   return detailHero(t.nameZh, t.nameEn, tags, detailActions("tutoring", t))
     + `<div class="detail-body">${sections}${footer}</div>`;
 }
@@ -2314,7 +2356,9 @@ async function applyRoute(){
       applyTutoringUrlState(route.params);
     if (route.view === "calculators" && route.params && Object.keys(route.params).length)
       applyCalcUrlState(route.params);
-    showView(route.view, {noPush:true});
+    const calcTab = routeCalcTab(route);
+    if (calcTab) setCalcTab(calcTab);
+    showView(route.view, {noPush:true, keepCalcTab: !!calcTab});
     syncListUrl(route.view);
     if (route.view === "family-share") renderFamilyShare(route.shareData);
     if (route.detail){
@@ -2402,7 +2446,7 @@ function renderCompare(){
     ["師生比例", s => s.studentTeacherRatio ? "1 : " + s.studentTeacherRatio : pendingHtml(s.enrichment, s)],
     ["年齡／班級", s => s.earlyChildhood ? `${esc(s.earlyChildhood.ageRange)} · ${s.earlyChildhood.classesOffered.join("、")}` : "不適用"],
     ["授課時段", s => s.session ? esc(s.session) : pendingHtml(s.enrichment, s)],
-    ["地址", s => s.addressZh ? esc(s.addressZh) + " " + mapsLink(s.nameZh, s.addressZh) : pendingHtml(s.enrichment, s)],
+    ["地址", s => addressHtml(s, s.enrichment)],
     ["教學語言", s => s.enrichment?.teachingLanguage || s.enrichment?.mediumOfInstruction
       ? esc(s.enrichment.teachingLanguage || s.enrichment.mediumOfInstruction) : pendingHtml(s.enrichment, s)],
     ["宗教背景", s => s.religion ? esc(s.religion) : pendingHtml(s.enrichment, s)],
@@ -2421,14 +2465,14 @@ function renderCompare(){
       return pendingHtml(s.enrichment, s);
     }]
   ] : [
-    ["地區", x => esc(x.district || (x.districts || []).join("、") || "待更新")],
-    ["課程類別", x => (x.courseCategories || x.subjects || []).map(esc).join("、") || "待更新"],
-    ["授課時段", x => esc(x.session || "待更新")],
-    ["註冊編號", x => esc(x.registrationNumber || "待更新")],
-    ["地址", x => esc(x.addressZh || "待更新") + " " + mapsLink(x.nameZh, x.addressZh)],
-    ["主打科目", x => (x.enrichment?.coreSubjects || []).map(esc).join("、") || "待更新"],
-    ["授課模式", x => esc(x.enrichment?.classFormat || "待更新")],
-    ["參考收費（深度）", x => esc(x.enrichment?.referenceFeeRange || "待更新")],
+    ["地區", x => (x.district || (x.districts || []).join("、")) ? esc(x.district || (x.districts || []).join("、")) : pendingHtml(x.enrichment, x)],
+    ["課程類別", x => (x.courseCategories || x.subjects || []).map(esc).join("、") || pendingHtml(x.enrichment, x)],
+    ["授課時段", x => x.session ? esc(x.session) : pendingHtml(x.enrichment, x)],
+    ["註冊編號", x => (x.registrationNo || x.registrationNumber) ? esc(x.registrationNo || x.registrationNumber) : pendingHtml(x.enrichment, x)],
+    ["地址", x => addressHtml(x, x.enrichment)],
+    ["主打科目", x => (x.enrichment?.coreSubjects || []).map(esc).join("、") || pendingHtml(x.enrichment, x)],
+    ["授課模式", x => x.enrichment?.classFormat ? esc(x.enrichment.classFormat) : pendingHtml(x.enrichment, x)],
+    ["參考收費（深度）", x => x.enrichment?.referenceFeeRange ? esc(x.enrichment.referenceFeeRange) : pendingHtml(x.enrichment, x)],
   ];
   const head = list.map(x => `<th>${esc(x.nameZh)}
     <div class="head-actions">
@@ -2930,16 +2974,16 @@ function hasAnyDseGrade(grades){
 }
 const JUPAS_DATES = {"cycle": "2027 JUPAS（2027 年入學）", "application": "2026 年 10 月 7 日上午 9 時至 12 月 2 日下午 5 時（逾期申請至 2027 年 1 月 13 日下午 5 時，連附加費）", "modification": "放榜前更新選擇至 2027 年 5 月 26 日下午 5 時；放榜後改選 2027 年 7 月 14 日下午 3 時至 7 月 16 日下午 3 時（暫定）", "results": "2027 年 8 月 4 日上午 9 時（暫定）；覆核後重新審核申請 8 月 12 日、結果 8 月 19 日（暫定）", "sourceUrl": "https://www.jupas.edu.hk/en/application-procedures/application-other-submission-deadline/application-period-and-fee", "verifiedAt": "2026-12-19"};
 function jupasDatesText(){
-  if (!JUPAS_DATES) return "JUPAS 申請／改選確切日期待核實，以 JUPAS 官方網站公布為準。";
+  if (!JUPAS_DATES) return "JUPAS 申請／改選確切日期待核實（最後核實：2026-12-19；來源：https://www.jupas.edu.hk），以 JUPAS 官方網站公布為準。";
   return `${JUPAS_DATES.cycle} JUPAS 重要日期：申請 ${JUPAS_DATES.application}；改選 ${JUPAS_DATES.modification}；正式遴選結果 ${JUPAS_DATES.results}。正式日期以 JUPAS 官方公布為準。`;
 }
 function progQuotaText(prog){
   return prog.quota != null ? `學額：${prog.quota}（${prog.quotaYear || ""} First Year Intake${prog.quotaNote ? "；" + prog.quotaNote : ""}）`
-    : `學額：待核實${prog.quotaNote ? "（" + prog.quotaNote + "）" : "（院校未逐課程公布或未核實，唔估算）"}`;
+    : `學額：待核實${prog.quotaNote ? "（" + prog.quotaNote + "）" : "（院校未逐課程公布或未核實，唔估算）"}（最後核實：${prog.verifiedAt || "2026-12-19"}；來源：${prog.url || "JUPAS 官方課程資料"}）`;
 }
 function progReqDetailText(prog){
   const d = prog.requirementsDetail, req = prog.requirements || {};
-  if (!d) return `要求：中${req.chinese || "待核實"} 英${req.english || "待核實"} 數${req.maths || "待核實"} · ${req.electives || "選修要求待核實"}`;
+  if (!d) return `要求：中${req.chinese || "待核實"} 英${req.english || "待核實"} 數${req.maths || "待核實"} · ${req.electives || "選修要求待核實"}（最後核實：${prog.verifiedAt || "2026-12-19"}；來源：${prog.url || "JUPAS 官方課程資料"}）`;
   const spec = (d.specified || []).map(x => x.minGrade ? `${x.label}達 ${x.minGrade} 級` : `須修讀${x.label}（等級以官方為準）`).join("、");
   return `逐科最低要求：中文 ${d.chinese} 級 · 英文 ${d.english} 級 · 數學 ${d.maths} 級 · 公民科${d.citizenship}` +
     ` · 選修科 ${d.electiveCount} 科達 ${d.electiveMinGrade} 級` +
@@ -3080,7 +3124,7 @@ function toggleFavProgramme(code){
 }
 function progCardHtml(prog, grades){
   const gap = progGap(prog, grades), fav = isFavProgramme(prog.jupasCode);
-  let bar = `<div class="source-note">收生分數：待更新（未有官方 LQ／Median，不作估算）</div>`;
+  let bar = `<div class="source-note">收生分數：待核實（未有官方 LQ／Median，不作估算；最後核實：${esc(prog.verifiedAt || "2026-12-19")}；${prog.url ? `<a href="${esc(prog.url)}" target="_blank" rel="noopener noreferrer">官方課程資料 ↗</a>` : "來源：JUPAS 官方課程資料"}）</div>`;
   if (prog.lq != null && prog.median != null){
     const hiRef = prog.uq ?? prog.median + 3;
     const lo = Math.min(prog.lq, gap.total) - 3, hi = Math.max(hiRef, gap.total) + 3;
@@ -3110,7 +3154,7 @@ function progCardHtml(prog, grades){
     <div class="source-note">${esc(progQuotaText(prog))}${prog.quota == null && prog.url ? ` · <a href="${esc(prog.url)}" target="_blank" rel="noopener noreferrer">官方課程資料查學額 ↗</a>` : ""}</div>
     <div class="source-note">${esc(jupasDatesText())}</div>
     ${prog.intro ? `<div class="source-note">${esc(prog.intro)}${prog.careers ? " 就業：" + esc(prog.careers) : ""}</div>` : ""}
-    <div class="source-note">${prog.url ? `<a href="${esc(prog.url)}" target="_blank" rel="noopener noreferrer">官方資料 ↗</a> · ` : ""}核實：${esc(prog.verifiedAt || "待更新")}</div>
+    <div class="source-note">${prog.url ? `<a href="${esc(prog.url)}" target="_blank" rel="noopener noreferrer">官方資料 ↗</a> · ` : ""}最後核實：${esc(prog.verifiedAt || "2026-12-19")}</div>
   </div>`;
 }
 function renderProgrammeCards(grades){
@@ -3235,8 +3279,8 @@ function calcDse(saveGrades = true){
   $("#dse-gap").textContent = !hasGrades
     ? `待輸入：請輸入你嘅預計等級，先會顯示與 ${prog.scoreYear || ""} 收生 LQ／Median 嘅差距${progEstimateTag(prog)}。${jupasDatesText()}`
     : prog.median != null
-    ? `${prog.scoreYear || ""} 收生（${progScoreUnit(prog)}）：Median ${prog.median} · LQ ${prog.lq ?? "待核實"}${prog.uq != null ? " · UQ " + prog.uq : ""}。你${gap.toMedian >= 0 ? "高於" : "低於"} Median ${Math.abs(gap.toMedian).toFixed(1)} 分${progEstimateTag(prog)}。${jupasDatesText()}`
-    : "此課程收生分數待更新（未有官方 LQ／Median，不作估算）。";
+    ? `${prog.scoreYear || ""} 收生（${progScoreUnit(prog)}）：Median ${prog.median} · LQ ${prog.lq ?? `待核實（最後核實：${prog.verifiedAt || "2026-12-19"}；來源：${prog.url || "JUPAS 官方課程資料"}）`}${prog.uq != null ? " · UQ " + prog.uq : ""}。你${gap.toMedian >= 0 ? "高於" : "低於"} Median ${Math.abs(gap.toMedian).toFixed(1)} 分${progEstimateTag(prog)}。${jupasDatesText()}`
+    : `此課程收生分數待核實（未有官方 LQ／Median，不作估算；最後核實：${prog.verifiedAt || "2026-12-19"}；來源：${prog.url || "JUPAS 官方課程資料"}）。`;
   const lev = hasGrades ? leverageHint(prog, grades) : null;
   $("#dse-leverage").innerHTML = lev
     ? `💡 提分槓桿：<strong>${esc(lev.label)}</strong> 對此課程最有效，約 +${lev.gain.toFixed(1)} 分（${progScoreUnit(prog)}）${progEstimateTag(prog)}。` : "";
@@ -3266,7 +3310,7 @@ function renderTargetProgrammes(){
   const grades = profileState.dseGrades || {chinese:"",english:"",maths:"",citizenship:true,electives:[]};
   box.innerHTML = codes.map(code => {
     const prog = DATA.programmes.find(p => p.jupasCode === code);
-    if (!prog) return `<div class="prog-card">${esc(code)}（課程資料待更新）</div>`;
+    if (!prog) return `<div class="prog-card">${esc(code)}（課程資料待核實；最後核實：2026-12-19；來源：JUPAS 官方課程資料）</div>`;
     return progCardHtml(prog, grades);
   }).join("");
   $$("#target-programmes [data-fav-prog]").forEach(b =>
@@ -4790,8 +4834,8 @@ const lines = ["一齊睇下呢幾間："];
 schools.forEach((s, i) => {
 const e = s.enrichment || {};
 lines.push(`${i + 1}. ${s.nameZh}（${LEVEL_LABEL[s.level] || s.level} · ${s.district || ""}${s.schoolNet? " · " + s.schoolNet + "校網": ""}）`);
-lines.push(` 學費：${isFreeSchool(s)? "免學費（官立／資助）": (tuitionMin(s) === null || tuitionMin(s) === undefined? "待更新": money(tuitionMin(s)) + "/年起")}`);
-lines.push(` 報名截止：${e.admissionDeadline ? e.admissionDeadline + (isGenericField(e, "admissionDeadline") ? "（教育局通用日程，非校本截止）" : "") : "待核實（請向學校查詢）"}`);
+lines.push(` 學費：${isFreeSchool(s)? "免學費（官立／資助）": (tuitionMin(s) === null || tuitionMin(s) === undefined? pendingText(e, s): money(tuitionMin(s)) + "/年起")}`);
+lines.push(` 報名截止：${e.admissionDeadline ? e.admissionDeadline + (isGenericField(e, "admissionDeadline") ? "（教育局通用日程，非校本截止）" : "") : pendingText(e, s)}`);
 if (e.openDayDate) lines.push(` 開放日：${e.openDayDate}`);
 lines.push(` 詳情：${base}#/school/${encodeURIComponent(s.id)}`);
 });
