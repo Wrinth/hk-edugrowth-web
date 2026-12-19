@@ -2,7 +2,7 @@
 """由後端官方公開數據生成靜態 SEO 頁面：地區×級別、校網。"""
 import json, pathlib, urllib.request, html
 ROOT = pathlib.Path(__file__).resolve().parent
-BASE = "https://hk-edugrowth-web.pages.dev"
+BASE = "https://hkedugrowth.com"
 API = "https://hk-education-backend.a1yh3wkcz9kb6.ap-southeast-1.cs.amazonlightsail.com/api/v1/public/schools"
 schools = json.load(urllib.request.urlopen(API, timeout=60))["data"]
 LEVEL = {"kindergarten":"幼稚園","primary":"小學","secondary":"中學"}
