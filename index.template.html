@@ -401,7 +401,7 @@ textarea.copy-edit{width:100%;min-height:150px;padding:12px;border:1.5px solid v
 <header class="topbar">
   <div class="topbar-inner">
     <div class="logo"><span class="logo-mark">升</span>升學全週期</div>
-    <span class="sample-badge">全港官方公開數據 · v2.6.4</span>
+    <span class="sample-badge">全港官方公開數據 · v2.6.5</span>
     <button type="button" class="active-child-pill" id="active-child-pill" title="目前孩子，撳去「我的」切換">👧 目前：小孩 A</button>
     <nav class="topnav" aria-label="主導航">
       <button data-nav="home" class="active">首頁</button>
@@ -1081,26 +1081,167 @@ function stageMatchesSchool(childStage, schoolLevel){
   if (childStage === "secondary") return schoolLevel === "secondary";
   return true;
 }
+/* P1-5 pure:start 狀態保留（URL 編解碼／算分分頁解析，純函數可獨立測試） */
+function parseHashParams(query){
+  const out = {};
+  String(query || "").split("&").forEach(pair => {
+    if (!pair) return;
+    const i = pair.indexOf("=");
+    const k = i >= 0 ? pair.slice(0, i) : pair;
+    const v = i >= 0 ? pair.slice(i + 1) : "";
+    try { out[decodeURIComponent(k)] = decodeURIComponent(v); }
+    catch(e){ out[k] = v; }
+  });
+  return out;
+}
 function parseRoute(hash){
   const raw = String(hash || "");
   const q = raw.indexOf("?");
   const query = q >= 0 ? raw.slice(q + 1) : "";
   const h = (q >= 0 ? raw.slice(0, q) : raw).replace(/^#\/?/, "");
   const parts = h.split("/").filter(Boolean).map(x => { try { return decodeURIComponent(x); } catch(e){ return x; } });
-  if (!parts.length) return {view:"home"};
-  if (parts[0] === "school" && parts[1]) return {view:"schools", detail:{type:"school", id:parts[1]}};
-  if (parts[0] === "tutoring" && parts[1]) return {view:"tutoring", detail:{type:"tutoring", id:parts[1]}};
+  if (!parts.length) return {view:"home", params:{}};
+  if (parts[0] === "school" && parts[1]) return {view:"schools", detail:{type:"school", id:parts[1]}, params:{}};
+  if (parts[0] === "tutoring" && parts[1]) return {view:"tutoring", detail:{type:"tutoring", id:parts[1]}, params:{}};
   if (parts[0] === "family-share"){
     const m = /(?:^|&)d=([^&]+)/.exec(query);
-    return {view:"family-share", shareData: m ? decodeURIComponent(m[1]) : ""};
+    return {view:"family-share", shareData: m ? decodeURIComponent(m[1]) : "", params:{}};
   }
   const views = {home:"home", calculators:"calculators", calculator:"calculators",
     schools:"schools", tutoring:"tutoring", mine:"mine"};
-  return {view: views[parts[0]] || "home"};
+  return {view: views[parts[0]] || "home", params: parseHashParams(query)};
 }
 function routeHash(view, detail){
   if (detail) return "#/" + detail.type + "/" + encodeURIComponent(detail.id);
   return "#/" + view;
+}
+/* 篩選＋對比寫入 hash query：#/schools?level=primary&district=沙田區&compare=id1,id2
+   只寫非預設值，令一般連結保持乾淨；舊連結（無參數／#/school/id）完全相容。 */
+function encodeListHash(view, state){
+  const pairs = [];
+  Object.entries(state || {}).forEach(([k, v]) => {
+    if (v === "" || v === null || v === undefined || v === false) return;
+    if (Array.isArray(v)){
+      if (!v.length) return;
+      pairs.push(k + "=" + v.map(x => encodeURIComponent(x)).join(","));
+    } else if (v === true) pairs.push(k + "=1");
+    else pairs.push(k + "=" + encodeURIComponent(String(v)));
+  });
+  return "#/" + view + (pairs.length ? "?" + pairs.join("&") : "");
+}
+function decodeListState(params){
+  const p = params || {};
+  const list = v => String(v || "").split(",").map(x => x.trim()).filter(Boolean);
+  return {
+    q: p.q || "", level: p.level || "", districts: list(p.district),
+    scheme: p.scheme === "1", session: p.session || "", tuition: p.tuition ?? "",
+    unknown: p.unknown === "1", funding: p.funding || "", gender: p.gender || "",
+    religion: p.religion || "", sort: p.sort || "", nclass: p.nclass === "1",
+    lang: p.lang || "", net: p.net || "", netDistrict: p.netDistrict || "",
+    subject: p.subject || "", landmark: p.lm || "",
+    compare: [...new Set(list(p.compare))].slice(0, 3),
+    page: Math.max(0, parseInt(p.page, 10) || 0)
+  };
+}
+/* 算分分頁優先級：該孩子手動揀過嘅分頁（重載保留）＞年級建議（P0-1：
+   小五/小六呈分、中四至中六 DSE）＞上次用過嘅分頁。換孩子時若該孩子
+   未手動揀過，按其年級建議，唔會被上一位孩子嘅選擇帶偏。 */
+function resolveCalcTab(saved, childId, gradeTab){
+  const valid = t => (t === "primary" || t === "dse") ? t : null;
+  const mine = saved && saved.byChild ? valid(saved.byChild[childId]) : null;
+  if (mine) return mine;
+  if (valid(gradeTab)) return gradeTab;
+  return saved ? valid(saved.lastTab) : null;
+}
+function nextCalcUiState(saved, childId, tab){
+  const byChild = {...((saved && saved.byChild) || {})};
+  if (childId && (tab === "primary" || tab === "dse")) byChild[childId] = tab;
+  return {byChild, lastTab: tab, lastChildId: childId || ""};
+}
+/* P1-5 pure:end */
+
+/* ---------- P1-5 狀態保留：篩選／對比 ↔ URL ---------- */
+function collectSchoolUrlState(){
+  const sort = $("#school-sort")?.value || "level";
+  return {
+    q: $("#school-search")?.value.trim() || "",
+    level: levelFilter,
+    district: [...selectedDistricts.school],
+    scheme: !!$("#scheme-only")?.checked,
+    session: $("#session-filter")?.value || "",
+    tuition: $("#tuition-max")?.value ?? "",
+    unknown: !!$("#tuition-include-unknown")?.checked,
+    funding: $("#funding-filter")?.value || "",
+    gender: $("#gender-filter")?.value || "",
+    religion: $("#religion-filter")?.value || "",
+    sort: sort === "level" ? "" : sort,
+    nclass: !!$("#nclass-only")?.checked,
+    lang: langFilter, net: netFilter, netDistrict: netDistrictFilter,
+    lm: activeLandmark.school?.name || "",
+    compare: [...compare.school],
+    page: schoolPage > 0 ? schoolPage : ""
+  };
+}
+function collectTutoringUrlState(){
+  return {
+    q: $("#tutoring-search")?.value.trim() || "",
+    district: [...selectedDistricts.tutoring],
+    subject: $("#tutoring-subject")?.value || "",
+    lm: activeLandmark.tutoring?.name || "",
+    compare: [...compare.tutoring]
+  };
+}
+function listStateHash(view){
+  if (view === "schools") return encodeListHash("schools", collectSchoolUrlState());
+  if (view === "tutoring") return encodeListHash("tutoring", collectTutoringUrlState());
+  return routeHash(view);
+}
+/* 篩選／對比變更即 replaceState 更新 URL（唔塞瀏覽歷史），
+   分享或重載即保留；詳情頁開啟時唔覆寫 #/school/id 直達連結。 */
+function syncListUrl(view){
+  if (currentView !== view) return;
+  if (parseRoute(location.hash).detail) return;
+  const hash = listStateHash(view);
+  if (location.hash !== hash) history.replaceState({view}, "", hash);
+}
+function applySchoolUrlState(params){
+  const st = decodeListState(params);
+  $("#school-search").value = st.q;
+  levelFilter = st.level;
+  $$("#level-chips .chip").forEach(c => c.classList.toggle("active", c.dataset.level === st.level));
+  selectedDistricts.school = new Set(st.districts);
+  renderDistrictChips("school");
+  $("#scheme-only").checked = st.scheme;
+  $("#scheme-pill").classList.toggle("active", st.scheme);
+  $("#scheme-pill").setAttribute("aria-pressed", String(st.scheme));
+  $("#session-filter").value = st.session;
+  $("#tuition-max").value = st.tuition;
+  $("#tuition-include-unknown").checked = st.unknown;
+  $("#funding-filter").value = st.funding;
+  $("#gender-filter").value = st.gender;
+  $("#religion-filter").value = st.religion;
+  $("#school-sort").value = st.sort || "level";
+  $("#nclass-only").checked = st.nclass;
+  langFilter = st.lang; netFilter = st.net; netDistrictFilter = st.netDistrict;
+  activeLandmark.school = st.landmark
+    ? (LANDMARKS.find(l => l.name === st.landmark) || null) : null;
+  showActiveFilter("school");
+  compare.school = new Set(st.compare);
+  schoolPage = st.page;
+  renderSchools(); renderCompare(); updateTray();
+}
+function applyTutoringUrlState(params){
+  const st = decodeListState(params);
+  $("#tutoring-search").value = st.q;
+  selectedDistricts.tutoring = new Set(st.districts);
+  renderDistrictChips("tutoring");
+  $("#tutoring-subject").value = st.subject;
+  activeLandmark.tutoring = st.landmark
+    ? (LANDMARKS.find(l => l.name === st.landmark) || null) : null;
+  showActiveFilter("tutoring");
+  compare.tutoring = new Set(st.compare);
+  renderCompare(); updateTray();
+  loadTutoring();
 }
 
 let toastTimer;
@@ -1149,7 +1290,7 @@ async function shareWithConfirm(opts){
 let routingFromPop = false;
 function pushRoute(view, detail){
   if (routingFromPop) return;
-  const hash = routeHash(view, detail);
+  const hash = detail ? routeHash(view, detail) : listStateHash(view);
   if (location.hash !== hash) history.pushState({view, detail:detail || null}, "", hash);
 }
 function showView(name, opts){
@@ -1169,22 +1310,38 @@ document.addEventListener("click", e => {
   const gs = e.target.closest("[data-goto-schools]");
   if (gs){ setLevelFilter(gs.dataset.gotoSchools); showView("schools"); }
   const gc = e.target.closest("[data-goto-calc]");
-  if (gc){ showView("calculators", {keepCalcTab:true}); setCalcTab(gc.dataset.gotoCalc); }
+  if (gc){ showView("calculators", {keepCalcTab:true}); setCalcTab(gc.dataset.gotoCalc, {manual:true}); }
 });
+/* P1-5：記住上次算分分頁＋當前孩子（只存本地）。當前孩子本身由檔案
+   activeChildId 持久化；呢度再記低邊個孩子手動揀過邊頁，重載唔跳回預設。 */
+const CALC_UI_KEY = "hk-edu-calc-ui-v1";
+let currentCalcTab = "primary";
+function loadCalcUiState(){
+  try { return JSON.parse(localStorage.getItem(CALC_UI_KEY) || "null"); }
+  catch(e){ return null; }
+}
+function saveCalcUiState(state){
+  try { localStorage.setItem(CALC_UI_KEY, JSON.stringify(state)); } catch(e){ /* 本地儲存被封鎖時靜默，唔影響算分 */ }
+}
 function applyCalcTabForActiveChild(){
-  const tab = typeof calcTabForGrade === "function"
+  const gradeTab = typeof calcTabForGrade === "function"
     ? calcTabForGrade(profileState?.profile?.grade || "") : null;
+  const tab = resolveCalcTab(loadCalcUiState(), workspaceState.activeChildId, gradeTab);
   if (tab) setCalcTab(tab);
   if (typeof renderCalcChildNote === "function") renderCalcChildNote();
 }
-function setCalcTab(which){
+function setCalcTab(which, opts){
+  if (which !== "primary" && which !== "dse") return;
+  currentCalcTab = which;
   $("#tab-primary").classList.toggle("active", which === "primary");
   $("#tab-dse").classList.toggle("active", which === "dse");
   $("#calc-primary").hidden = which !== "primary";
   $("#calc-dse").hidden = which !== "dse";
+  if (opts && opts.manual)
+    saveCalcUiState(nextCalcUiState(loadCalcUiState(), workspaceState.activeChildId, which));
 }
-$("#tab-primary").addEventListener("click", () => setCalcTab("primary"));
-$("#tab-dse").addEventListener("click", () => setCalcTab("dse"));
+$("#tab-primary").addEventListener("click", () => setCalcTab("primary", {manual:true}));
+$("#tab-dse").addEventListener("click", () => setCalcTab("dse", {manual:true}));
 
 /* ---------- 對比籃 ---------- */
 const compare = {school:new Set(), tutoring:new Set()};
@@ -1195,6 +1352,7 @@ function toggleCompare(type, id){
   else if (set.size >= 3){ toast("對比上限為 3 項，請先移除一項。"); return; }
   else set.add(id);
   renderSchools(); renderTutoring(); renderCompare(); updateTray();
+  syncListUrl(currentView);
 }
 let currentView = "home";
 function updateTray(){
@@ -1533,6 +1691,7 @@ function renderSchools(){
       ? `<div class="empty">暫時未能連線後端學校數據庫。<br><button class="btn small" id="retry-schools">重新載入</button></div>`
       : `<div class="empty">載入中…</div>`;
     $("#retry-schools")?.addEventListener("click", loadSchools);
+    syncListUrl("schools");
     return;
   }
   const pageCount = Math.max(1, Math.ceil(list.length / SCHOOL_PAGE_SIZE));
@@ -1560,6 +1719,7 @@ function renderSchools(){
   $("#school-cards").innerHTML = shown.length ? shown.map(schoolCard).join("")
     : `<div class="empty">沒有符合條件的學校。<br>${esc(zeroResultHint(schoolFilterState()))}<br><button type="button" class="btn small secondary" id="school-clear-all-2" style="margin-top:10px">清除全部篩選</button></div>`;
   $("#school-clear-all-2")?.addEventListener("click", clearSchoolFilters);
+  syncListUrl("schools");
 }
 
 /* ---------- 補習 ---------- */
@@ -1599,6 +1759,7 @@ function tutoringCard(t){
   </article>`;
 }
 async function loadTutoring(){
+  syncListUrl("tutoring");
   if (!API_BASE_URL){ tutoringLoadError = true; renderTutoring(); return; }
   const q = $("#tutoring-search").value.trim();
   const districts = [...selectedDistricts.tutoring];
@@ -1629,6 +1790,7 @@ function renderTutoring(){
       ? `<div class="empty">暫時未能連線後端。<br><button class="btn small" id="retry-tutoring">重新載入</button></div>`
       : `<div class="empty">載入中…</div>`;
     $("#retry-tutoring")?.addEventListener("click", loadTutoring);
+    syncListUrl("tutoring");
     return;
   }
   const subject = $("#tutoring-subject").value;
@@ -1638,6 +1800,7 @@ function renderTutoring(){
   $("#tutoring-cards").innerHTML = list.length ? list.map(tutoringCard).join("")
     : `<div class="empty">沒有符合條件的補習社。試下放寬地區、課程類別或搜尋關鍵字（逐一清除可知邊個條件太窄）。<br><button type="button" class="btn small secondary" id="tutoring-clear-all-2" style="margin-top:10px">清除全部篩選</button></div>`;
   $("#tutoring-clear-all-2")?.addEventListener("click", clearTutoringFilters);
+  syncListUrl("tutoring");
 }
 function clearSchoolFilters(){
   $("#school-search").value = ""; selectedDistricts.school.clear();
@@ -2014,7 +2177,12 @@ async function applyRoute(){
   const route = parseRoute(location.hash);
   routingFromPop = true;
   try {
+    if (route.view === "schools" && route.params && Object.keys(route.params).length)
+      applySchoolUrlState(route.params);
+    if (route.view === "tutoring" && route.params && Object.keys(route.params).length)
+      applyTutoringUrlState(route.params);
     showView(route.view, {noPush:true});
+    syncListUrl(route.view);
     if (route.view === "family-share") renderFamilyShare(route.shareData);
     if (route.detail){
       const list = route.detail.type === "school" ? DATA.schools : tutoringItems;
@@ -3629,6 +3797,8 @@ function renderFamilyOverview(){
 function switchChild(id){
   const from = profileState.profile.alias;
   setActiveChild(id);
+  const calcUi = loadCalcUiState();
+  if (calcUi) saveCalcUiState({...calcUi, lastChildId: workspaceState.activeChildId});
   saveProfile(); renderSchools(); renderTutoring(); renderDashboard();
   renderActiveChildPill(true);
   toast(`⚠️ 已由「${from}」切換到「${profileState.profile.alias}」（${gradeLabelOfChild(profileState)}）；之後追蹤、任務、算分存檔都會存入「${profileState.profile.alias}」。`);
@@ -4806,7 +4976,7 @@ async function init(){
     const wasDetail = parseRoute(location.hash).detail;
     detailState = null;
     if (wasDetail && !routingFromPop){
-      history.replaceState({view:currentView}, "", routeHash(currentView));
+      history.replaceState({view:currentView}, "", listStateHash(currentView));
     }
   });
   renderSchools(); renderTutoring(); renderCompare(); updateTray(); renderDashboard();
