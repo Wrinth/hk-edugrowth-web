@@ -11,8 +11,8 @@ ok(tpl.includes("教育局幼稚園概覽公布數字，全日班學費低於半
 ok(tpl.includes("教育局幼稚園概覽公布）"), "低師生比來源註明");
 /* 覆蓋統計：校本/通用分開，頁尾逐項 */
 ok(tpl.includes("coverageSplit"), "覆蓋分開統計函數");
-ok(tpl.includes("校本 ${cov.admissionDeadline.schoolBased}"), "頁尾校本截止數字");
-ok(tpl.includes("校本 ${cov.openDayDate.schoolBased}"), "頁尾校本開放日數字");
+ok(tpl.includes('校本 ${field("admissionDeadline").schoolBased'), "頁尾校本截止數字（v2.9 /meta coverage）");
+ok(tpl.includes('校本 ${field("openDayDate").schoolBased'), "頁尾校本開放日數字（v2.9 /meta coverage）");
 /* 抽取 tuitionAnomaly + schoolTuitionHtml + ratioHtml 實測 */
 const start = tpl.indexOf("function tuitionAnomaly");
 const end = tpl.indexOf("function stageMatchesSchool");
