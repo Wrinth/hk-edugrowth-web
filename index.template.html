@@ -464,8 +464,8 @@ main,.site-footer{width:100%}
 <header class="topbar">
   <div class="topbar-inner">
     <div class="logo"><span class="logo-mark">升</span>升學全週期</div>
-    <span class="sample-badge">全港官方公開數據 · v2.8.2</span>
-    <button type="button" class="active-child-pill" id="active-child-pill" title="目前孩子，撳去「我的」切換">👧 目前：小孩 A</button>
+    <span class="sample-badge">全港官方公開數據 · v2.8.3</span>
+    <button type="button" class="active-child-pill" id="active-child-pill" title="未建立孩子檔案，撳去「我的」新增">＋ 未建立孩子檔案 · 新增</button>
     <nav class="topnav" aria-label="主導航">
       <button data-nav="home" class="active">首頁</button>
       <button data-nav="calculators">算分器</button>
@@ -492,6 +492,11 @@ main,.site-footer{width:100%}
     </div>
 
 
+    <div class="panel" id="home-empty-cta" hidden style="margin:16px 0">
+      <h3>👶 未建立孩子檔案</h3>
+      <p class="source-note">查學校、算分同睇指南都可以匿名使用；建立檔案後，先可以追蹤學校、儲存成績趨勢同管理全家日程。檔案只存這部裝置。</p>
+      <button type="button" class="btn" id="home-add-child">＋ 建立孩子檔案</button>
+    </div>
     <h2 class="section-title">第一次找學校？由這裡開始</h2>
     <p class="section-sub">新手父母唔使一次過睇晒所有篩選：先知今年要做什麼，再一步步揀學校。</p>
     <div class="decision-grid">
@@ -569,7 +574,7 @@ main,.site-footer{width:100%}
     <div class="privacy-strip">
       <div>
         <h3>你的數據，只屬於你</h3>
-        <p>模組 A 的算分輸入只留在頁面記憶體，重新整理即清空。「小孩 A」成長檔案只存本地（IndexedDB），並可一鍵匯出 .json 備份。</p>
+        <p>模組 A 的算分輸入只留在頁面記憶體，重新整理即清空。孩子成長檔案只存本地（IndexedDB），並可一鍵匯出 .json 備份。</p>
       </div>
       <button class="btn secondary" data-nav="mine">開啟成長儀表板</button>
       <button class="btn" id="share-site">📤 分享俾家長朋友</button>
@@ -774,6 +779,14 @@ main,.site-footer{width:100%}
   <section class="view" id="view-mine">
     <h2 class="section-title" style="margin-top:4px" id="dashboard-title">成長儀表板</h2>
     <p class="section-sub">匿名檔案，只存這部裝置的瀏覽器（IndexedDB，LocalStorage 作後備），不會上傳。最多 5 個孩子檔案，各自獨立；換裝置前請先匯出 .json 備份。</p>
+    <div class="panel" id="mine-empty" hidden style="margin-bottom:18px">
+      <h3>👶 未建立孩子檔案</h3>
+      <p class="source-note">新增孩子後，呢度會出現全家總覽、倒數、任務同成績趨勢；亦可匯入之前匯出嘅 .json 備份還原。檔案只存這部裝置，唔會上傳。</p>
+      <div style="display:flex;gap:9px;flex-wrap:wrap">
+        <button type="button" class="btn" id="mine-add-child">＋ 新增孩子</button>
+        <button type="button" class="btn secondary" id="mine-import-btn">匯入 .json 備份</button>
+      </div>
+    </div>
     <div class="panel" id="family-overview-panel" style="margin-bottom:18px">
       <h3>👨‍👩‍👧‍👦 全家總覽</h3>
       <div id="family-overview"></div>
@@ -1053,6 +1066,15 @@ main,.site-footer{width:100%}
   <div class="drawer-head"><h3 id="child-confirm-title" style="margin:0">確認存入邊個孩子？</h3>
   <button type="button" class="btn small ghost" id="child-confirm-close">取消 ✕</button></div>
   <div id="child-confirm-body"></div>
+</dialog>
+<dialog id="app-confirm-dialog" class="drawer-dialog" aria-labelledby="app-confirm-title">
+  <div class="drawer-head"><h3 id="app-confirm-title" style="margin:0">請確認</h3>
+  <button type="button" class="btn small ghost" id="app-confirm-close">取消 ✕</button></div>
+  <p id="app-confirm-message" style="line-height:1.7"></p>
+  <div class="child-confirm-actions">
+    <button type="button" class="btn" id="app-confirm-ok">確定</button>
+    <button type="button" class="btn ghost" id="app-confirm-cancel">取消</button>
+  </div>
 </dialog>
 <dialog id="grade-change-dialog" class="drawer-dialog" aria-labelledby="grade-change-title">
   <div class="drawer-head"><h3 id="grade-change-title" style="margin:0">更新年級與任務</h3>
@@ -3542,6 +3564,12 @@ function calcTabForGrade(grade){
 }
 /* 算分頁三處名稱（頁首／內文／存檔按鈕）同一來源，保證一致 */
 function calcChildLabels(child){
+  if (!hasChildProfile()) return {
+    header:"👧 匿名計算中（未建立孩子檔案）；算分可以照用，存入檔案前請先建立孩子檔案。",
+    primary:"👧 呈分試匿名計算中（未建立孩子檔案）。",
+    dse:"👧 DSE 匿名計算中（未建立孩子檔案）；收藏課程前請先建立孩子檔案。",
+    save:"💾 先建立孩子檔案先可存檔"
+  };
   const name = childDisplayName(child);
   return {
     header:`👧 正在為「${name}」計算；存入檔案前會再確認目標孩子，切換孩子請去「我的」。`,
@@ -3930,17 +3958,25 @@ function defaultProfile(alias = "小孩 A"){
     updatedAt:new Date().toISOString()
   };
 }
+/* T3 pure:start 預設空檔案：新用戶 0 個孩子，唔自動建立「小孩 A」；
+   可刪到 0，刪到 0 後重開仍為 0。舊用戶已有檔案照常保留。 */
 function defaultWorkspace(){
-  const first = defaultProfile("小孩 A");
-  return {schemaVersion:2, activeChildId:first.id, children:[first],
+  return {schemaVersion:2, activeChildId:null, children:[],
     updatedAt:new Date().toISOString()};
 }
+function anonymousProfile(){
+  const p = defaultProfile("未建立檔案");
+  p.id = "anonymous"; p.tasks = []; p.profile.grade = ""; p.profile.stage = "primary";
+  p.profile.targetLabel = ""; return p;
+}
+function hasChildProfile(){ return workspaceState.children.length > 0; }
+/* T3 pure:end */
 let workspaceState = defaultWorkspace();
-let profileState = workspaceState.children[0];
+let profileState = anonymousProfile();
 function setActiveChild(id){
-  const child = workspaceState.children.find(c => c.id === id) || workspaceState.children[0];
-  workspaceState.activeChildId = child.id;
-  profileState = child;
+  const child = workspaceState.children.find(c => c.id === id) || workspaceState.children[0] || null;
+  workspaceState.activeChildId = child ? child.id : null;
+  profileState = child || anonymousProfile();
 }
 let storageMode = "memory";
 
@@ -4033,12 +4069,13 @@ function normalizeWorkspace(raw){
   if (!raw || typeof raw !== "object") return defaultWorkspace();
   const data = raw.kind === "child-profile-backup" ? raw.data : raw;
   if (!data || typeof data !== "object") return defaultWorkspace();
-  if (Array.isArray(data.children) && data.children.length){
+  if (Array.isArray(data.children)){
     const children = data.children.slice(0, MAX_CHILDREN)
       .map((c,i) => normalizeProfile(c, "小孩 " + "ABCDE"[i]));
     const ws = {schemaVersion:2, activeChildId:data.activeChildId, children,
       updatedAt:data.updatedAt || new Date().toISOString()};
-    if (!children.some(c => c.id === ws.activeChildId)) ws.activeChildId = children[0].id;
+    if (!children.some(c => c.id === ws.activeChildId))
+      ws.activeChildId = children.length ? children[0].id : null;
     return ws;
   }
   // v1 單一檔案：自動遷移為多孩格式的第一個孩子
@@ -4113,7 +4150,7 @@ async function loadProfile(){
 let saveSeq = 0, idbSaveChain = Promise.resolve(), lastSaveOk = null;
 function saveProfile(){
   const now = new Date().toISOString();
-  profileState.updatedAt = now;
+  if (hasChildProfile()) profileState.updatedAt = now;
   workspaceState.updatedAt = now;
   const snapshot = JSON.parse(JSON.stringify(workspaceState));
   const seq = ++saveSeq;
@@ -4221,7 +4258,9 @@ function renderChildTabs(){
       role="tab" aria-selected="${c.id === workspaceState.activeChildId}"
       data-child-tab="${c.id}">${esc(c.profile.alias)} · ${esc(gradeLabelOfChild(c))}</button>`).join("")
     + `<button class="child-tab add" id="add-child" ${workspaceState.children.length >= MAX_CHILDREN ? "disabled" : ""}>＋ 新增孩子</button>
-       <span class="active-child-note">目前：${esc(profileState.profile.alias)}（${esc(gradeLabelOfChild(profileState))}，${workspaceState.children.length}/${MAX_CHILDREN}）· 追蹤／任務／算分存檔都會存入此孩子</span>`;
+       <span class="active-child-note">${hasChildProfile()
+         ? `目前：${esc(profileState.profile.alias)}（${esc(gradeLabelOfChild(profileState))}，${workspaceState.children.length}/${MAX_CHILDREN}）· 追蹤／任務／算分存檔都會存入此孩子`
+         : "未建立孩子檔案（0/" + MAX_CHILDREN + "）· 查學校同算分可匿名使用"}</span>`;
   $$("[data-child-tab]").forEach(btn => btn.addEventListener("click", () => {
     if (btn.dataset.childTab !== workspaceState.activeChildId) switchChild(btn.dataset.childTab);
   }));
@@ -4292,7 +4331,8 @@ function renderCalcChildNote(){
   const dn = $("#dse-child-note"); if (dn) dn.textContent = labels.dse;
   for (const id of ["#save-primary-score", "#save-dse-score"]){
     const b = $(id);
-    if (b) b.textContent = labels.save;
+    if (b){ b.textContent = labels.save; b.disabled = !hasChildProfile();
+      b.title = hasChildProfile() ? "" : "先建立孩子檔案，先可以存入成績同趨勢"; }
   }
 }
 
@@ -4305,7 +4345,10 @@ function eventDaysText(e){
 }
 function renderActiveChildPill(flash){
   const pill = $("#active-child-pill"); if (!pill) return;
-  pill.textContent = `👧 目前：${profileState.profile.alias}（${gradeLabelOfChild(profileState)}）`;
+  pill.textContent = hasChildProfile()
+    ? `👧 目前：${profileState.profile.alias}（${gradeLabelOfChild(profileState)}）`
+    : "＋ 未建立孩子檔案 · 新增";
+  pill.title = hasChildProfile() ? "目前孩子，撳去「我的」切換" : "未建立孩子檔案，撳去「我的」新增";
   if (flash){ pill.classList.remove("flash"); void pill.offsetWidth; pill.classList.add("flash"); }
 }
 function renderFamilyOverview(){
@@ -4350,6 +4393,7 @@ function switchChild(id){
   toast(`⚠️ 已由「${from}」切換到「${profileState.profile.alias}」（${gradeLabelOfChild(profileState)}）；之後追蹤、任務、算分存檔都會存入「${profileState.profile.alias}」。`);
 }
 async function shareFamilySchedule(){
+  if (!hasChildProfile()){ toast("未建立孩子檔案，請先去「我的」新增孩子，先可以分享全家日程。"); return; }
   const payload = buildFamilySharePayload(workspaceState.children);
   const url = location.origin + location.pathname + "#/family-share?d=" + encodeSharePayload(payload);
   await shareWithConfirm({title:"全家升學日程｜升學全週期",
@@ -4389,6 +4433,19 @@ function renderDashboard(){
   const p = profileState.profile;
   renderCalcChildNote();
   renderActiveChildPill(false);
+  const empty = !hasChildProfile();
+  const mineEmpty = $("#mine-empty"); if (mineEmpty) mineEmpty.hidden = !empty;
+  const homeCta = $("#home-empty-cta"); if (homeCta) homeCta.hidden = !empty;
+  const famPanel = $("#family-overview-panel"); if (famPanel) famPanel.hidden = empty;
+  const tabs = $("#child-tabs"); if (tabs) tabs.hidden = empty;
+  const grid = document.querySelector("#view-mine .dashboard-grid");
+  if (grid) grid.hidden = empty;
+  const delBtn = $("#delete-child"); if (delBtn) delBtn.disabled = empty;
+  const clearBtn = $("#clear-profile"); if (clearBtn) clearBtn.disabled = empty;
+  if (empty){
+    $("#dashboard-title").textContent = "我的（未建立孩子檔案）";
+    return;
+  }
   renderFamilyOverview();
   renderChildTabs();
   $("#dashboard-title").textContent = `${p.alias} 成長儀表板`;
@@ -4530,6 +4587,10 @@ function renderScoreHistory(){
   }));
 }
 function saveScoreToProfile(entry, child){
+  if (!hasChildProfile() && !child){
+    toast("⚠️ 未建立孩子檔案，請先去「我的」建立檔案，先可以存入成績同趨勢。");
+    return false;
+  }
   if (entry && entry.type === "primary" && entry.complete !== true){
     toast("⚠️ 資料不足，填齊各科後計算，先可以存入檔案。");
     return false;
@@ -4585,6 +4646,9 @@ function bindDashboard(){
   });
   $("#share-family")?.addEventListener("click", shareFamilySchedule);
   $("#active-child-pill")?.addEventListener("click", () => showView("mine"));
+  $("#home-add-child")?.addEventListener("click", () => { showView("mine"); addChild(); });
+  $("#mine-add-child")?.addEventListener("click", addChild);
+  $("#mine-import-btn")?.addEventListener("click", () => $("#import-profile-file")?.click());
   $("#add-task").addEventListener("click", () => {
     const title = $("#new-task-title").value.trim();
     if (!title){ toast("請先輸入任務名稱。"); return; }
@@ -5009,6 +5073,7 @@ if (e.target.closest("[data-scroll-p1]"))
 $("#p1-tools-title")?.scrollIntoView({behavior:"smooth"});
 const od = e.target.closest("[data-open-day]");
 if (od){
+if (!hasChildProfile()){ toast("未建立孩子檔案，請先去「我的」新增孩子，先可以加入開放日任務／倒數。"); return; }
 const s = DATA.schools.find(x => x.id === od.dataset.openDay);
 if (!s) return;
 const dateText = s.enrichment?.openDayDate || "";
@@ -5153,7 +5218,7 @@ function applyGuideTasks(g){
       const payload = parsed.kind === "child-profile-backup" ? parsed.data : parsed;
       if (!payload || (!Array.isArray(payload.children) && !payload.profile))
         throw new Error("格式不符");
-      if (!confirm("匯入會覆蓋現有全部孩子的本地檔案，確定嗎？")) return;
+      if (!(await appConfirm("匯入會覆蓋現有全部孩子的本地檔案，確定嗎？", "確定匯入"))) return;
       workspaceState = normalizeWorkspace(parsed);
       setActiveChild(workspaceState.activeChildId);
       saveProfile(); renderSchools(); renderTutoring(); renderDashboard();
@@ -5161,25 +5226,48 @@ function applyGuideTasks(g){
       toast(`匯入成功，已還原 ${workspaceState.children.length} 個孩子檔案。`);
     } catch(err){ toast("匯入失敗：檔案不是有效的成長檔案存檔。"); }
   });
-  $("#delete-child").addEventListener("click", () => {
-    if (workspaceState.children.length <= 1){ toast("至少保留一個孩子檔案。"); return; }
-    if (!confirm(`確定刪除「${profileState.profile.alias}」的檔案？此操作不能復原，建議先匯出備份。`)) return;
+  $("#delete-child").addEventListener("click", async () => {
+    if (!hasChildProfile()){ toast("未建立孩子檔案，無檔案可刪除。"); return; }
+    if (!(await appConfirm(`確定刪除「${profileState.profile.alias}」的檔案？此操作不能復原，建議先匯出備份。刪到 0 個亦可以，之後唔會自動重建。`, "確定刪除"))) return;
     workspaceState.children = workspaceState.children.filter(c => c.id !== profileState.id);
-    setActiveChild(workspaceState.children[0].id);
+    setActiveChild(workspaceState.activeChildId);
     saveProfile(); renderSchools(); renderTutoring(); renderDashboard();
     renderPrimaryInputs(); if (DATA.programmes?.length) renderDseInputs();
     toast("孩子檔案已刪除。");
   });
   $("#clear-profile").addEventListener("click", async () => {
-    if (!confirm("確定清除這部裝置上全部孩子的本地檔案？此操作不能復原，建議先匯出備份。")) return;
+    if (!hasChildProfile()){ toast("未建立孩子檔案，無檔案可清除。"); return; }
+    if (!(await appConfirm("確定清除這部裝置上全部孩子的本地檔案？此操作不能復原，建議先匯出備份。清除後為 0 個檔案，唔會自動重建。", "確定清除"))) return;
     workspaceState = defaultWorkspace();
-    setActiveChild(workspaceState.activeChildId);
-    try { await idbDelete(PROFILE_KEY); await idbDelete(LEGACY_PROFILE_KEY); } catch(e){ /* 忽略 */ }
-    try { localStorage.removeItem(PROFILE_KEY); localStorage.removeItem(LEGACY_PROFILE_KEY); } catch(e){ /* 忽略 */ }
+    setActiveChild(null);
+    /* 保存空 workspace（children:[]），重開仍為 0，唔自動重建 */
+    await saveProfile();
+    try { await idbDelete(LEGACY_PROFILE_KEY); } catch(e){ /* 忽略 */ }
+    try { localStorage.removeItem(LEGACY_PROFILE_KEY); } catch(e){ /* 忽略 */ }
     renderSchools(); renderTutoring(); renderDashboard();
     renderPrimaryInputs(); if (DATA.programmes?.length) renderDseInputs();
-    $("#storage-status").textContent = "全部本地檔案已清除，現為全新「小孩 A」匿名檔案。";
-    toast("全部本地檔案已清除。");
+    toast("全部本地檔案已清除，現為 0 個孩子檔案。");
+  });
+}
+
+/* T3：站內確認彈窗（唔用原生 confirm，自動化／部分瀏覽器會抑制原生彈窗） */
+function appConfirm(message, okLabel){
+  return new Promise(resolve => {
+    const dlg = $("#app-confirm-dialog");
+    if (!dlg || typeof dlg.showModal !== "function"){ resolve(false); return; }
+    $("#app-confirm-message").textContent = message;
+    $("#app-confirm-ok").textContent = okLabel || "確定";
+    const done = v => { cleanup(); if (dlg.open) dlg.close(); resolve(v); };
+    const onOk = () => done(true), onCancel = () => done(false);
+    const cleanup = () => {
+      $("#app-confirm-ok").removeEventListener("click", onOk);
+      $("#app-confirm-cancel").removeEventListener("click", onCancel);
+      $("#app-confirm-close").removeEventListener("click", onCancel);
+    };
+    $("#app-confirm-ok").addEventListener("click", onOk);
+    $("#app-confirm-cancel").addEventListener("click", onCancel);
+    $("#app-confirm-close").addEventListener("click", onCancel);
+    if (!dlg.open) dlg.showModal();
   });
 }
 
