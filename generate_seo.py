@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """由後端官方公開數據生成靜態 SEO 頁面：地區×級別、校網。"""
-import json, pathlib, urllib.request, html
+import json, pathlib, urllib.request, html, urllib.parse
 ROOT = pathlib.Path(__file__).resolve().parent
 BASE = "https://hkedugrowth.com"
 API = "https://hk-education-backend.a1yh3wkcz9kb6.ap-southeast-1.cs.amazonlightsail.com/api/v1/public/schools"
@@ -47,5 +47,5 @@ for n in nets:
         listing(items), f"/seo/{slug}.html"),encoding="utf-8")
     urls.append(f"/seo/{slug}.html")
 (ROOT/"sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+
- "\n".join(f"<url><loc>{BASE}{html.escape(u)}</loc><changefreq>weekly</changefreq></url>" for u in urls)+"\n</urlset>\n")
+ "\n".join(f"<url><loc>{BASE}{urllib.parse.quote(u)}</loc><changefreq>weekly</changefreq></url>" for u in urls)+"\n</urlset>\n")
 print("pages",len(urls)-1)
